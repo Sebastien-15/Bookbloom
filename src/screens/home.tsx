@@ -1,38 +1,22 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View } from "react-native";
 import { colors, test } from "../themes";
 import SearchBar from "../components/searchBar";
-import Card from "../components/card";
+import Button from "../components/button";
+import RecentlyAddedCard from "../components/recentlyAddedCard";
+import RecommendationCard from "../components/recommendationCard";
 
-export default function HomeScreen() {
+export default function HomeScreen({ navigation }: any) {
   return (
     <View style={test.styles.centerContainer}>
-      <SearchBar />
-      <Card>
-        <View style={styles.home__cardHeaderContainer}>
-          <Text style={styles.home_cardHeaderMainText}>Recently Added</Text>
-          <Text style={styles.home_cardHeaderSubText}>See all</Text>
-        </View>
-      </Card>
+      <SearchBar placeholderText="Search for a book, author, or genre..." />
+      <RecentlyAddedCard navigation={navigation} />
+      <Button
+        text="Add New Book"
+        onPress={() => {
+          navigation.navigate("AddBookOptions");
+        }}
+      />
+      <RecommendationCard navigation={navigation} />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  home__cardHeaderContainer: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-
-  home_cardHeaderMainText: {
-    color: colors.text,
-    fontWeight: 700,
-    fontSize: 14,
-  },
-
-  home_cardHeaderSubText: {
-    color: colors.primary,
-    fontWeight: 700,
-    fontSize: 12,
-  },
-});

@@ -30,7 +30,8 @@ class Styles {
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: colors.background,
-      padding: 16,
+      paddingHorizontal: 16,
+      rowGap: 10,
     },
     titleText: {
       fontSize: 24,

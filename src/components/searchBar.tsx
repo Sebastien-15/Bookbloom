@@ -2,13 +2,17 @@ import { StyleSheet, TextInput, View } from "react-native";
 import { colors } from "../themes";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
-export default function SearchBar() {
+export default function SearchBar({
+  placeholderText,
+}: {
+  placeholderText: string;
+}) {
   return (
     <View style={styles.searchBar}>
       <Ionicons name="search-outline" size={24} color={colors.text} />
       <TextInput
         style={styles.searchBar__input}
-        placeholder="Search for a book, author, or genre..."
+        placeholder={placeholderText}
       />
     </View>
   );
@@ -16,7 +20,7 @@ export default function SearchBar() {
 
 const styles = StyleSheet.create({
   searchBar: {
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: colors.border,
     borderRadius: 10,
     backgroundColor: colors.input,

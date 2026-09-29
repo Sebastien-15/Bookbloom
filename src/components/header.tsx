@@ -5,13 +5,16 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function Header({
   headerText,
   headerSubText,
+  icon,
 }: {
   headerText: string;
   headerSubText: string;
+  icon?: React.ReactNode;
 }) {
   return (
     <SafeAreaView edges={["top"]} style={styles.safeAreaBackground}>
       <View style={styles.header__layout}>
+        {icon}
         <View style={styles.header__textContainer}>
           <Text style={styles.header__mainText}>{headerText}</Text>
           <Text style={styles.header__subText}>{headerSubText}</Text>
@@ -31,13 +34,12 @@ const styles = StyleSheet.create({
     height: 56,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     paddingHorizontal: 16,
+    columnGap: 10,
   },
 
   header__textContainer: {
     flexDirection: "column",
-    height: "100%",
   },
 
   header__mainText: {
