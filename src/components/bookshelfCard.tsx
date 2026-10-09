@@ -2,8 +2,15 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import Card from "./card";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { colors } from "../themes";
+import { Bookshelf } from "../database/utils/types";
 
-export default function BookShelveCard({ navigation }: { navigation: any }) {
+export default function BookShelveCard({
+  navigation,
+  bookshelf,
+}: {
+  navigation: any;
+  bookshelf: Bookshelf;
+}) {
   return (
     <Pressable
       style={({ pressed }) => [
@@ -22,7 +29,7 @@ export default function BookShelveCard({ navigation }: { navigation: any }) {
           ellipsizeMode="tail"
           numberOfLines={1}
         >
-          Currently Reading
+          {bookshelf.value}
         </Text>
         <Text
           style={styles.card__subText}

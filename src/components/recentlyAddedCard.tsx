@@ -7,6 +7,8 @@ import {
 } from "react-native";
 import Card from "./card";
 import { colors } from "../themes";
+import { useBookUiController } from "../database/controllers/BookController/bookProvider";
+import { Book } from "../database/utils/types";
 
 const DATA = [
   {
@@ -27,6 +29,13 @@ const DATA = [
 ];
 
 export default function RecentlyAddedCard({ navigation }: { navigation: any }) {
+  const { booksList, setCurrentBook } = useBookUiController();
+
+  const handlePress = (item: Book) => {
+    setCurrentBook(item);
+    navigation.navigate("BookInfoPage");
+  };
+
   return (
     <Card>
       <View style={styles.home__cardHeaderContainer}>
@@ -35,7 +44,7 @@ export default function RecentlyAddedCard({ navigation }: { navigation: any }) {
       </View>
 
       <View style={styles.home_cardItemContainer}>
-        {DATA.map((item, index) => (
+        {booksList.slice(0, 3).map((item, index) => (
           <Pressable
             style={({ pressed }) => [
               styles.home_cardItemLayout,
@@ -44,21 +53,21 @@ export default function RecentlyAddedCard({ navigation }: { navigation: any }) {
                 transform: [{ scale: pressed ? 0.95 : 1 }],
               },
             ]}
-            onPress={() => navigation.navigate("BookInfoPage")}
+            onPress={() => handlePress(item)}
           >
             <View style={styles.home__cardItemImage}></View>
             <View style={styles.home__cardItemDescriptionLayout}>
               <Text
                 style={styles.home__cardItemDescriptionMainText}
                 ellipsizeMode="tail"
-                numberOfLines={2}
+                numberOfLines={1}
               >
-                {item.name}
+                {item.title}
               </Text>
               <Text
                 style={styles.home__cardItemDescriptionSubText}
                 ellipsizeMode="tail"
-                numberOfLines={2}
+                numberOfLines={1}
               >
                 {item.author}
               </Text>
@@ -124,7 +133,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontWeight: 700,
     fontSize: 12,
-    maxWidth: 100,
+    maxWidth: 80,
   },
 
   home__cardItemDescriptionSubText: {

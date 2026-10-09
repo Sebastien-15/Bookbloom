@@ -1,30 +1,58 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, FlatList, StyleSheet } from "react-native";
-import { test } from "../themes";
+import { colors, test } from "../themes";
 import SearchBar from "../components/searchBar";
 import BookShelveCard from "../components/bookshelfCard";
 import { FlashList } from "@shopify/flash-list";
 import Button from "../components/button";
-
-const DATA = Array.from({ length: 4 }, (_, index) => ({
-  id: String(index),
-  title: `Recycled Row Item #${index}`,
-}));
+import { Image } from "expo-image";
+import { useBookshelfUiContext } from "../database/controllers/BookshelfController/bookshelfProvider";
 
 export default function BookShelvesScreen({ navigation }: any) {
-  return (
-    <View style={test.styles.centerContainer}>
+  const { bookshelves } = useBookshelfUiContext();
+  return bookshelves.length ? (
+    <View
+      style={[
+        test.styles.centerContainer,
+        { justifyContent: "flex-start", paddingTop: 5 },
+      ]}
+    >
       <SearchBar placeholderText="Search your bookshelves..." />
       <FlatList
         style={styles.flatlist}
         contentContainerStyle={styles.flatlist__contentLayout}
-        data={DATA}
-        renderItem={({ item }) => <BookShelveCard navigation={navigation} />}
-        keyExtractor={(item) => item.id}
+        data={bookshelves}
+        renderItem={({ item }) => (
+          <BookShelveCard navigation={navigation} bookshelf={item} />
+        )}
+        keyExtractor={(item) => String(item._id)}
       />
       <Button
         text="Create New Bookshelf"
         onPress={() => navigation.navigate("AddBookshelf")}
+      />
+    </View>
+  ) : (
+    <View style={[test.styles.centerContainer]}>
+      <Image
+        source={require("../../assets/empty_bookshelves.svg")}
+        style={styles.image}
+        contentFit="contain"
+      />
+      <View style={styles.container__layout}>
+        <Text style={styles.container__primaryText}>
+          You don't have any bookshelves
+        </Text>
+        <Text style={styles.container__secondaryText}>
+          Create your first bookshelf and start organizing your many different
+          dream worlds.
+        </Text>
+      </View>
+      <Button
+        text="Create New Bookshelf"
+        onPress={() => {
+          navigation.navigate("AddBookshelf");
+        }}
       />
     </View>
   );
@@ -33,10 +61,32 @@ export default function BookShelvesScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   flatlist: {
     width: "100%",
-    maxHeight: "82.4%",
+    maxHeight: "82%",
   },
 
   flatlist__contentLayout: {
     rowGap: 10, // Works perfectly here!
+  },
+
+  image: { width: 200, height: 200, opacity: 0.8 },
+
+  container__layout: {
+    flexDirection: "column",
+    rowGap: 5,
+    justifyContent: "center",
+    alignItems: "center",
+    width: "80%",
+  },
+
+  container__primaryText: {
+    color: colors.text,
+    fontSize: 20,
+    fontWeight: 700,
+  },
+
+  container__secondaryText: {
+    color: colors.secondaryText,
+    fontSize: 13,
+    textAlign: "center",
   },
 });

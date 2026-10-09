@@ -1,5 +1,5 @@
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 import { colors } from "../themes";
 import React from "react";
 
@@ -10,6 +10,7 @@ export default function Button({
   icon,
   style,
   textColor,
+  loading = false,
 }: {
   text: string;
   onPress?: () => void;
@@ -17,19 +18,23 @@ export default function Button({
   icon?: React.ReactNode;
   style?: object;
   textColor?: string;
+  loading?: boolean;
 }) {
   return (
     <Pressable
       style={({ pressed }) => [
         [styles.button__layout, style],
         {
-          opacity: pressed ? 0.8 : 1,
+          opacity: pressed ? 0.8 : loading ? 0.8 : 1,
           transform: [{ scale: pressed ? 0.95 : 1 }],
         },
       ]}
       onPress={onPress}
+      disabled={loading}
     >
-      {iconShown ? (
+      {loading ? (
+        <ActivityIndicator color={colors.input} size={16} />
+      ) : iconShown ? (
         icon ? (
           icon
         ) : (

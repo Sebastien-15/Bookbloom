@@ -1,9 +1,61 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { colors, test } from "../../themes";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "../../components/button";
+import { useState } from "react";
+import { Book, Genre } from "../../database/utils/types";
+import { useBookUiController } from "../../database/controllers/BookController/bookProvider";
+import { useGenreUiContext } from "../../database/controllers/GenreController/genreProvider";
+import Dropdown from "../../components/dropdown";
 
-export default function AddBookManual() {
+export default function AddBookManual({ navigation }: any) {
+  const bookController = useBookUiController();
+  const { genres } = useGenreUiContext();
+  const [genreState, setGenreState] = useState<any>({
+    text: "",
+    selectedList: [],
+  });
+  const [book, setBook] = useState<Book>(
+    new Book(
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ),
+  );
+
+  const [loading, setLoading] = useState(false);
+  const updateField = (field: keyof Book, value: any) => {
+    setBook((prevBook) => prevBook.copyWith({ [field]: value }));
+  };
+
+  const handleSubmit = () => {
+    setLoading(true);
+    bookController.addBook(book.toPayload()).then((result) => {
+      if (result.result) {
+        setLoading(false);
+        console.log("Success!!");
+      } else {
+        setLoading(false);
+        console.log("Failure!!");
+      }
+      navigation.navigate("MainTabs", {
+        screen: "Home",
+      });
+    });
+  };
+
   return (
     <View
       style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
@@ -24,29 +76,52 @@ export default function AddBookManual() {
               <Text style={styles.Container__imageText}>Add Cover</Text>
             </View>
             <View style={styles.Container__inputsContainerLayout}>
-              <View style={styles.inputContainer__layout}>
+              <KeyboardAvoidingView
+                style={styles.inputContainer__layout}
+                behavior={Platform.OS === "ios" ? "padding" : "height"}
+              >
                 <Text style={styles.input__label}>Title</Text>
                 <TextInput
                   style={styles.input}
                   placeholder="Enter book title"
+                  onChangeText={(text) => updateField("title", text)}
+                  value={book.title}
                 />
-              </View>
+              </KeyboardAvoidingView>
 
-              <View style={styles.inputContainer__layout}>
+              <KeyboardAvoidingView
+                style={styles.inputContainer__layout}
+                behavior={Platform.OS === "ios" ? "padding" : "height"}
+              >
                 <Text style={styles.input__label}>Author(s)</Text>
                 <TextInput
                   style={styles.input}
                   placeholder="e.g. Pierce Brown"
+                  onChangeText={(text) => updateField("author", text)}
+                  value={book.author}
                 />
-              </View>
+              </KeyboardAvoidingView>
 
-              <View style={styles.inputContainer__layout}>
+              <KeyboardAvoidingView
+                style={styles.inputContainer__layout}
+                behavior={Platform.OS === "ios" ? "padding" : "height"}
+              >
                 <Text style={styles.input__label}>Genre</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="e.g. Pierce Brown"
+                <Dropdown
+                  label="Select Genres"
+                  value={genreState.text}
+                  selectedList={genreState.selectedList}
+                  dataList={genres}
+                  onSelect={(selected, displayString) => {
+                    setGenreState({
+                      text: displayString,
+                      selectedList: selected,
+                    });
+
+                    updateField("genres", selected);
+                  }}
                 />
-              </View>
+              </KeyboardAvoidingView>
             </View>
           </View>
         </View>
@@ -57,15 +132,33 @@ export default function AddBookManual() {
           <View
             style={[styles.Container__inputsContainerLayout, { width: "100%" }]}
           >
-            <View style={styles.inputContainer__layout}>
+            <KeyboardAvoidingView
+              style={styles.inputContainer__layout}
+              behavior={Platform.OS === "ios" ? "padding" : "height"}
+            >
               <Text style={styles.input__label}>Publication Year</Text>
-              <TextInput style={styles.input} placeholder="e.g 2026" />
-            </View>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g 2026"
+                onChangeText={(text) => updateField("publicationYear", text)}
+                value={book.publicationYear ? String(book.publicationYear) : ""}
+                inputMode="numeric"
+              />
+            </KeyboardAvoidingView>
 
-            <View style={styles.inputContainer__layout}>
+            <KeyboardAvoidingView
+              style={styles.inputContainer__layout}
+              behavior={Platform.OS === "ios" ? "padding" : "height"}
+            >
               <Text style={styles.input__label}>Total Page Count</Text>
-              <TextInput style={styles.input} placeholder="e.g 205" />
-            </View>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g 205"
+                onChangeText={(text) => updateField("pageCount", text)}
+                value={book.pageCount ? String(book.pageCount) : ""}
+                inputMode="numeric"
+              />
+            </KeyboardAvoidingView>
           </View>
         </View>
         {/* ---> */}
@@ -76,25 +169,46 @@ export default function AddBookManual() {
           <View
             style={[styles.Container__inputsContainerLayout, { width: "100%" }]}
           >
-            <View style={styles.inputContainer__layout}>
+            <KeyboardAvoidingView
+              style={styles.inputContainer__layout}
+              behavior={Platform.OS === "ios" ? "padding" : "height"}
+            >
               <Text style={styles.input__label}>Public Rating</Text>
               <Text style={styles.input__labelSubText}>
                 Average rating from other readers
               </Text>
-              <TextInput style={styles.input} placeholder="e.g 2026" />
-            </View>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g 2026"
+                inputMode="numeric"
+              />
+            </KeyboardAvoidingView>
 
-            <View style={styles.inputContainer__layout}>
+            <KeyboardAvoidingView
+              style={styles.inputContainer__layout}
+              behavior={Platform.OS === "ios" ? "padding" : "height"}
+            >
               <Text style={styles.input__label}>Your Rating</Text>
               <Text style={styles.input__labelSubText}>
                 Your personal rating
               </Text>
-              <TextInput style={styles.input} placeholder="e.g 205" />
-            </View>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g 205"
+                // onChangeText={setPersonalRating}
+                // value={personalRating}
+                inputMode="numeric"
+              />
+            </KeyboardAvoidingView>
 
             <View style={styles.inputContainer__layout}>
               <Text style={styles.input__label}>Bookshelf</Text>
-              <TextInput style={styles.input} placeholder="e.g 205" />
+              <TextInput
+                style={styles.input}
+                placeholder="e.g 205"
+                // onChangeText={setBookshelf}
+                // value={bookshelf}
+              />
             </View>
 
             <View style={styles.inputContainer__layout}>
@@ -107,13 +221,20 @@ export default function AddBookManual() {
                 placeholder="e.g 205"
                 multiline={true}
                 textAlignVertical="top"
+                onChangeText={(text) => updateField("synopsis", text)}
+                value={book.synopsis ? String(book.synopsis) : ""}
               />
             </View>
           </View>
         </View>
         {/* ---> */}
       </ScrollView>
-      <Button text="Save Book" iconShown={false} />
+      <Button
+        text="Save Book"
+        iconShown={false}
+        loading={loading}
+        onPress={handleSubmit}
+      />
     </View>
   );
 }

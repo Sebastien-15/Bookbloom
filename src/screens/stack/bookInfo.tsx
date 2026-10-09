@@ -1,9 +1,27 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { colors, test } from "../../themes";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "../../components/button";
+import { useBookUiController } from "../../database/controllers/BookController/bookProvider";
+import { useGlobalModal } from "../../components/confirmationModal";
+import { Genre } from "../../database/utils/types";
 
-export default function BookInfoPage() {
+export default function BookInfoPage({ navigation }: any) {
+  const { currentBook, deleteBook } = useBookUiController();
+  const { showConfirm } = useGlobalModal();
+
+  const handleDelete = () => {
+    if (currentBook?.id) {
+      deleteBook(currentBook?.id).then((res) => {
+        // if (res.result){
+
+        // }
+        navigation.navigate("MainTabs", {
+          screen: "Home",
+        });
+      });
+    }
+  };
   return (
     <View
       style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
@@ -12,18 +30,31 @@ export default function BookInfoPage() {
         <View style={styles.bookInfoContainer__layout}>
           <View style={styles.bookInfoContainer__image} />
           <View style={styles.bookInfoContainer__InfoLayout}>
-            <Text style={styles.bookInfoContainer__MainText}>Red Rising</Text>
+            <Text style={styles.bookInfoContainer__MainText}>
+              {currentBook?.title}
+            </Text>
             <View style={styles.bookInfoContainer__authorInfoContainerLayout}>
               <Ionicons name="person" color={colors.primary} size={18} />
-              <Text style={styles.authorInfoContainer__text}>Pierce Brown</Text>
+              <Text style={styles.authorInfoContainer__text}>
+                {currentBook?.author}
+              </Text>
             </View>
-            <View style={styles.bookInfoContainer__tagContainerLayout}>
-              <Ionicons
-                name="pricetag-outline"
-                color={colors.primary}
-                size={18}
-              />
-              <Text style={styles.tagContainer__text}>Self-Help</Text>
+            <View style={styles.bookInfoContainer__tagContainersLayout}>
+              {JSON.parse(currentBook?.genres).map((genre) => {
+                return (
+                  <Pressable
+                    style={({ pressed }) => [
+                      [styles.bookInfoContainer__tagContainerLayout],
+                      {
+                        opacity: pressed ? 0.8 : 1,
+                        transform: [{ scale: pressed ? 0.95 : 1 }],
+                      },
+                    ]}
+                  >
+                    <Text style={styles.tagContainer__text}>{genre.value}</Text>
+                  </Pressable>
+                );
+              })}
             </View>
           </View>
         </View>
@@ -51,7 +82,15 @@ export default function BookInfoPage() {
             </View>
           </View>
 
-          <View style={styles.bookshelfContainer__layout}>
+          <Pressable
+            style={({ pressed }) => [
+              [styles.bookshelfContainer__layout],
+              {
+                opacity: pressed ? 0.8 : 1,
+                transform: [{ scale: pressed ? 0.95 : 1 }],
+              },
+            ]}
+          >
             <Ionicons name="library" size={25} color={colors.primary} />
             <View style={styles.bookshelfContainer__textContainerLayout}>
               <Text style={styles.bookshelfContainer__headerText}>
@@ -62,7 +101,7 @@ export default function BookInfoPage() {
               </Text>
             </View>
             <Ionicons name="arrow-forward" />
-          </View>
+          </Pressable>
         </View>
 
         <View style={styles.synopsisContainer__layout}>
@@ -111,6 +150,14 @@ export default function BookInfoPage() {
             borderWidth: 0.5,
             borderColor: colors.border,
           }}
+          onPress={() =>
+            showConfirm({
+              title: "Delete Book?",
+              message:
+                "Are you sure you want to delete this book? This action cannot be undone.",
+              onConfirm: handleDelete,
+            })
+          }
           textColor={colors.primary}
           icon={<Ionicons name="trash" color={colors.primary} size={20} />}
         />
@@ -160,6 +207,18 @@ const styles = StyleSheet.create({
   authorInfoContainer__text: {
     color: colors.text,
     fontSize: 14,
+  },
+
+  bookInfoContainer__tagContainersLayout: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    width: "80%",
+    columnGap: 5,
+    rowGap: 5,
+  },
+
+  item: {
+    width: "25%",
   },
 
   bookInfoContainer__tagContainerLayout: {

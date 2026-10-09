@@ -2,8 +2,29 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { colors, test } from "../../themes";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "../../components/button";
+import { useState } from "react";
+import { Bookshelf } from "../../database/utils/types";
+import { useBookshelfUiContext } from "../../database/controllers/BookshelfController/bookshelfProvider";
 
-export default function AddBookshelf() {
+export default function AddBookshelf({ navigation }: any) {
+  const { createBookshelf } = useBookshelfUiContext();
+  const [loading, setLoading] = useState<boolean>(false);
+  const [bookshelf, setBookshelf] = useState<Bookshelf>(
+    new Bookshelf(undefined, undefined, undefined),
+  );
+  const updateField = (field: keyof Bookshelf, value: any) => {
+    setBookshelf((prevBookshelf) => prevBookshelf.copyWith({ [field]: value }));
+  };
+
+  const handleSubmit = () => {
+    setLoading(true);
+    createBookshelf(bookshelf).then((res) => {
+      navigation.navigate("MainTabs", {
+        screen: "Bookshelves",
+      });
+      setLoading(false);
+    });
+  };
   return (
     <View
       style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
@@ -19,6 +40,8 @@ export default function AddBookshelf() {
             <TextInput
               style={styles.input}
               placeholder="e.g. Fantasy, To be read"
+              value={bookshelf.value || ""}
+              onChangeText={(text) => updateField("value", text)}
             />
           </View>
 
@@ -29,11 +52,18 @@ export default function AddBookshelf() {
               placeholder="e.g. Fantasy, To be read"
               multiline={true}
               textAlignVertical="top"
+              value={bookshelf.description || ""}
+              onChangeText={(text) => updateField("description", text)}
             />
           </View>
         </View>
       </View>
-      <Button text="Create" iconShown={false} />
+      <Button
+        text="Create"
+        iconShown={false}
+        loading={loading}
+        onPress={handleSubmit}
+      />
     </View>
   );
 }
