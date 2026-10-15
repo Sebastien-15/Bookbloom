@@ -9,9 +9,9 @@ import {
   StyleSheet,
 } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors } from "../themes"; // Adjust your theme import as needed
+import { colors } from "../themes";
 import Button from "./button";
-import { Genre } from "../database/utils/types";
+import { Bookshelf, Genre } from "../database/utils/types";
 
 interface OptionItem {
   _id: string;
@@ -19,42 +19,62 @@ interface OptionItem {
 }
 
 export default function Dropdown({
+  multi = true,
   label,
   value,
   selectedList = [],
   dataList = [],
+  selected = null,
   onSelect,
 }: {
+  multi?: boolean;
   label: string;
   value: string;
-  selectedList: (OptionItem | Genre)[];
-  dataList: OptionItem[] | Genre[];
-  onSelect: (selected: (OptionItem | Genre)[], displayString: string) => void;
+  selectedList?: (OptionItem | Genre | Bookshelf)[];
+  selected?: any;
+  dataList: OptionItem[] | Genre[] | Bookshelf[];
+  onSelect: (
+    selected: (OptionItem | Genre | Bookshelf)[],
+    displayString: string,
+  ) => void;
 }) {
   const [modalVisible, setModalVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredData = dataList.filter((item) =>
-    item.value.toLowerCase().includes(searchQuery.toLowerCase()),
+    item.value?.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
-  const toggleSelect = (item: OptionItem | Genre) => {
-    const isSelected = (selectedList || []).some(
-      (selected) => selected._id === item._id,
-    );
-
-    let updatedList: (OptionItem | Genre)[];
-
-    if (isSelected) {
-      updatedList = selectedList.filter(
-        (selected) => selected._id !== item._id,
+  const toggleSelect = (item: OptionItem | Genre | Bookshelf) => {
+    if (multi) {
+      const isSelected = (selectedList || []).some(
+        (selected) => selected._id === item._id,
       );
-    } else {
-      updatedList = [...(selectedList || []), item];
-    }
 
-    const displayString = updatedList.map((i) => i.value).join(", ");
-    onSelect(updatedList, displayString);
+      let updatedList: (OptionItem | Genre | Bookshelf)[];
+
+      if (isSelected) {
+        updatedList = selectedList.filter(
+          (selected) => selected._id !== item._id,
+        );
+      } else {
+        updatedList = [...(selectedList || []), item];
+      }
+
+      const displayString = updatedList.map((i) => i.value).join(", ");
+      onSelect(updatedList, displayString);
+    } else {
+      const isSelected = (selectedList || []).some(
+        (selected) => selected._id === item._id,
+      );
+
+      // If it's already selected, clear the list. Otherwise, set it as the only item.
+      const updatedList = isSelected ? [] : [item];
+
+      const displayString = updatedList.map((i) => i.value).join(", ");
+      onSelect(updatedList, displayString);
+      console.log(selectedList);
+    }
   };
 
   return (
@@ -79,6 +99,8 @@ export default function Dropdown({
         visible={modalVisible}
         transparent={true}
         animationType="fade"
+        statusBarTranslucent
+        navigationBarTranslucent
         onRequestClose={() => setModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
@@ -107,7 +129,7 @@ export default function Dropdown({
             <FlatList
               data={filteredData}
               keyExtractor={(item) => String(item._id)}
-              extraData={selectedList}
+              extraData={multi ? selectedList : selected}
               contentContainerStyle={{ paddingVertical: 10 }}
               renderItem={({ item }) => {
                 const isSelected = (selectedList || []).some(
@@ -123,6 +145,7 @@ export default function Dropdown({
                       style={[
                         styles.checkbox,
                         isSelected && styles.checkboxSelected,
+                        !multi && { borderRadius: 20 },
                       ]}
                     >
                       {isSelected && (

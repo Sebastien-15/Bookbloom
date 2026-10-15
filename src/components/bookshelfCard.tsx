@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import Card from "./card";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { colors } from "../themes";
 import { Bookshelf } from "../database/utils/types";
+import { useBookshelfUiContext } from "../database/controllers/BookshelfController/bookshelfProvider";
 
 export default function BookShelveCard({
   navigation,
@@ -11,6 +12,11 @@ export default function BookShelveCard({
   navigation: any;
   bookshelf: Bookshelf;
 }) {
+  const { setCurrentBookshelf } = useBookshelfUiContext();
+  const handlePress = () => {
+    setCurrentBookshelf(bookshelf);
+    navigation.navigate("Bookshelf");
+  };
   return (
     <Pressable
       style={({ pressed }) => [
@@ -20,9 +26,16 @@ export default function BookShelveCard({
           transform: [{ scale: pressed ? 0.95 : 1 }],
         },
       ]}
-      onPress={() => navigation.navigate("Bookshelf")}
+      onPress={handlePress}
     >
-      <View style={styles.card__image}></View>
+      {!bookshelf.image_path ? (
+        <View style={styles.card__image} />
+      ) : (
+        <Image
+          source={{ uri: bookshelf.image_path }}
+          style={styles.card__image}
+        />
+      )}
       <View style={styles.card__textContainer}>
         <Text
           style={styles.card__mainText}
@@ -63,9 +76,10 @@ const styles = StyleSheet.create({
   },
 
   card__image: {
-    backgroundColor: "white",
+    backgroundColor: colors.primary,
     width: 50,
     height: 50,
+    borderRadius: 10,
   },
 
   card__textContainer: {

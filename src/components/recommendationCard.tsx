@@ -35,6 +35,7 @@ export default function RecommendationCard({
       <View style={styles.home_cardItemContainer}>
         {DATA.map((item, index) => (
           <Pressable
+            key={index}
             style={({ pressed }) => [
               styles.home_cardItemLayout,
               {

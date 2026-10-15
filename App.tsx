@@ -10,6 +10,7 @@ import AddBookManual from "./src/screens/stack/addBookManual";
 import AddBookshelf from "./src/screens/stack/addBookshelf";
 import BookInfoPage from "./src/screens/stack/bookInfo";
 import Bookshelf from "./src/screens/stack/bookshelf";
+import AddBookScanner from "./src/screens/stack/addBookScanner";
 import { initializeDatabase } from "./src/database/db";
 import { SQLiteProvider } from "expo-sqlite";
 import { BookProvider } from "./src/database/controllers/BookController/bookProvider";
@@ -83,6 +84,14 @@ export default function App() {
                       options={{
                         headerShown: true,
                         title: "Add Book",
+                      }}
+                    />
+                    <Stack.Screen
+                      name="AddBookScanner"
+                      component={AddBookScanner}
+                      options={{
+                        headerShown: true,
+                        title: "Scan Barcode",
                       }}
                     />
                     <Stack.Screen

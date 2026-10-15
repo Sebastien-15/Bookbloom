@@ -6,6 +6,9 @@ export interface InsertBookPayload {
   synopsis?: string;
   pageCount?: number;
   bookshelfId?: number | null;
+  image_path?: string;
+  public_rating?: number;
+  personal_rating?: number;
   genres: Genre[];
 }
 
@@ -23,15 +26,18 @@ export class Bookshelf {
   _id?: number;
   value?: string;
   description?: string;
+  image_path?: string;
 
   constructor(
     id: number | undefined,
     name: string | undefined,
     description: string | undefined,
+    image_path: string | undefined,
   ) {
     this._id = id;
     this.value = name;
     this.description = description;
+    this.image_path = image_path;
   }
 
   copyWith(changes: Partial<Bookshelf>): Bookshelf {
@@ -41,6 +47,7 @@ export class Bookshelf {
       changes.description !== undefined
         ? changes.description
         : this.description,
+      changes.image_path !== undefined ? changes.image_path : this.image_path,
     );
   }
 }
@@ -53,6 +60,9 @@ export class Book {
   synopsis?: string;
   pageCount?: number;
   bookshelfId?: number | null;
+  image_path?: string | undefined;
+  public_rating: number;
+  personal_rating: number;
   genres: Genre[];
 
   constructor(
@@ -63,6 +73,9 @@ export class Book {
     synopsis: string | undefined,
     pageCount: number | undefined,
     bookshelfId: number | null = null,
+    image_path: string | undefined,
+    public_rating: number | undefined = 0,
+    personal_rating: number | undefined = 0,
     genres: Genre[] = [],
   ) {
     this.id = id;
@@ -72,6 +85,9 @@ export class Book {
     this.synopsis = synopsis;
     this.pageCount = pageCount;
     this.bookshelfId = bookshelfId;
+    this.image_path = image_path;
+    this.public_rating = public_rating;
+    this.personal_rating = personal_rating;
     this.genres = genres;
   }
 
@@ -84,6 +100,7 @@ export class Book {
       synopsis: this.synopsis,
       pageCount: this.pageCount,
       bookshelfId: this.bookshelfId,
+      image_path: this.image_path,
       genres: this.genres,
     };
   }
@@ -101,6 +118,13 @@ export class Book {
       changes.bookshelfId !== undefined
         ? changes.bookshelfId
         : this.bookshelfId || null,
+      changes.image_path !== undefined ? changes.image_path : this.image_path,
+      changes.public_rating !== undefined
+        ? changes.public_rating
+        : this.public_rating,
+      changes.personal_rating !== undefined
+        ? changes.personal_rating
+        : this.personal_rating,
       changes.genres !== undefined ? changes.genres : this.genres,
     );
   }

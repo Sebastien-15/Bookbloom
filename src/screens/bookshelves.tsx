@@ -3,7 +3,6 @@ import { View, Text, FlatList, StyleSheet } from "react-native";
 import { colors, test } from "../themes";
 import SearchBar from "../components/searchBar";
 import BookShelveCard from "../components/bookshelfCard";
-import { FlashList } from "@shopify/flash-list";
 import Button from "../components/button";
 import { Image } from "expo-image";
 import { useBookshelfUiContext } from "../database/controllers/BookshelfController/bookshelfProvider";
@@ -82,6 +81,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 20,
     fontWeight: 700,
+    textAlign: "center",
   },
 
   container__secondaryText: {

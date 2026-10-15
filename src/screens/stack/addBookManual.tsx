@@ -1,6 +1,8 @@
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,21 +12,35 @@ import {
 import { colors, test } from "../../themes";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "../../components/button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Book, Genre } from "../../database/utils/types";
 import { useBookUiController } from "../../database/controllers/BookController/bookProvider";
 import { useGenreUiContext } from "../../database/controllers/GenreController/genreProvider";
 import Dropdown from "../../components/dropdown";
+import { useBookshelfUiContext } from "../../database/controllers/BookshelfController/bookshelfProvider";
+import { saveBookCover } from "../../../utils/saveBookCover";
+import { useNavigation, useRoute } from "@react-navigation/native";
 
 export default function AddBookManual({ navigation }: any) {
-  const bookController = useBookUiController();
+  const route = useRoute();
+  const navigationOption = useNavigation();
+  const { edit, scanned }: any = route.params ?? { edit: false };
+  const { addBook, editBook, currentBook } = useBookUiController();
   const { genres } = useGenreUiContext();
+  const { bookshelves } = useBookshelfUiContext();
+  const [bookshelfState, setBookshelfState] = useState<any>({
+    text: "",
+    selectedShelf: null,
+  });
   const [genreState, setGenreState] = useState<any>({
     text: "",
     selectedList: [],
   });
   const [book, setBook] = useState<Book>(
     new Book(
+      undefined,
+      undefined,
+      undefined,
       undefined,
       undefined,
       undefined,
@@ -42,19 +58,73 @@ export default function AddBookManual({ navigation }: any) {
 
   const handleSubmit = () => {
     setLoading(true);
-    bookController.addBook(book.toPayload()).then((result) => {
-      if (result.result) {
-        setLoading(false);
-        console.log("Success!!");
-      } else {
-        setLoading(false);
-        console.log("Failure!!");
-      }
-      navigation.navigate("MainTabs", {
-        screen: "Home",
+    if (!edit) {
+      addBook(book).then((result) => {
+        if (result.result) {
+          setLoading(false);
+          console.log("Success!!");
+        } else {
+          setLoading(false);
+          console.log("Failure!!");
+        }
+        navigation.navigate("MainTabs", {
+          screen: "Home",
+        });
       });
-    });
+    } else {
+      editBook(book).then((result) => {
+        if (result.result) {
+          setLoading(false);
+          console.log("Success!!");
+        } else {
+          setLoading(false);
+          console.log("Failure!!");
+        }
+        navigation.navigate("MainTabs", {
+          screen: "Home",
+        });
+      });
+    }
   };
+
+  useEffect(() => {
+    navigationOption.setOptions({
+      title: edit || scanned ? "Edit Book" : "Add Book",
+    });
+
+    if ((edit || scanned) && currentBook) {
+      setBook(currentBook);
+      var displayString = "";
+      if (currentBook.genres)
+        try {
+          JSON.parse(String(currentBook.genres)).map(
+            (genre: Genre, index: number, genres: Genre[]) => {
+              displayString += genre.value;
+
+              if (index != genres.length - 1) displayString += ", ";
+            },
+          );
+          setGenreState({
+            text: displayString,
+            selectedList: JSON.parse(String(currentBook.genres)),
+          });
+        } catch (error) {
+          if (error instanceof SyntaxError) {
+            currentBook.genres.map(
+              (genre: Genre, index: number, genres: Genre[]) => {
+                displayString += genre.value;
+
+                if (index != genres.length - 1) displayString += ", ";
+              },
+            );
+            setGenreState({
+              text: displayString,
+              selectedList: currentBook.genres,
+            });
+          }
+        }
+    }
+  }, [edit, navigationOption]);
 
   return (
     <View
@@ -67,14 +137,46 @@ export default function AddBookManual({ navigation }: any) {
         {/* Information card */}
         <View style={styles.Container__layout}>
           <View style={styles.Container__itemLayout}>
-            <View style={styles.Container__image}>
-              <Ionicons
-                name="camera-outline"
-                color={colors.primary}
-                size={32}
-              />
-              <Text style={styles.Container__imageText}>Add Cover</Text>
-            </View>
+            {book.image_path ? (
+              <Pressable
+                style={({ pressed }) => [
+                  [styles.Container__image],
+                  {
+                    opacity: pressed ? 0.8 : loading ? 0.8 : 1,
+                    transform: [{ scale: pressed ? 0.95 : 1 }],
+                  },
+                ]}
+                onPress={() => saveBookCover(updateField)}
+              >
+                <Image
+                  source={{ uri: book.image_path }}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    borderRadius: 10,
+                    backgroundColor: "#e1e4e8",
+                  }}
+                />
+              </Pressable>
+            ) : (
+              <Pressable
+                style={({ pressed }) => [
+                  [styles.Container__image],
+                  {
+                    opacity: pressed ? 0.8 : loading ? 0.8 : 1,
+                    transform: [{ scale: pressed ? 0.95 : 1 }],
+                  },
+                ]}
+                onPress={() => saveBookCover(updateField)}
+              >
+                <Ionicons
+                  name="camera-outline"
+                  color={colors.primary}
+                  size={32}
+                />
+                <Text style={styles.Container__imageText}>Add Cover</Text>
+              </Pressable>
+            )}
             <View style={styles.Container__inputsContainerLayout}>
               <KeyboardAvoidingView
                 style={styles.inputContainer__layout}
@@ -169,45 +271,69 @@ export default function AddBookManual({ navigation }: any) {
           <View
             style={[styles.Container__inputsContainerLayout, { width: "100%" }]}
           >
-            <KeyboardAvoidingView
-              style={styles.inputContainer__layout}
-              behavior={Platform.OS === "ios" ? "padding" : "height"}
+            <View
+              style={{
+                width: "100%",
+                flexDirection: "row",
+                columnGap: "10%",
+                alignItems: "center",
+              }}
             >
-              <Text style={styles.input__label}>Public Rating</Text>
-              <Text style={styles.input__labelSubText}>
-                Average rating from other readers
-              </Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g 2026"
-                inputMode="numeric"
-              />
-            </KeyboardAvoidingView>
+              <KeyboardAvoidingView
+                style={[styles.inputContainer__layout, { width: "45%" }]}
+                behavior={Platform.OS === "ios" ? "padding" : "height"}
+              >
+                <Text style={styles.input__label}>Public Rating</Text>
+                <Text style={[styles.input__labelSubText, { height: 30 }]}>
+                  Average rating from other readers
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g: 4.5"
+                  inputMode="numeric"
+                  onChangeText={(text) =>
+                    updateField("public_rating", Number(text))
+                  }
+                  value={String(currentBook?.public_rating)}
+                />
+              </KeyboardAvoidingView>
 
-            <KeyboardAvoidingView
-              style={styles.inputContainer__layout}
-              behavior={Platform.OS === "ios" ? "padding" : "height"}
-            >
-              <Text style={styles.input__label}>Your Rating</Text>
-              <Text style={styles.input__labelSubText}>
-                Your personal rating
-              </Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g 205"
-                // onChangeText={setPersonalRating}
-                // value={personalRating}
-                inputMode="numeric"
-              />
-            </KeyboardAvoidingView>
+              <KeyboardAvoidingView
+                style={[styles.inputContainer__layout, { width: "45%" }]}
+                behavior={Platform.OS === "ios" ? "padding" : "height"}
+              >
+                <Text style={styles.input__label}>Your Rating</Text>
+                <Text style={[styles.input__labelSubText, { height: 30 }]}>
+                  Your personal rating
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g: 4.5"
+                  onChangeText={(text) =>
+                    updateField("personal_rating", Number(text))
+                  }
+                  value={String(currentBook?.personal_rating)}
+                  inputMode="numeric"
+                />
+              </KeyboardAvoidingView>
+            </View>
 
             <View style={styles.inputContainer__layout}>
               <Text style={styles.input__label}>Bookshelf</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g 205"
-                // onChangeText={setBookshelf}
-                // value={bookshelf}
+              <Dropdown
+                multi={false}
+                label="Select a bookshelf"
+                value={bookshelfState.text}
+                selectedList={bookshelfState.selectedShelf}
+                dataList={bookshelves}
+                onSelect={(selected, displayString) => {
+                  setBookshelfState({
+                    text: displayString,
+                    selectedShelf: selected,
+                  });
+
+                  updateField("bookshelfId", selected[0]?._id);
+                }}
               />
             </View>
 
@@ -265,7 +391,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     width: 100,
-    height: 160,
+    height: 150,
     borderRadius: 10,
     borderWidth: 0.5,
     borderColor: colors.border,

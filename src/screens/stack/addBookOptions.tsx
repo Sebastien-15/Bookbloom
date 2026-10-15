@@ -20,6 +20,7 @@ export default function AddBookOptions({ navigation }: any) {
           icon={
             <Ionicons name="barcode-outline" color={colors.primary} size={45} />
           }
+          onPress={() => navigation.navigate("AddBookScanner")}
         />
         <AddBookOptionsButton
           mainText="Manual Entry"

@@ -1,16 +1,31 @@
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { colors, test } from "../../themes";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "../../components/button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bookshelf } from "../../database/utils/types";
 import { useBookshelfUiContext } from "../../database/controllers/BookshelfController/bookshelfProvider";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { useGlobalModal } from "../../components/confirmationModal";
+import { saveBookshelfCover } from "../../../utils/saveBookshelfCover";
 
 export default function AddBookshelf({ navigation }: any) {
-  const { createBookshelf } = useBookshelfUiContext();
+  const route = useRoute();
+  const navigationOption = useNavigation();
+  const { edit }: any = route.params ?? { edit: false };
+  const { showConfirm } = useGlobalModal();
+  const { createBookshelf, currentBookshelf, editBookshelf, deleteBookshelf } =
+    useBookshelfUiContext();
   const [loading, setLoading] = useState<boolean>(false);
   const [bookshelf, setBookshelf] = useState<Bookshelf>(
-    new Bookshelf(undefined, undefined, undefined),
+    new Bookshelf(undefined, undefined, undefined, undefined),
   );
   const updateField = (field: keyof Bookshelf, value: any) => {
     setBookshelf((prevBookshelf) => prevBookshelf.copyWith({ [field]: value }));
@@ -18,22 +33,80 @@ export default function AddBookshelf({ navigation }: any) {
 
   const handleSubmit = () => {
     setLoading(true);
-    createBookshelf(bookshelf).then((res) => {
-      navigation.navigate("MainTabs", {
-        screen: "Bookshelves",
+    if (!edit) {
+      createBookshelf(bookshelf).then((res) => {
+        navigation.navigate("MainTabs", {
+          screen: "Bookshelves",
+        });
+        setLoading(false);
       });
-      setLoading(false);
-    });
+    } else {
+      editBookshelf(bookshelf).then((res) => {
+        navigation.navigate("MainTabs", {
+          screen: "Bookshelves",
+        });
+        setLoading(false);
+      });
+    }
   };
+
+  const handleDelete = () => {
+    setLoading(true);
+    if (bookshelf._id) {
+      deleteBookshelf(bookshelf._id).then((res) => {
+        navigation.navigate("MainTabs", {
+          screen: "Bookshelves",
+        });
+        setLoading(false);
+      });
+    }
+  };
+
+  useEffect(() => {
+    navigationOption.setOptions({
+      title: edit ? "Edit Bookshelf" : "Create Bookshelf",
+    });
+
+    if (edit && currentBookshelf) {
+      setBookshelf(currentBookshelf);
+    }
+  }, [edit, navigationOption]);
   return (
     <View
       style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
     >
       <View style={styles.contentContainer__layout}>
-        <View style={styles.image}>
-          <Ionicons name="camera-outline" color={colors.primary} size={32} />
-          <Text style={styles.imageText}>Add Cover</Text>
-        </View>
+        {!bookshelf?.image_path ? (
+          <Pressable
+            onPress={() => saveBookshelfCover(updateField)}
+            style={({ pressed }) => [
+              [styles.image],
+              {
+                opacity: pressed ? 0.8 : loading ? 0.8 : 1,
+                transform: [{ scale: pressed ? 0.95 : 1 }],
+              },
+            ]}
+          >
+            <Ionicons name="camera-outline" color={colors.primary} size={32} />
+            <Text style={styles.imageText}>Add Cover</Text>
+          </Pressable>
+        ) : (
+          <Pressable
+            onPress={() => saveBookshelfCover(updateField)}
+            style={({ pressed }) => [
+              [styles.image],
+              {
+                opacity: pressed ? 0.8 : loading ? 0.8 : 1,
+                transform: [{ scale: pressed ? 0.95 : 1 }],
+              },
+            ]}
+          >
+            <Image
+              source={{ uri: bookshelf.image_path }}
+              style={[styles.image, { width: "100%", height: "100%" }]}
+            />
+          </Pressable>
+        )}
         <View style={styles.container__layout}>
           <View style={styles.inputContainer__layout}>
             <Text style={styles.input__label}>Bookshelf Name</Text>
@@ -58,12 +131,36 @@ export default function AddBookshelf({ navigation }: any) {
           </View>
         </View>
       </View>
-      <Button
-        text="Create"
-        iconShown={false}
-        loading={loading}
-        onPress={handleSubmit}
-      />
+      <View style={{ width: "100%", flexDirection: "row", columnGap: "10%" }}>
+        <Button
+          text={edit ? "Edit Bookshelf" : "Create"}
+          iconShown={false}
+          loading={loading}
+          onPress={handleSubmit}
+          style={edit && { width: "45%" }}
+        />
+        {edit && (
+          <Button
+            text={"Delete Bookshelf"}
+            iconShown={false}
+            textColor={colors.primary}
+            style={{
+              width: "45%",
+              borderWidth: 0.5,
+              borderColor: colors.border,
+              backgroundColor: colors.card_2,
+            }}
+            onPress={() =>
+              showConfirm({
+                title: "Delete Bookshelf?",
+                message:
+                  "Are you sure you want to delete this bookshelf? This action cannot be undone.",
+                onConfirm: handleDelete,
+              })
+            }
+          />
+        )}
+      </View>
     </View>
   );
 }

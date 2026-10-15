@@ -45,5 +45,79 @@ export default function useGenreContext() {
     }
   };
 
-  return { fetchGenres, addBookToGenre };
+  const clearBookGenre = async (book_id: number) => {
+    try {
+      const query = `
+      DELETE FROM book_genres
+      WHERE book_id = ?;
+    `;
+
+      const result = await db.runAsync(query, [book_id]);
+
+      console.log(
+        `✨ Successfully cleared genres for book ID: ${book_id}. ` +
+          `Relationships removed: ${result.changes}`,
+      );
+
+      return { result: true };
+    } catch (error) {
+      console.error(
+        "❌ Controller error during clearBookGenre execution:",
+        error,
+      );
+
+      return { result: false };
+    }
+  };
+
+  const getOrCreateGenre = async (rawName: string): Promise<Genre | null> => {
+    try {
+      const name = rawName.trim();
+      if (!name) return null;
+
+      // Case-insensitive match, so "fantasy" and "Fantasy" are the same genre
+      const existing = await db.getFirstAsync<{ id: number; name: string }>(
+        `SELECT id, name FROM genres WHERE name = ? COLLATE NOCASE`,
+        [name],
+      );
+
+      if (existing) return new Genre(existing.id, existing.name);
+
+      const result = await db.runAsync(`INSERT INTO genres (name) VALUES (?)`, [
+        name,
+      ]);
+
+      console.log(
+        `✨ Genre "${name}" created with local ID: ${result.lastInsertRowId}`,
+      );
+      return new Genre(result.lastInsertRowId, name);
+    } catch (error) {
+      console.error(
+        "❌ Controller error during getOrCreateGenre execution:",
+        error,
+      );
+      return null;
+    }
+  };
+
+  const getOrCreateGenres = async (names: string[]): Promise<Genre[]> => {
+    const genres: Genre[] = [];
+    const seen = new Set<number>();
+
+    for (const name of names) {
+      const genre = await getOrCreateGenre(name);
+      if (genre && !seen.has(genre._id)) {
+        seen.add(genre._id);
+        genres.push(genre);
+      }
+    }
+    return genres;
+  };
+  return {
+    fetchGenres,
+    addBookToGenre,
+    clearBookGenre,
+    getOrCreateGenre,
+    getOrCreateGenres,
+  };
 }

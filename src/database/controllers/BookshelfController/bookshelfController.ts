@@ -1,5 +1,5 @@
 import { useSQLiteContext } from "expo-sqlite";
-import { Bookshelf } from "../../utils/types";
+import { Book, Bookshelf } from "../../utils/types";
 
 export default function useBookshelfContext() {
   const db = useSQLiteContext();
@@ -13,7 +13,8 @@ export default function useBookshelfContext() {
         SELECT 
           id, 
           name, 
-          description
+          description,
+          image_path
         FROM bookshelf
         ORDER BY id ASC
       `;
@@ -22,10 +23,12 @@ export default function useBookshelfContext() {
         id: number;
         name: string;
         description: string;
+        image_path: string;
       }>(query);
 
       const data = rows.map(
-        (row) => new Bookshelf(row.id, row.name, row.description),
+        (row) =>
+          new Bookshelf(row.id, row.name, row.description, row.image_path),
       );
       return { result: true, data: data };
     } catch (error) {
@@ -34,10 +37,41 @@ export default function useBookshelfContext() {
     }
   };
 
+  const fetchBookshelfBooks = async (
+    bookshelfId: number,
+  ): Promise<{
+    result: boolean;
+    data: { id: number; book_id: number }[];
+  }> => {
+    try {
+      const query = `
+        SELECT 
+          entry_id,
+          book_id
+        FROM books_on_bookshelf
+        WHERE bookshelf_id = ?
+        ORDER BY entry_id ASC
+      `;
+
+      const data = await db.getAllAsync<{ id: number; book_id: number }>(
+        query,
+        [bookshelfId],
+      );
+
+      return { result: true, data: data };
+    } catch (error) {
+      console.error(
+        "❌ Controller error during fetchBookshelfBooks execution:",
+        error,
+      );
+      return { result: false, data: [] };
+    }
+  };
+
   const addBookToBookshelf = async (book_id: number, bookshelf_id: number) => {
     try {
       const query = `
-          INSERT INTO book_on_bookshelf (book_id, bookshelf_id)
+          INSERT INTO books_on_bookshelf (book_id, bookshelf_id)
           VALUES (?, ?);
         `;
 
@@ -56,22 +90,62 @@ export default function useBookshelfContext() {
     }
   };
 
-  const CreateBookshelf = async (bookshelf: Bookshelf) => {
+  const editBookshelf = async (bookshelf: Bookshelf) => {
     try {
       const query = `
-          INSERT INTO bookshelf (name, description)
-          VALUES (?, ?);
+          UPDATE bookshelf
+          SET
+            name = ?,
+            description = ?,
+            image_path = ?
+          WHERE id = ?
         `;
 
-      const result = await db.runAsync(query, [
-        bookshelf.value,
-        bookshelf.description,
-      ]);
+      if (bookshelf.value && bookshelf._id) {
+        const result = await db.runAsync(query, [
+          bookshelf.value,
+          bookshelf.description ? bookshelf.description : null,
+          bookshelf.image_path ? bookshelf.image_path : null,
+          bookshelf._id,
+        ]);
 
-      console.log(
-        `✨ Bookshelf successfully created with local ID: ${result.lastInsertRowId}`,
+        console.log(
+          `✨ Bookshelf successfully edited with local ID: ${result.lastInsertRowId}`,
+        );
+
+        return { result: true };
+      }
+      throw Error("Error with editing a bookshelf");
+    } catch (error) {
+      console.error(
+        "❌ Controller error during editBookshelf execution:",
+        error,
       );
-      return { result: true };
+      return { result: false };
+    }
+  };
+
+  const createBookshelf = async (bookshelf: Bookshelf) => {
+    try {
+      const query = `
+          INSERT INTO bookshelf (name, description, image_path)
+          VALUES (?, ?, ?);
+        `;
+
+      if (bookshelf.value) {
+        const result = await db.runAsync(query, [
+          bookshelf.value,
+          bookshelf.description ? bookshelf.description : null,
+          bookshelf.image_path ? bookshelf.image_path : null,
+        ]);
+
+        console.log(
+          `✨ Bookshelf successfully created with local ID: ${result.lastInsertRowId}`,
+        );
+
+        return { result: true };
+      }
+      throw Error("Error with creating a bookshelf");
     } catch (error) {
       console.error(
         "❌ Controller error during CreateBookshelf execution:",
@@ -81,5 +155,35 @@ export default function useBookshelfContext() {
     }
   };
 
-  return { fetchBookshelves, addBookToBookshelf, CreateBookshelf };
+  const deleteBookshelf = async (bookshelf_id: number) => {
+    try {
+      const query = `DELETE FROM bookshelf WHERE id = ?;`;
+      const result = await db.runAsync(query, [bookshelf_id]);
+
+      if (result.changes === 0) {
+        console.warn(
+          `⚠️ No bookshelf record was found matching ID: ${bookshelf_id}`,
+        );
+        return { result: false };
+      }
+
+      console.log(`🗑️ Successfully deleted bookshelf ID: ${bookshelf_id}`);
+      return { result: true };
+    } catch (error) {
+      console.error(
+        "❌ Controller error during deleteBookshelf execution:",
+        error,
+      );
+      return { result: false };
+    }
+  };
+
+  return {
+    fetchBookshelves,
+    addBookToBookshelf,
+    createBookshelf,
+    fetchBookshelfBooks,
+    editBookshelf,
+    deleteBookshelf,
+  };
 }

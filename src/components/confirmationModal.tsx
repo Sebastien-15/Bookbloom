@@ -52,6 +52,8 @@ export function GlobalModalProvider({
         animationType="fade"
         transparent={true}
         visible={visible}
+        statusBarTranslucent
+        navigationBarTranslucent
         onRequestClose={() => setVisible(false)}
       >
         <View style={styles.overlay}>

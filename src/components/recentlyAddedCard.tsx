@@ -1,4 +1,5 @@
 import {
+  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -9,24 +10,6 @@ import Card from "./card";
 import { colors } from "../themes";
 import { useBookUiController } from "../database/controllers/BookController/bookProvider";
 import { Book } from "../database/utils/types";
-
-const DATA = [
-  {
-    name: "Red Rising",
-    author: "Pierce Brown",
-    id: 1,
-  },
-  {
-    name: "Golden Sun",
-    author: "Pierce Brown",
-    id: 2,
-  },
-  {
-    name: "Morning Star",
-    author: "Pierce Brown",
-    id: 3,
-  },
-];
 
 export default function RecentlyAddedCard({ navigation }: { navigation: any }) {
   const { booksList, setCurrentBook } = useBookUiController();
@@ -46,6 +29,7 @@ export default function RecentlyAddedCard({ navigation }: { navigation: any }) {
       <View style={styles.home_cardItemContainer}>
         {booksList.slice(0, 3).map((item, index) => (
           <Pressable
+            key={index}
             style={({ pressed }) => [
               styles.home_cardItemLayout,
               {
@@ -55,7 +39,14 @@ export default function RecentlyAddedCard({ navigation }: { navigation: any }) {
             ]}
             onPress={() => handlePress(item)}
           >
-            <View style={styles.home__cardItemImage}></View>
+            {!item.image_path ? (
+              <View style={styles.home__cardItemImage} />
+            ) : (
+              <Image
+                source={{ uri: item.image_path }}
+                style={styles.home__cardItemImage}
+              />
+            )}
             <View style={styles.home__cardItemDescriptionLayout}>
               <Text
                 style={styles.home__cardItemDescriptionMainText}
@@ -118,7 +109,7 @@ const styles = StyleSheet.create({
 
   home__cardItemImage: {
     width: 80,
-    height: 128,
+    height: 120,
     borderRadius: 5,
     backgroundColor: colors.primary,
   },

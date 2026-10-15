@@ -6,7 +6,8 @@ import React, {
   ReactNode,
 } from "react";
 import useBookshelfContext from "./bookshelfController";
-import { Bookshelf } from "../../utils/types";
+import { Book, Bookshelf } from "../../utils/types";
+import useBookContext from "../BookController/bookController";
 
 interface BookshelfContextType {
   bookshelves: Bookshelf[];
@@ -16,7 +17,12 @@ interface BookshelfContextType {
     bookshelf_id: number,
   ) => Promise<boolean>;
   createBookshelf: (bookshelf: Bookshelf) => Promise<boolean>;
+  editBookshelf: (bookshelf: Bookshelf) => Promise<boolean>;
+  deleteBookshelf: (bookshelf_id: number) => Promise<boolean>;
   isLoading: boolean;
+  currentBookshelf: Bookshelf | undefined;
+  setCurrentBookshelf: (bookshelf: Partial<Bookshelf>) => void;
+  currentBookshelfBooks: Book[] | undefined;
 }
 
 const BookshelfContext = createContext<BookshelfContextType | undefined>(
@@ -25,9 +31,20 @@ const BookshelfContext = createContext<BookshelfContextType | undefined>(
 
 export function BookshelfProvider({ children }: { children: ReactNode }) {
   const [bookshelves, setBookshelves] = useState<Bookshelf[]>([]);
-  const [currentBookshelf, setCurrentBookshelf] = useState<Bookshelf>();
+  const [currentBookshelf, setCurrentBookshelfState] = useState<Bookshelf>();
+  const [currentBookshelfBooks, setCurrentBookshelfBooks] = useState<Book[]>();
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const context = useBookshelfContext();
+  const bookContext = useBookContext();
+
+  const setCurrentBookshelf = (bookshelf: Partial<Bookshelf>) => {
+    setCurrentBookshelfState(
+      Object.assign(
+        new Bookshelf(undefined, undefined, undefined, undefined),
+        bookshelf,
+      ),
+    );
+  };
 
   const fetchBookshelves = () => {
     return context.fetchBookshelves().then((res) => {
@@ -43,14 +60,53 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
   };
 
   const createBookshelf = (bookshelf: Bookshelf) => {
-    return context.CreateBookshelf(bookshelf).then((res) => {
+    return context.createBookshelf(bookshelf).then((res) => {
       return fetchBookshelves();
     });
+  };
+
+  const editBookshelf = (bookshelf: Bookshelf) => {
+    return context.editBookshelf(bookshelf).then((res) => {
+      return fetchBookshelves();
+    });
+  };
+
+  const deleteBookshelf = (bookshelf_id: number) => {
+    return context.deleteBookshelf(bookshelf_id).then((res) => {
+      return fetchBookshelves();
+    });
+  };
+
+  const fetchBookshelfBooks = async () => {
+    if (currentBookshelf?._id) {
+      setCurrentBookshelfBooks([]);
+
+      try {
+        const res = await context.fetchBookshelfBooks(currentBookshelf._id);
+        const bookPromises = res.data.map((entry: any) =>
+          bookContext.fetchBookById(entry.book_id),
+        );
+
+        const resolvedBooks = await Promise.all(bookPromises);
+
+        const validBooks = resolvedBooks.filter((book): book is Book => !!book);
+
+        setCurrentBookshelfBooks(validBooks);
+      } catch (error) {
+        console.error("Failed to fetch bookshelf books:", error);
+      }
+    } else {
+      setCurrentBookshelfBooks(undefined);
+    }
   };
 
   useEffect(() => {
     fetchBookshelves();
   }, []);
+
+  useEffect(() => {
+    fetchBookshelfBooks();
+  }, [currentBookshelf]);
 
   return (
     <BookshelfContext.Provider
@@ -60,6 +116,11 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
         isLoading,
         addBookToBookshelf,
         createBookshelf,
+        currentBookshelf,
+        setCurrentBookshelf,
+        currentBookshelfBooks,
+        editBookshelf,
+        deleteBookshelf,
       }}
     >
       {children}

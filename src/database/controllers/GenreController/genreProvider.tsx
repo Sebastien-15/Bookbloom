@@ -11,7 +11,16 @@ import useGenreContext from "./genreController";
 interface GenreContextType {
   genres: Genre[];
   fetchGenres: () => void;
-  addBookToGenre: (book_id: number, genre_id: number) => void;
+  addBookToGenre: (
+    book_id: number,
+    genre_id: number,
+  ) => Promise<{
+    result: boolean;
+  }>;
+  clearBookGenre: (book_id: number) => Promise<{
+    result: boolean;
+  }>;
+  getOrCreateGenres: (names: string[]) => Promise<Genre[]>;
   isLoading: boolean;
 }
 
@@ -29,7 +38,18 @@ export function GenreProvider({ children }: { children: ReactNode }) {
   };
 
   const addBookToGenre = (book_id: number, genre_id: number) => {
-    context.addBookToGenre(book_id, genre_id);
+    return context.addBookToGenre(book_id, genre_id);
+  };
+
+  const clearBookGenre = (book_id: number) => {
+    return context.clearBookGenre(book_id);
+  };
+
+  const getOrCreateGenres = (names: string[]) => {
+    return context.getOrCreateGenres(names).then((res) => {
+      fetchGenres();
+      return res;
+    });
   };
 
   useEffect(() => {
@@ -38,7 +58,14 @@ export function GenreProvider({ children }: { children: ReactNode }) {
 
   return (
     <GenreContext.Provider
-      value={{ genres, fetchGenres, isLoading, addBookToGenre }}
+      value={{
+        genres,
+        fetchGenres,
+        isLoading,
+        addBookToGenre,
+        clearBookGenre,
+        getOrCreateGenres,
+      }}
     >
       {children}
     </GenreContext.Provider>

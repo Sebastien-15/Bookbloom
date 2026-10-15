@@ -1,60 +1,108 @@
-import { FlatList, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  FlatList,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { colors, test } from "../../themes";
 import Button from "../../components/button";
 import Ionicons from "@react-native-vector-icons/ionicons";
+import { useBookshelfUiContext } from "../../database/controllers/BookshelfController/bookshelfProvider";
+import { useBookUiController } from "../../database/controllers/BookController/bookProvider";
+import { Book } from "../../database/utils/types";
 
-const DATA = [
-  {
-    name: "Red Rising",
-    author: "Pierce Brown",
-  },
-  {
-    name: "Golden Sun",
-    author: "Pierce Brown",
-  },
-];
+export default function Bookshelf({ navigation }: any) {
+  const { currentBookshelfBooks, currentBookshelf } = useBookshelfUiContext();
+  const { setCurrentBook } = useBookUiController();
 
-export default function Bookshelf() {
+  const handleBookPress = (item: Book) => {
+    setCurrentBook(item);
+    navigation.navigate("BookInfoPage");
+  };
+
+  const handleEditPress = () => {
+    navigation.navigate("AddBookshelf", { edit: true });
+  };
+
   return (
     <View style={[test.styles.centerContainer, { rowGap: 20 }]}>
-      <View style={{ width: "100%", alignItems: "center", rowGap: 20 }}>
-        <View style={styles.image} />
-        <View style={styles.container}>
-          <View style={styles.header__layout}>
-            <Text style={styles.header__mainText}>Sci-Fi</Text>
-            <Text style={styles.header__subText}>12 books</Text>
-          </View>
-          <View style={styles.header__buttonContainerLayout}>
-            <Button text="Add Book" style={{ width: "55%" }} />
-            <Button
-              text="Edit"
-              style={{
-                width: "40%",
-                backgroundColor: colors.card_2,
-                borderWidth: 0.5,
-                borderColor: colors.border,
-              }}
-              icon={<Ionicons name="pencil" size={20} color={colors.primary} />}
-              textColor={colors.primary}
-            />
-          </View>
-        </View>
-      </View>
       <FlatList
+        ListHeaderComponent={
+          <View style={{ width: "100%", alignItems: "center", rowGap: 20 }}>
+            {!currentBookshelf?.image_path ? (
+              <View style={styles.image} />
+            ) : (
+              <Image
+                source={{ uri: currentBookshelf.image_path }}
+                style={styles.image}
+              />
+            )}
+            <View style={styles.container}>
+              <View style={styles.header__layout}>
+                <Text style={styles.header__mainText}>
+                  {currentBookshelf?.value}
+                </Text>
+                <Text style={styles.header__subText}>
+                  {currentBookshelf?.description}
+                </Text>
+                <Text style={styles.header__subText}>
+                  {currentBookshelfBooks?.length}{" "}
+                  {currentBookshelfBooks?.length > 1 ? "Books" : "Book"}
+                </Text>
+              </View>
+              <View style={styles.header__buttonContainerLayout}>
+                <Button text="Add Book" style={{ width: "55%" }} />
+                <Button
+                  onPress={handleEditPress}
+                  text="Edit"
+                  style={{
+                    width: "40%",
+                    backgroundColor: colors.card_2,
+                    borderWidth: 0.5,
+                    borderColor: colors.border,
+                  }}
+                  icon={
+                    <Ionicons name="pencil" size={20} color={colors.primary} />
+                  }
+                  textColor={colors.primary}
+                />
+              </View>
+            </View>
+          </View>
+        }
         contentContainerStyle={[
           { rowGap: 40, justifyContent: "flex-start", paddingBottom: 50 },
         ]}
         style={{ width: "100%" }}
-        data={DATA}
+        data={currentBookshelfBooks}
         renderItem={({ item }) => (
-          <View style={styles.item__layout}>
-            <View style={styles.item__image} />
+          <Pressable
+            style={({ pressed }) => [
+              [styles.item__layout],
+              {
+                opacity: pressed ? 0.8 : 1,
+                transform: [{ scale: pressed ? 0.95 : 1 }],
+              },
+            ]}
+            onPress={() => handleBookPress(item)}
+          >
+            {item.image_path ? (
+              <Image
+                source={{ uri: item.image_path }}
+                style={styles.item__image}
+              />
+            ) : (
+              <View style={styles.item__image} />
+            )}
             <View style={styles.item__textContainerLayout}>
-              <Text style={styles.textContainer__mainText}>{item.name}</Text>
+              <Text style={styles.textContainer__mainText}>{item.title}</Text>
               <Text style={styles.textContainer__subText}>{item.author}</Text>
             </View>
             <Ionicons name="arrow-forward" />
-          </View>
+          </Pressable>
         )}
       />
     </View>
@@ -127,3 +175,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
 });
+2;
