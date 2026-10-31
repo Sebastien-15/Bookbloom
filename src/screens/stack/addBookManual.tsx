@@ -9,7 +9,6 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { colors, test } from "../../themes";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "../../components/button";
 import { useEffect, useState } from "react";
@@ -20,8 +19,13 @@ import Dropdown from "../../components/dropdown";
 import { useBookshelfUiContext } from "../../database/controllers/BookshelfController/bookshelfProvider";
 import { saveBookCover } from "../../../utils/saveBookCover";
 import { useNavigation, useRoute } from "@react-navigation/native";
+import { useThemeProvider } from "../../database/controllers/ThemeController/themeProvider";
+import { ColorPalette } from "../../database/controllers/ThemeController/colors";
+import { test } from "../../themes";
 
 export default function AddBookManual({ navigation }: any) {
+  const { colors } = useThemeProvider();
+  const styles = createStyles(colors);
   const route = useRoute();
   const navigationOption = useNavigation();
   const { edit, scanned }: any = route.params ?? { edit: false };
@@ -38,6 +42,9 @@ export default function AddBookManual({ navigation }: any) {
   });
   const [book, setBook] = useState<Book>(
     new Book(
+      undefined,
+      undefined,
+      undefined,
       undefined,
       undefined,
       undefined,
@@ -184,6 +191,7 @@ export default function AddBookManual({ navigation }: any) {
               >
                 <Text style={styles.input__label}>Title</Text>
                 <TextInput
+                  placeholderTextColor={colors.text}
                   style={styles.input}
                   placeholder="Enter book title"
                   onChangeText={(text) => updateField("title", text)}
@@ -197,6 +205,7 @@ export default function AddBookManual({ navigation }: any) {
               >
                 <Text style={styles.input__label}>Author(s)</Text>
                 <TextInput
+                  placeholderTextColor={colors.text}
                   style={styles.input}
                   placeholder="e.g. Pierce Brown"
                   onChangeText={(text) => updateField("author", text)}
@@ -240,6 +249,7 @@ export default function AddBookManual({ navigation }: any) {
             >
               <Text style={styles.input__label}>Publication Year</Text>
               <TextInput
+                placeholderTextColor={colors.text}
                 style={styles.input}
                 placeholder="e.g 2026"
                 onChangeText={(text) => updateField("publicationYear", text)}
@@ -254,6 +264,7 @@ export default function AddBookManual({ navigation }: any) {
             >
               <Text style={styles.input__label}>Total Page Count</Text>
               <TextInput
+                placeholderTextColor={colors.text}
                 style={styles.input}
                 placeholder="e.g 205"
                 onChangeText={(text) => updateField("pageCount", text)}
@@ -288,13 +299,12 @@ export default function AddBookManual({ navigation }: any) {
                   Average rating from other readers
                 </Text>
                 <TextInput
+                  placeholderTextColor={colors.text}
                   style={styles.input}
                   placeholder="e.g: 4.5"
                   inputMode="numeric"
-                  onChangeText={(text) =>
-                    updateField("public_rating", Number(text))
-                  }
-                  value={String(currentBook?.public_rating)}
+                  onChangeText={(text) => updateField("public_rating", text)}
+                  value={String(book?.public_rating)}
                 />
               </KeyboardAvoidingView>
 
@@ -307,12 +317,11 @@ export default function AddBookManual({ navigation }: any) {
                   Your personal rating
                 </Text>
                 <TextInput
+                  placeholderTextColor={colors.text}
                   style={styles.input}
                   placeholder="e.g: 4.5"
-                  onChangeText={(text) =>
-                    updateField("personal_rating", Number(text))
-                  }
-                  value={String(currentBook?.personal_rating)}
+                  onChangeText={(text) => updateField("personal_rating", text)}
+                  value={String(book?.personal_rating)}
                   inputMode="numeric"
                 />
               </KeyboardAvoidingView>
@@ -343,6 +352,7 @@ export default function AddBookManual({ navigation }: any) {
                 Add a short description or summary of the book
               </Text>
               <TextInput
+                placeholderTextColor={colors.text}
                 style={[styles.input, { height: 100 }]}
                 placeholder="e.g 205"
                 multiline={true}
@@ -365,72 +375,74 @@ export default function AddBookManual({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
-  container__headerText: {
-    color: colors.text,
-    fontWeight: 700,
-    fontSize: 24,
-  },
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    container__headerText: {
+      color: colors.text,
+      fontWeight: 700,
+      fontSize: 24,
+    },
 
-  Container__layout: {
-    flexDirection: "column",
-    width: "100%",
-    rowGap: 10,
-  },
+    Container__layout: {
+      flexDirection: "column",
+      width: "100%",
+      rowGap: 10,
+    },
 
-  Container__itemLayout: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
+    Container__itemLayout: {
+      width: "100%",
+      flexDirection: "row",
+      justifyContent: "space-between",
+    },
 
-  Container__image: {
-    backgroundColor: colors.card_2,
-    flexDirection: "column",
-    rowGap: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    width: 100,
-    height: 150,
-    borderRadius: 10,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-  },
+    Container__image: {
+      backgroundColor: colors.card_2,
+      flexDirection: "column",
+      rowGap: 10,
+      justifyContent: "center",
+      alignItems: "center",
+      width: 100,
+      height: 150,
+      borderRadius: 10,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+    },
 
-  Container__imageText: {
-    color: "grey",
-    fontSize: 12,
-  },
+    Container__imageText: {
+      color: "grey",
+      fontSize: 12,
+    },
 
-  Container__inputsContainerLayout: {
-    width: "65%",
-    flexDirection: "column",
-    rowGap: 10,
-  },
+    Container__inputsContainerLayout: {
+      width: "65%",
+      flexDirection: "column",
+      rowGap: 10,
+    },
 
-  inputContainer__layout: {
-    width: "100%",
-    flexDirection: "column",
-    rowGap: 5,
-  },
+    inputContainer__layout: {
+      width: "100%",
+      flexDirection: "column",
+      rowGap: 5,
+    },
 
-  input__label: {
-    color: colors.text,
-    fontWeight: 700,
-    fontSize: 14,
-  },
+    input__label: {
+      color: colors.text,
+      fontWeight: 700,
+      fontSize: 14,
+    },
 
-  input__labelSubText: {
-    color: "grey",
-    fontSize: 12,
-  },
+    input__labelSubText: {
+      color: "grey",
+      fontSize: 12,
+    },
 
-  input: {
-    backgroundColor: colors.input,
-    padding: 10,
-    borderRadius: 10,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    fontSize: 12,
-  },
-});
+    input: {
+      backgroundColor: colors.input,
+      padding: 10,
+      borderRadius: 10,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      fontSize: 12,
+      color: colors.text,
+    },
+  });

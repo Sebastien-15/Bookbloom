@@ -1,20 +1,26 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { colors } from "../themes";
 import { Pressable } from "react-native";
 import HomeScreen from "./home";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Header from "../components/header";
 import BookShelvesScreen from "./bookshelves";
 import SettingsScreen from "./settings";
+import StatScreen from "./stats";
+import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 
 const Tab = createBottomTabNavigator();
 
 export default function MainTabsLayout() {
+  const { colors } = useThemeProvider();
+
   return (
     <Tab.Navigator
       screenOptions={{
         tabBarActiveTintColor: colors.tabActive,
         tabBarInactiveTintColor: colors.tabInactive,
+        sceneStyle: {
+          backgroundColor: colors.background,
+        },
 
         tabBarStyle: {
           backgroundColor: colors.tabBackground,
@@ -79,6 +85,29 @@ export default function MainTabsLayout() {
               headerSubText={"Organized chaos!"}
               icon={
                 <Ionicons name="library" color={colors.primary} size={40} />
+              }
+            />
+          ),
+        }}
+      />
+
+      <Tab.Screen
+        name="Statistics"
+        component={StatScreen}
+        options={{
+          tabBarIcon: ({ focused, size, color }) => (
+            <Ionicons
+              name={focused ? "stats-chart" : "stats-chart-outline"}
+              size={size}
+              color={color}
+            />
+          ),
+          header: () => (
+            <Header
+              headerText={"Your Reading Stats"}
+              headerSubText={"A look at your library and reading habits"}
+              icon={
+                <Ionicons name="stats-chart" color={colors.primary} size={40} />
               }
             />
           ),

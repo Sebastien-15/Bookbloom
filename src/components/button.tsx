@@ -1,9 +1,11 @@
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
-import { colors } from "../themes";
 import React from "react";
+import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
+import { ColorPalette } from "../database/controllers/ThemeController/colors";
 
 export default function Button({
+  hasText = true,
   text,
   onPress,
   iconShown = true,
@@ -12,7 +14,8 @@ export default function Button({
   textColor,
   loading = false,
 }: {
-  text: string;
+  hasText?: boolean;
+  text?: string;
   onPress?: () => void;
   iconShown?: boolean;
   icon?: React.ReactNode;
@@ -20,6 +23,8 @@ export default function Button({
   textColor?: string;
   loading?: boolean;
 }) {
+  const { colors } = useThemeProvider();
+  const styles = createStyles(colors);
   return (
     <Pressable
       style={({ pressed }) => [
@@ -38,33 +43,36 @@ export default function Button({
         icon ? (
           icon
         ) : (
-          <Ionicons name="add" color={colors.input} size={20} />
+          <Ionicons name="add" color={colors.white} size={20} />
         )
       ) : null}
-      <Text
-        style={[styles.button__text, textColor ? { color: textColor } : null]}
-      >
-        {text}
-      </Text>
+      {hasText && (
+        <Text
+          style={[styles.button__text, textColor ? { color: textColor } : null]}
+        >
+          {text}
+        </Text>
+      )}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  button__layout: {
-    backgroundColor: colors.primary,
-    flexDirection: "row",
-    columnGap: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 10,
-    borderRadius: 10,
-    width: "100%",
-  },
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    button__layout: {
+      backgroundColor: colors.primary,
+      flexDirection: "row",
+      columnGap: 10,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 10,
+      borderRadius: 10,
+      width: "100%",
+    },
 
-  button__text: {
-    color: colors.input,
-    fontWeight: 500,
-    fontSize: 12,
-  },
-});
+    button__text: {
+      color: colors.white,
+      fontWeight: 500,
+      fontSize: 12,
+    },
+  });

@@ -11,7 +11,7 @@ export default function useGenreContext() {
           id, 
           name 
         FROM genres
-        ORDER BY id ASC
+        ORDER BY name ASC
       `;
 
       const rows = await db.getAllAsync<{ id: number; name: string }>(query);

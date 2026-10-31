@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { View, ActivityIndicator } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { colors, test } from "./src/themes";
+import { test } from "./src/themes";
 import WelcomeScreen from "./src/screens/welcome";
 import MainTabsLayout from "./src/screens/_layout";
 import AddBookOptions from "./src/screens/stack/addBookOptions";
@@ -18,6 +18,10 @@ import { GlobalModalProvider } from "./src/components/confirmationModal";
 import { GenreProvider } from "./src/database/controllers/GenreController/genreProvider";
 import { PaperProvider } from "react-native-paper";
 import { BookshelfProvider } from "./src/database/controllers/BookshelfController/bookshelfProvider";
+import { StatProvider } from "./src/database/controllers/StatController/statProvider";
+import { BookCountProvider } from "./src/database/controllers/BookCountController/bookCountProvider";
+import { ThemeProvider } from "./src/database/controllers/ThemeController/themeProvider";
+import AppContent from "./src/appContent";
 
 const Stack = createNativeStackNavigator();
 
@@ -44,87 +48,9 @@ export default function App() {
 
   return (
     <SQLiteProvider databaseName="test.db" onInit={initializeDatabase}>
-      <BookshelfProvider>
-        <PaperProvider>
-          <GlobalModalProvider>
-            <GenreProvider>
-              <BookProvider>
-                <NavigationContainer>
-                  <Stack.Navigator
-                    initialRouteName={initialRoute}
-                    screenOptions={{
-                      headerShown: false,
-                      headerShadowVisible: false,
-                      headerTitleAlign: "center",
-                      headerStyle: {
-                        backgroundColor: colors.background,
-                      },
-                      headerTintColor: colors.text,
-                      headerTitleStyle: {
-                        fontWeight: "700",
-                        fontSize: 18,
-                      },
-                    }}
-                  >
-                    <Stack.Screen
-                      name="Welcome"
-                      component={WelcomeScreen}
-                      options={{
-                        headerShown: false,
-                      }}
-                    />
-                    <Stack.Screen name="MainTabs" component={MainTabsLayout} />
-                    <Stack.Screen
-                      name="AddBookOptions"
-                      component={AddBookOptions}
-                    />
-                    <Stack.Screen
-                      name="AddBookManual"
-                      component={AddBookManual}
-                      options={{
-                        headerShown: true,
-                        title: "Add Book",
-                      }}
-                    />
-                    <Stack.Screen
-                      name="AddBookScanner"
-                      component={AddBookScanner}
-                      options={{
-                        headerShown: true,
-                        title: "Scan Barcode",
-                      }}
-                    />
-                    <Stack.Screen
-                      name="AddBookshelf"
-                      component={AddBookshelf}
-                      options={{
-                        headerShown: true,
-                        title: "Create New Bookshelf",
-                      }}
-                    />
-                    <Stack.Screen
-                      name="BookInfoPage"
-                      component={BookInfoPage}
-                      options={{
-                        headerShown: true,
-                        title: "",
-                      }}
-                    />
-                    <Stack.Screen
-                      name="Bookshelf"
-                      component={Bookshelf}
-                      options={{
-                        headerShown: true,
-                        title: "",
-                      }}
-                    />
-                  </Stack.Navigator>
-                </NavigationContainer>
-              </BookProvider>
-            </GenreProvider>
-          </GlobalModalProvider>
-        </PaperProvider>
-      </BookshelfProvider>
+      <ThemeProvider>
+        <AppContent Stack={Stack} />
+      </ThemeProvider>
     </SQLiteProvider>
   );
 }

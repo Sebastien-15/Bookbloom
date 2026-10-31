@@ -37,4 +37,35 @@ CREATE TABLE IF NOT EXISTS book_genres (
     genre_id INTEGER, 
     FOREIGN KEY (book_id) REFERENCES books (id) ON DELETE CASCADE,
     FOREIGN KEY (genre_id) REFERENCES genres (id) ON DELETE CASCADE
-)
+);
+
+CREATE TABLE IF NOT EXISTS reading_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    book_id INTEGER,
+    start_time TIMESTAMP,
+    end_time TIMESTAMP,
+
+    status TEXT GENERATED ALWAYS AS (
+        CASE
+            WHEN start_time IS NULL AND end_time IS NULL
+                THEN 'Not read'
+            WHEN start_time IS NOT NULL AND end_time IS NULL
+                THEN 'Currently reading'
+            WHEN start_time IS NOT NULL AND end_time IS NOT NULL
+                THEN 'Read'
+            ELSE 'Invalid'
+        END
+    ) VIRTUAL,
+
+    FOREIGN KEY (book_id)
+        REFERENCES books (id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS setting (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    color_palette TEXT
+);
+
+INSERT OR IGNORE INTO setting (id, color_palette) VALUES
+(1, 'rose_gold')

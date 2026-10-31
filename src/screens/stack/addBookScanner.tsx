@@ -1,14 +1,16 @@
 import React, { useState } from "react";
 import { StyleSheet, Text, View, Alert, ActivityIndicator } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { colors, test } from "../../themes";
+import { test } from "../../themes";
 import Button from "../../components/button";
 import { downloadCover } from "../../../utils/dowloadBookImage";
 import { Book } from "../../database/utils/types";
 import { useBookUiController } from "../../database/controllers/BookController/bookProvider";
 import { useGenreUiContext } from "../../database/controllers/GenreController/genreProvider";
+import { useThemeProvider } from "../../database/controllers/ThemeController/themeProvider";
 
 export default function AddBookScanner({ navigation }: any) {
+  const { colors } = useThemeProvider();
   const { setCurrentBook } = useBookUiController();
   const { getOrCreateGenres } = useGenreUiContext();
   const [permission, requestPermission] = useCameraPermissions();
@@ -142,6 +144,8 @@ export default function AddBookScanner({ navigation }: any) {
         rating,
         undefined,
         await getOrCreateGenres(genres),
+        undefined,
+        undefined,
       );
 
       setCurrentBook(newBook);

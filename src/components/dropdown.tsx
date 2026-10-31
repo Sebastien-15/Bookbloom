@@ -9,9 +9,10 @@ import {
   StyleSheet,
 } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors } from "../themes";
 import Button from "./button";
 import { Bookshelf, Genre } from "../database/utils/types";
+import { ColorPalette } from "../database/controllers/ThemeController/colors";
+import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 
 interface OptionItem {
   _id: string;
@@ -38,6 +39,8 @@ export default function Dropdown({
     displayString: string,
   ) => void;
 }) {
+  const { colors } = useThemeProvider();
+  const styles = createStyles(colors);
   const [modalVisible, setModalVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -91,7 +94,7 @@ export default function Dropdown({
         >
           {value || label}
         </Text>
-        <Ionicons name="chevron-down" size={14} color="#4A2927" />
+        <Ionicons name="chevron-down" size={14} color={colors.text} />
       </TouchableOpacity>
 
       {/* Modal with Dark Backdrop */}
@@ -113,7 +116,7 @@ export default function Dropdown({
               <Ionicons
                 name="search"
                 size={18}
-                color="#4A2927"
+                color={colors.text}
                 style={{ marginRight: 8 }}
               />
               <TextInput
@@ -174,86 +177,87 @@ export default function Dropdown({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    width: "100%",
-  },
-  inputBox: {
-    backgroundColor: "#FFFDFC",
-    padding: 10,
-    borderRadius: 10,
-    borderWidth: 0.5,
-    borderColor: "#D8C2BC",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  inputText: {
-    fontSize: 12,
-    color: "#4A2927",
-    flex: 1,
-    marginRight: 10,
-  },
-  placeholderText: {
-    color: "#998682",
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.6)", // Darkens the screen nicely!
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
-  },
-  modalContent: {
-    backgroundColor: colors.background,
-    width: "100%",
-    maxHeight: "75%",
-    borderRadius: 10,
-    padding: 20,
-    rowGap: 10,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: colors.text,
-  },
-  searchContainer: {
-    backgroundColor: colors.input,
-    padding: 10,
-    borderRadius: 10,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    fontSize: 12,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  searchInput: {
-    fontSize: 14,
-    color: "#4A2927",
-    width: "70%",
-  },
-  itemRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 12,
-    borderBottomWidth: 0.5,
-    borderBottomColor: "#EFE8E5",
-  },
-  checkbox: {
-    width: 20,
-    height: 20,
-    borderRadius: 2.5,
-    borderWidth: 1,
-    borderColor: "#4A2927",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-  },
-  checkboxSelected: {
-    backgroundColor: "#4A2927",
-  },
-  itemText: {
-    fontSize: 16,
-    color: "#4A2927",
-  },
-});
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    container: {
+      width: "100%",
+    },
+    inputBox: {
+      backgroundColor: colors.input,
+      padding: 10,
+      borderRadius: 10,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    inputText: {
+      fontSize: 12,
+      color: colors.text,
+      flex: 1,
+      marginRight: 10,
+    },
+    placeholderText: {
+      color: colors.text,
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: "rgba(0, 0, 0, 0.6)", // Darkens the screen nicely!
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 20,
+    },
+    modalContent: {
+      backgroundColor: colors.background,
+      width: "100%",
+      maxHeight: "75%",
+      borderRadius: 10,
+      padding: 20,
+      rowGap: 10,
+    },
+    modalTitle: {
+      fontSize: 20,
+      fontWeight: "700",
+      color: colors.text,
+    },
+    searchContainer: {
+      backgroundColor: colors.input,
+      padding: 10,
+      borderRadius: 10,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      fontSize: 12,
+      flexDirection: "row",
+      alignItems: "center",
+    },
+    searchInput: {
+      fontSize: 14,
+      color: colors.text,
+      width: "70%",
+    },
+    itemRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      paddingVertical: 12,
+      borderBottomWidth: 0.5,
+      borderBottomColor: colors.border,
+    },
+    checkbox: {
+      width: 20,
+      height: 20,
+      borderRadius: 2.5,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      justifyContent: "center",
+      alignItems: "center",
+      marginRight: 12,
+    },
+    checkboxSelected: {
+      backgroundColor: colors.primary,
+    },
+    itemText: {
+      fontSize: 16,
+      color: colors.text,
+    },
+  });

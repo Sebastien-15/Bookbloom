@@ -6,7 +6,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { colors, test } from "../../themes";
+import { test } from "../../themes";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "../../components/button";
 import { useEffect, useState } from "react";
@@ -15,8 +15,12 @@ import { useBookshelfUiContext } from "../../database/controllers/BookshelfContr
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useGlobalModal } from "../../components/confirmationModal";
 import { saveBookshelfCover } from "../../../utils/saveBookshelfCover";
+import { ColorPalette } from "../../database/controllers/ThemeController/colors";
+import { useThemeProvider } from "../../database/controllers/ThemeController/themeProvider";
 
 export default function AddBookshelf({ navigation }: any) {
+  const { colors } = useThemeProvider();
+  const styles = createStyles(colors);
   const route = useRoute();
   const navigationOption = useNavigation();
   const { edit }: any = route.params ?? { edit: false };
@@ -111,6 +115,7 @@ export default function AddBookshelf({ navigation }: any) {
           <View style={styles.inputContainer__layout}>
             <Text style={styles.input__label}>Bookshelf Name</Text>
             <TextInput
+              placeholderTextColor={colors.text}
               style={styles.input}
               placeholder="e.g. Fantasy, To be read"
               value={bookshelf.value || ""}
@@ -121,6 +126,7 @@ export default function AddBookshelf({ navigation }: any) {
           <View style={styles.inputContainer__layout}>
             <Text style={styles.input__label}>Description</Text>
             <TextInput
+              placeholderTextColor={colors.text}
               style={[styles.input, { height: 100 }]}
               placeholder="e.g. Fantasy, To be read"
               multiline={true}
@@ -165,60 +171,62 @@ export default function AddBookshelf({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
-  contentContainer__layout: {
-    width: "100%",
-    alignItems: "center",
-    rowGap: 40,
-    height: "85%",
-  },
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    contentContainer__layout: {
+      width: "100%",
+      alignItems: "center",
+      rowGap: 40,
+      height: "85%",
+    },
 
-  image: {
-    backgroundColor: colors.card_2,
-    flexDirection: "column",
-    rowGap: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    width: 250,
-    height: 250,
-    borderRadius: 10,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-  },
+    image: {
+      backgroundColor: colors.card_2,
+      flexDirection: "column",
+      rowGap: 10,
+      justifyContent: "center",
+      alignItems: "center",
+      width: 250,
+      height: 250,
+      borderRadius: 10,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+    },
 
-  imageText: {
-    color: "grey",
-    fontSize: 12,
-  },
+    imageText: {
+      color: "grey",
+      fontSize: 12,
+    },
 
-  container__layout: {
-    width: "100%",
-    rowGap: 20,
-  },
+    container__layout: {
+      width: "100%",
+      rowGap: 20,
+    },
 
-  inputContainer__layout: {
-    width: "100%",
-    flexDirection: "column",
-    rowGap: 5,
-  },
+    inputContainer__layout: {
+      width: "100%",
+      flexDirection: "column",
+      rowGap: 5,
+    },
 
-  input__label: {
-    color: colors.text,
-    fontWeight: 700,
-    fontSize: 14,
-  },
+    input__label: {
+      color: colors.text,
+      fontWeight: 700,
+      fontSize: 14,
+    },
 
-  input__labelSubText: {
-    color: "grey",
-    fontSize: 12,
-  },
+    input__labelSubText: {
+      color: "grey",
+      fontSize: 12,
+    },
 
-  input: {
-    backgroundColor: colors.input,
-    padding: 10,
-    borderRadius: 10,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    fontSize: 12,
-  },
-});
+    input: {
+      backgroundColor: colors.input,
+      padding: 10,
+      borderRadius: 10,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      fontSize: 12,
+      color: colors.text,
+    },
+  });

@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { useThemeProvider } from "./database/controllers/ThemeController/themeProvider";
 
 export class Colors {
   background = "#FFF7F3";
@@ -16,6 +17,7 @@ export class Colors {
   tabActive = "#C98278";
   tabInactive = "#76504B";
   tabBorder = "#D8C2BC";
+  white = "#ffffff";
 }
 
 class TextSize {
@@ -29,7 +31,6 @@ class Styles {
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.background,
       paddingHorizontal: 16,
       rowGap: 10,
     },
@@ -44,6 +45,5 @@ class Styles {
   });
 }
 
-export const colors = new Colors();
 export const textSize = new TextSize();
 export const test = new Styles();

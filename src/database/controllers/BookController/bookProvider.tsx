@@ -5,79 +5,197 @@ import React, {
   useEffect,
   useCallback,
 } from "react";
-import { Book, Genre, InsertBookPayload } from "../../utils/types";
+import {
+  Book,
+  Genre,
+  InsertBookPayload,
+  ReadingEntry,
+} from "../../utils/types";
 import useBookContext from "./bookController";
 import { useGenreUiContext } from "../GenreController/genreProvider";
 import { useBookshelfUiContext } from "../BookshelfController/bookshelfProvider";
+import { useStatUiContext } from "../StatController/statProvider";
+
+// Sorting options
+export const SORT_OPTIONS = [
+  "Recently Added",
+  "Title",
+  "Author",
+  "Rating",
+  "Page Count",
+] as const;
+
+export const ORDER = ["Ascending", "Descending"] as const;
+
+export type SortOption = (typeof SORT_OPTIONS)[number];
+export type SortOrder = (typeof ORDER)[number];
+
+// Search and filter options
+export interface BookFilters {
+  search?: string;
+  genreIds?: number[];
+  minPageCount?: number;
+  maxPageCount?: number;
+  minRating?: number;
+  maxRating?: number;
+}
+
+export interface BookSearchOptions {
+  sortBy?: SortOption;
+  order?: SortOrder;
+  filters?: BookFilters;
+}
 
 interface BookContextType {
   booksList: Book[];
-  fetchBooks: () => void;
+
+  sortBy: SortOption;
+  setSortBy: (value: SortOption) => void;
+
+  order: SortOrder;
+  setOrder: (value: SortOrder) => void;
+
+  filters: BookFilters;
+  setFilters: React.Dispatch<React.SetStateAction<BookFilters>>;
+
+  fetchBooks: (options?: BookSearchOptions) => Promise<void>;
+  fetchBookById: (bookId: number) => Promise<Book | null>;
+
   addBook: (book: InsertBookPayload) => Promise<{ result: boolean }>;
   editBook: (book: InsertBookPayload) => Promise<{ result: boolean }>;
   deleteBook: (bookId: number) => Promise<{ result: boolean }>;
-  currentBook: Book | undefined;
+
+  addReadingEntry: (
+    entry: Omit<ReadingEntry, "id" | "status">,
+  ) => Promise<{ result: boolean; entry_id?: number }>;
+
+  modifyReadingEntry: (entry: ReadingEntry) => Promise<{ result: boolean }>;
+
+  deleteReadingEntry: (entryId: number) => Promise<{ result: boolean }>;
+
+  bookCount: number;
+
+  currentBook: Book;
   setCurrentBook: (book: Partial<Book>) => void;
 }
 
 const BookContext = createContext<BookContextType | null>(null);
 
+const createEmptyBook = () =>
+  new Book(
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    null,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+  );
+
 export function BookProvider({ children }: { children: React.ReactNode }) {
   const [booksList, setBooksList] = useState<Book[]>([]);
-  const [currentBook, setCurrentBookState] = useState<Book>(
-    new Book(
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-    ),
-  );
+  const [bookCount, setBookCount] = useState<number>(0);
+  const [currentBook, setCurrentBookState] = useState<Book>(createEmptyBook);
+
   const context = useBookContext();
   const genreContext = useGenreUiContext();
   const bookshelfContext = useBookshelfUiContext();
+  const statContext = useStatUiContext();
+
+  const [sortBy, setSortBy] = useState<SortOption>("Recently Added");
+  const [order, setOrder] = useState<SortOrder>("Descending");
+  const [filters, setFilters] = useState<BookFilters>({});
 
   const setCurrentBook = (book: Partial<Book>) => {
-    setCurrentBookState(
-      Object.assign(
-        new Book(
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-        ),
-        book,
-      ),
-    );
+    setCurrentBookState(Object.assign(createEmptyBook(), book));
   };
 
-  const fetchBooks = useCallback(() => {
-    context.fetchBooks().then((result) => {
-      console.log("📊 Global state sync: Books loaded from database.");
-      setBooksList(result);
-    });
-  }, [context]);
+  const fetchBookCount = async () => {
+    console.log("FetchBookCount\n");
+    try {
+      const count = await context.bookCount();
+      setBookCount(count);
+    } catch (error) {
+      console.error("Error fetching book count:", error);
+    }
+  };
+
+  // Fetch books with optional sorting and filters.
+  const fetchBooks = useCallback(
+    async (options: BookSearchOptions = {}) => {
+      console.log("FetchBooks\n");
+      try {
+        const result = await context.fetchBooks({
+          sortBy: options.sortBy ?? sortBy,
+          order: options.order ?? order,
+          filters: options.filters ?? filters,
+        });
+
+        setBooksList(result);
+      } catch (error) {
+        console.error("Error loading books:", error);
+      }
+    },
+    [context, sortBy, order, filters],
+  );
+
+  // Fetch one book, including its genres and reading history.
+  const fetchBookById = useCallback(
+    async (bookId: number): Promise<Book | null> => {
+      console.log("FetchBookById\n");
+      try {
+        return await context.fetchBookById(bookId);
+      } catch (error) {
+        console.error("Error fetching book by ID:", error);
+        return null;
+      }
+    },
+    [context],
+  );
+
+  /**
+   * Refresh the book list and the selected book, if applicable.
+   */
+  const refreshBookData = async (bookId: number) => {
+    console.log("RefreshBookData\n");
+    await fetchBooks();
+
+    if (currentBook.id === bookId) {
+      const updatedBook = await fetchBookById(bookId);
+
+      if (updatedBook) {
+        setCurrentBookState(updatedBook);
+      }
+    }
+  };
+
+  useEffect(() => {
+    fetchBookCount();
+  }, []);
 
   useEffect(() => {
     fetchBooks();
-  }, []);
+  }, [filters, sortBy, order]);
 
   const addBook = async (book: InsertBookPayload) => {
+    console.log("AddBook\n");
     const res = await context.addBook(book);
 
-    if (res.book_id) {
-      await Promise.all(
-        book.genres.map((genre) =>
-          genreContext.addBookToGenre(res.book_id, genre._id),
+    if (res.result && res.book_id != null) {
+      await Promise.all([
+        Promise.all(
+          (book.genres ?? []).map((genre) =>
+            genreContext.addBookToGenre(res.book_id!, genre._id),
+          ),
         ),
-      );
+        fetchBookCount(),
+      ]);
 
       if (book.bookshelfId) {
         await bookshelfContext.addBookToBookshelf(
@@ -88,37 +206,34 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
     }
 
     await fetchBooks();
+    await statContext.fetchStats();
 
     return { result: res.result };
   };
 
   const editBook = async (book: InsertBookPayload) => {
+    console.log("EditBook\n");
     const res = await context.editBook(book);
 
-    if (res.book_id) {
+    if (res.result && res.book_id != null) {
       await genreContext.clearBookGenre(res.book_id);
 
       if (book.genres?.length) {
-        console.log(currentBook.genres);
-        try {
-          await Promise.all(
-            JSON.parse(String(book.genres)).map((genre: Genre) => {
-              if (genre._id)
-                genreContext.addBookToGenre(res.book_id!, genre._id);
-            }),
-          );
-        } catch (error) {
-          if (error instanceof SyntaxError) {
-            await Promise.all(
-              book.genres.map((genre: Genre) => {
-                if (genre._id)
-                  genreContext.addBookToGenre(res.book_id!, genre._id);
-              }),
-            );
-          } else {
-            throw error;
-          }
+        let genres: Genre[];
+
+        if (typeof book.genres === "string") {
+          genres = JSON.parse(book.genres) as Genre[];
+        } else {
+          genres = book.genres;
         }
+
+        await Promise.all(
+          genres
+            .filter((genre) => genre._id != null)
+            .map((genre) =>
+              genreContext.addBookToGenre(res.book_id!, genre._id),
+            ),
+        );
       }
 
       if (book.bookshelfId) {
@@ -127,29 +242,100 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
           book.bookshelfId,
         );
       }
+
+      await refreshBookData(res.book_id);
+    } else {
+      await fetchBooks();
     }
 
-    await fetchBooks();
+    await statContext.fetchStats();
 
     return { result: res.result };
   };
 
   const deleteBook = async (bookId: number) => {
+    console.log("DeleteBook\n");
     const result = await context.deleteBook(bookId);
-    fetchBooks();
+
+    if (result.result) {
+      await Promise.all([
+        fetchBookCount(),
+        fetchBooks(),
+        statContext.fetchStats(),
+      ]);
+
+      if (currentBook.id === bookId) {
+        setCurrentBookState(createEmptyBook());
+      }
+    }
+
     return result;
+  };
+
+  // Add a reading-history entry.
+  const addReadingEntry = async (
+    entry: Omit<ReadingEntry, "id" | "status">,
+  ) => {
+    console.log("AddReadingEntry\n");
+    const result = await context.addReadingEntry(entry);
+
+    if (result.result) {
+      await refreshBookData(entry.book_id);
+    }
+
+    return result;
+  };
+
+  // Modify an existing reading-history entry.
+  const modifyReadingEntry = async (entry: ReadingEntry) => {
+    console.log("ModifyReadEntry\n");
+    const result = await context.modifyReadingEntry(entry);
+
+    if (result.result && entry.id) {
+      await refreshBookData(entry.book_id);
+    }
+
+    return result;
+  };
+
+  // Delete a reading-history entry and refresh its associated book.
+  const deleteReadingEntry = async (entryId: number) => {
+    console.log("DeleteReadEntry\n");
+    const result = await context.deleteReadingEntry(entryId);
+
+    if (result.result && result.book_id != null) {
+      await refreshBookData(result.book_id);
+    }
+
+    return { result: result.result };
   };
 
   return (
     <BookContext.Provider
       value={{
         booksList,
+
+        sortBy,
+        setSortBy,
+        order,
+        setOrder,
+        filters,
+        setFilters,
+
         fetchBooks,
+        fetchBookById,
+
         addBook,
+        editBook,
         deleteBook,
+
+        addReadingEntry,
+        modifyReadingEntry,
+        deleteReadingEntry,
+
         currentBook,
         setCurrentBook,
-        editBook,
+        bookCount,
       }}
     >
       {children}
@@ -159,10 +345,12 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
 
 export function useBookUiController() {
   const contextInstance = useContext(BookContext);
+
   if (!contextInstance) {
     throw new Error(
       "useBookUiController must be used within a nested <BookProvider /> tree.",
     );
   }
+
   return contextInstance;
 }

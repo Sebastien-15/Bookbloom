@@ -6,16 +6,23 @@ import {
   Text,
   View,
 } from "react-native";
-import { colors, test } from "../../themes";
+import { test } from "../../themes";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "../../components/button";
 import { useBookUiController } from "../../database/controllers/BookController/bookProvider";
 import { useGlobalModal } from "../../components/confirmationModal";
 import { Book, Genre } from "../../database/utils/types";
 import MarqueeText from "../../components/marqueeText";
+import { useState } from "react";
+import ReadingHistoryModal from "../../components/readingHistoryModal";
+import { ColorPalette } from "../../database/controllers/ThemeController/colors";
+import { useThemeProvider } from "../../database/controllers/ThemeController/themeProvider";
 
 export default function BookInfoPage({ navigation }: any) {
-  const { currentBook, deleteBook, setCurrentBook } = useBookUiController();
+  const { colors } = useThemeProvider();
+  const styles = createStyles(colors);
+  const { currentBook, deleteBook, setCurrentBook, setFilters } =
+    useBookUiController();
   const { showConfirm } = useGlobalModal();
 
   const handleDelete = () => {
@@ -23,6 +30,8 @@ export default function BookInfoPage({ navigation }: any) {
       deleteBook(currentBook?.id).then((res) => {
         setCurrentBook(
           new Book(
+            undefined,
+            undefined,
             undefined,
             undefined,
             undefined,
@@ -43,6 +52,8 @@ export default function BookInfoPage({ navigation }: any) {
     }
   };
 
+  const [visible, setVisible] = useState<boolean>(false);
+
   const handleEdit = () => {
     if (currentBook?.id) {
       navigation.navigate("AddBookManual", {
@@ -51,7 +62,18 @@ export default function BookInfoPage({ navigation }: any) {
     }
   };
   const genreCheck = () => {
-    return typeof currentBook?.genres == typeof "";
+    const res = currentBook.genres.length > 0;
+    return res;
+  };
+
+  const genrePress = (genre_id: number) => {
+    setFilters((previous) => ({
+      ...previous,
+      genreIds: [genre_id],
+    }));
+    navigation.navigate("MainTabs", {
+      screen: "Home",
+    });
   };
   return (
     <View
@@ -83,12 +105,17 @@ export default function BookInfoPage({ navigation }: any) {
                   {currentBook?.author}
                 </Text>
               </View>
+
+              <Text style={styles.authorInfoContainer__text}>
+                {currentBook?.pageCount} pages | {currentBook?.publicationYear}
+              </Text>
               <View style={styles.bookInfoContainer__tagContainersLayout}>
                 {genreCheck() &&
-                  JSON.parse(String(currentBook?.genres)).map(
-                    (genre: Genre) => {
+                  currentBook?.genres.map((genre: Genre) => {
+                    if (genre) {
                       return (
                         <Pressable
+                          onPress={() => genrePress(genre._id)}
                           key={genre._id}
                           style={({ pressed }) => [
                             [styles.bookInfoContainer__tagContainerLayout],
@@ -103,8 +130,10 @@ export default function BookInfoPage({ navigation }: any) {
                           </Text>
                         </Pressable>
                       );
-                    },
-                  )}
+                    } else {
+                      return null;
+                    }
+                  })}
               </View>
             </View>
           </View>
@@ -154,7 +183,32 @@ export default function BookInfoPage({ navigation }: any) {
                   Personal Development
                 </Text>
               </View>
-              <Ionicons name="arrow-forward" />
+              <Ionicons name="arrow-forward" color={colors.text} />
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [
+                [styles.bookshelfContainer__layout],
+                {
+                  opacity: pressed ? 0.8 : 1,
+                  transform: [{ scale: pressed ? 0.95 : 1 }],
+                },
+              ]}
+              onPress={() => setVisible(true)}
+            >
+              <Ionicons name="calendar" size={25} color={colors.primary} />
+              <View style={styles.bookshelfContainer__textContainerLayout}>
+                <Text style={styles.bookshelfContainer__headerText}>
+                  Reading History
+                </Text>
+                <Text style={styles.bookshelfContainer__subText}>
+                  {currentBook.readingEntries.length
+                    ? currentBook.readingEntries[
+                        currentBook.readingEntries.length - 1
+                      ].status
+                    : "Not read"}
+                </Text>
+              </View>
+              <Ionicons name="arrow-forward" color={colors.text} />
             </Pressable>
           </View>
 
@@ -164,7 +218,9 @@ export default function BookInfoPage({ navigation }: any) {
               <Text style={styles.synopsisContainer__headerText}>Synopsis</Text>
             </View>
             <View style={styles.synopsisContainer__contentLayout}>
-              <Text>{currentBook?.synopsis}</Text>
+              <Text style={styles.synopsisContainer__text}>
+                {currentBook?.synopsis}
+              </Text>
             </View>
           </View>
         </View>
@@ -173,7 +229,7 @@ export default function BookInfoPage({ navigation }: any) {
         <Button
           text="Edit"
           style={{ width: "47.5%" }}
-          icon={<Ionicons name="pencil" color={colors.input} size={20} />}
+          icon={<Ionicons name="pencil" color={colors.white} size={20} />}
           onPress={handleEdit}
         />
         <Button
@@ -196,165 +252,171 @@ export default function BookInfoPage({ navigation }: any) {
           icon={<Ionicons name="trash" color={colors.primary} size={20} />}
         />
       </View>
+      <ReadingHistoryModal visible={visible} setVisible={setVisible} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  contentContainer__layout: {
-    width: "100%",
-    height: "85%",
-    alignItems: "center",
-    rowGap: 40,
-  },
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    contentContainer__layout: {
+      width: "100%",
+      height: "85%",
+      alignItems: "center",
+      rowGap: 40,
+    },
 
-  bookInfoContainer__layout: {
-    flexDirection: "row",
-    columnGap: 20,
-    width: "100%",
-  },
+    bookInfoContainer__layout: {
+      flexDirection: "row",
+      columnGap: 20,
+      width: "100%",
+    },
 
-  bookInfoContainer__image: {
-    width: 100,
-    height: 160,
-    borderRadius: 5,
-    backgroundColor: colors.primary,
-  },
+    bookInfoContainer__image: {
+      width: 100,
+      height: 160,
+      borderRadius: 5,
+      backgroundColor: colors.primary,
+    },
 
-  bookInfoContainer__InfoLayout: {
-    flexDirection: "column",
-    rowGap: 10,
-  },
+    bookInfoContainer__InfoLayout: {
+      flexDirection: "column",
+      rowGap: 10,
+    },
 
-  bookInfoContainer__MainText: {
-    color: colors.text,
-    fontWeight: 700,
-    fontSize: 26,
-  },
+    bookInfoContainer__MainText: {
+      color: colors.text,
+      fontWeight: 700,
+      fontSize: 26,
+    },
 
-  bookInfoContainer__authorInfoContainerLayout: {
-    flexDirection: "row",
-    columnGap: 5,
-    alignItems: "center",
-  },
+    bookInfoContainer__authorInfoContainerLayout: {
+      flexDirection: "row",
+      columnGap: 5,
+      alignItems: "center",
+    },
 
-  authorInfoContainer__text: {
-    color: colors.text,
-    fontSize: 14,
-  },
+    authorInfoContainer__text: {
+      color: colors.text,
+      fontSize: 14,
+    },
 
-  bookInfoContainer__tagContainersLayout: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    width: "80%",
-    columnGap: 5,
-    rowGap: 5,
-  },
+    bookInfoContainer__tagContainersLayout: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      width: "80%",
+      columnGap: 5,
+      rowGap: 5,
+    },
 
-  item: {
-    width: "25%",
-  },
+    item: {
+      width: "25%",
+    },
 
-  bookInfoContainer__tagContainerLayout: {
-    width: "auto",
-    flexDirection: "row",
-    backgroundColor: colors.card_2,
-    borderRadius: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 5,
-    columnGap: 5,
-  },
+    bookInfoContainer__tagContainerLayout: {
+      width: "auto",
+      flexDirection: "row",
+      backgroundColor: colors.card_2,
+      borderRadius: 10,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 5,
+      columnGap: 5,
+    },
 
-  tagContainer__text: {
-    color: colors.secondaryText,
-    fontSize: 12,
-  },
+    tagContainer__text: {
+      color: colors.secondaryText,
+      fontSize: 12,
+    },
 
-  ratingsContainer__layout: {
-    flexDirection: "row",
-    width: "100%",
-    columnGap: "5%",
-  },
+    ratingsContainer__layout: {
+      flexDirection: "row",
+      width: "100%",
+      columnGap: "5%",
+    },
 
-  ratingContainer__layout: {
-    backgroundColor: colors.card_2,
-    width: "47.5%",
-    rowGap: 10,
-    borderRadius: 10,
-    // alignItems: "center",
-    padding: 10,
-  },
+    ratingContainer__layout: {
+      backgroundColor: colors.card_2,
+      width: "47.5%",
+      rowGap: 10,
+      borderRadius: 10,
+      // alignItems: "center",
+      padding: 10,
+    },
 
-  ratingContainer__headerLayout: {
-    flexDirection: "row",
-    columnGap: 10,
-    alignItems: "center",
-  },
+    ratingContainer__headerLayout: {
+      flexDirection: "row",
+      columnGap: 10,
+      alignItems: "center",
+    },
 
-  ratingContainer__headerText: {
-    color: colors.text,
-    fontWeight: 500,
-    fontSize: 14,
-  },
+    ratingContainer__headerText: {
+      color: colors.text,
+      fontWeight: 500,
+      fontSize: 14,
+    },
 
-  ratingContainer__ratingText: {
-    color: colors.text,
-    fontWeight: 500,
-    fontSize: 20,
-  },
+    ratingContainer__ratingText: {
+      color: colors.text,
+      fontWeight: 500,
+      fontSize: 20,
+    },
 
-  bookshelfContainer__layout: {
-    backgroundColor: colors.card_2,
-    alignItems: "center",
-    borderRadius: 10,
-    width: "100%",
-    flexDirection: "row",
-    padding: 10,
-    columnGap: 10,
-  },
+    bookshelfContainer__layout: {
+      backgroundColor: colors.card_2,
+      alignItems: "center",
+      borderRadius: 10,
+      width: "100%",
+      flexDirection: "row",
+      padding: 10,
+      columnGap: 10,
+    },
 
-  bookshelfContainer__textContainerLayout: {
-    width: "80%",
-  },
+    bookshelfContainer__textContainerLayout: {
+      width: "80%",
+    },
 
-  bookshelfContainer__headerText: {
-    color: colors.text,
-    fontWeight: 500,
-    fontSize: 14,
-  },
+    bookshelfContainer__headerText: {
+      color: colors.text,
+      fontWeight: 500,
+      fontSize: 14,
+    },
 
-  bookshelfContainer__subText: {
-    color: "grey",
-    fontSize: 12,
-  },
+    bookshelfContainer__subText: {
+      color: "grey",
+      fontSize: 12,
+    },
 
-  synopsisContainer__layout: {
-    flexDirection: "column",
-    rowGap: 10,
-    width: "100%",
-  },
+    synopsisContainer__layout: {
+      flexDirection: "column",
+      rowGap: 10,
+      width: "100%",
+    },
 
-  synopsisContainer__headerLayout: {
-    flexDirection: "row",
-    columnGap: 10,
-  },
+    synopsisContainer__headerLayout: {
+      flexDirection: "row",
+      columnGap: 10,
+    },
 
-  synopsisContainer__headerText: {
-    color: colors.text,
-    fontWeight: 500,
-    fontSize: 14,
-  },
+    synopsisContainer__headerText: {
+      color: colors.text,
+      fontWeight: 500,
+      fontSize: 14,
+    },
 
-  synopsisContainer__contentLayout: {
-    backgroundColor: colors.card_2,
-    borderRadius: 10,
-    padding: 10,
-  },
+    synopsisContainer__contentLayout: {
+      backgroundColor: colors.card_2,
+      borderRadius: 10,
+      padding: 10,
+    },
 
-  button__container: {
-    flexDirection: "row",
-    columnGap: "5%",
-    width: "100%",
-  },
-});
+    synopsisContainer__text: {
+      color: colors.text,
+    },
+
+    button__container: {
+      flexDirection: "row",
+      columnGap: "5%",
+      width: "100%",
+    },
+  });

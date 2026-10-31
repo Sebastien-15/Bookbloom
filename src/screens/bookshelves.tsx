@@ -1,19 +1,27 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, FlatList, StyleSheet } from "react-native";
-import { colors, test } from "../themes";
 import SearchBar from "../components/searchBar";
 import BookShelveCard from "../components/bookshelfCard";
 import Button from "../components/button";
 import { Image } from "expo-image";
 import { useBookshelfUiContext } from "../database/controllers/BookshelfController/bookshelfProvider";
+import { ColorPalette } from "../database/controllers/ThemeController/colors";
+import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
+import { test } from "../themes";
 
 export default function BookShelvesScreen({ navigation }: any) {
+  const { colors } = useThemeProvider();
+  const styles = createStyles(colors);
   const { bookshelves } = useBookshelfUiContext();
   return bookshelves.length ? (
     <View
       style={[
         test.styles.centerContainer,
-        { justifyContent: "flex-start", paddingTop: 5 },
+        {
+          justifyContent: "flex-start",
+          paddingTop: 5,
+          backgroundColor: colors.background,
+        },
       ]}
     >
       <SearchBar placeholderText="Search your bookshelves..." />
@@ -32,7 +40,12 @@ export default function BookShelvesScreen({ navigation }: any) {
       />
     </View>
   ) : (
-    <View style={[test.styles.centerContainer]}>
+    <View
+      style={[
+        test.styles.centerContainer,
+        { backgroundColor: colors.background },
+      ]}
+    >
       <Image
         source={require("../../assets/empty_bookshelves.svg")}
         style={styles.image}
@@ -57,36 +70,37 @@ export default function BookShelvesScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
-  flatlist: {
-    width: "100%",
-    maxHeight: "82%",
-  },
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    flatlist: {
+      width: "100%",
+      maxHeight: "82.65%",
+    },
 
-  flatlist__contentLayout: {
-    rowGap: 10, // Works perfectly here!
-  },
+    flatlist__contentLayout: {
+      rowGap: 10, // Works perfectly here!
+    },
 
-  image: { width: 200, height: 200, opacity: 0.8 },
+    image: { width: 200, height: 200, opacity: 0.8 },
 
-  container__layout: {
-    flexDirection: "column",
-    rowGap: 5,
-    justifyContent: "center",
-    alignItems: "center",
-    width: "80%",
-  },
+    container__layout: {
+      flexDirection: "column",
+      rowGap: 5,
+      justifyContent: "center",
+      alignItems: "center",
+      width: "80%",
+    },
 
-  container__primaryText: {
-    color: colors.text,
-    fontSize: 20,
-    fontWeight: 700,
-    textAlign: "center",
-  },
+    container__primaryText: {
+      color: colors.text,
+      fontSize: 20,
+      fontWeight: 700,
+      textAlign: "center",
+    },
 
-  container__secondaryText: {
-    color: colors.secondaryText,
-    fontSize: 13,
-    textAlign: "center",
-  },
-});
+    container__secondaryText: {
+      color: colors.secondaryText,
+      fontSize: 13,
+      textAlign: "center",
+    },
+  });

@@ -6,7 +6,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { colors } from "../themes";
+import { ColorPalette } from "../database/controllers/ThemeController/colors";
+import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 
 export default function AddBookOptionsButton({
   mainText,
@@ -19,6 +20,8 @@ export default function AddBookOptionsButton({
   icon: React.ReactNode;
   onPress?: () => void;
 }) {
+  const { colors } = useThemeProvider();
+  const styles = createStyles(colors);
   return (
     <Pressable
       style={({ pressed }) => [
@@ -35,36 +38,41 @@ export default function AddBookOptionsButton({
         <Text style={styles.container__mainText}>{mainText}</Text>
         <Text style={styles.container__subText}>{subText}</Text>
       </View>
-      <Ionicons name="arrow-forward" style={{ alignSelf: "center" }} />
+      <Ionicons
+        name="arrow-forward"
+        style={{ alignSelf: "center" }}
+        color={colors.text}
+      />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  container__layout: {
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 10,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    width: "100%",
-    padding: 10,
-  },
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    container__layout: {
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 10,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      width: "100%",
+      padding: 10,
+    },
 
-  container__textContainerLayout: {
-    flexDirection: "column",
-    rowGap: 5,
-    width: "70%",
-  },
+    container__textContainerLayout: {
+      flexDirection: "column",
+      rowGap: 5,
+      width: "70%",
+    },
 
-  container__mainText: {
-    color: colors.text,
-    fontWeight: 700,
-    fontSize: 16,
-  },
+    container__mainText: {
+      color: colors.text,
+      fontWeight: 700,
+      fontSize: 16,
+    },
 
-  container__subText: {
-    color: "grey",
-    fontSize: 12,
-  },
-});
+    container__subText: {
+      color: "grey",
+      fontSize: 12,
+    },
+  });

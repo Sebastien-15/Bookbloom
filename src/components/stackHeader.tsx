@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors } from "../themes";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ColorPalette } from "../database/controllers/ThemeController/colors";
+import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 
 export default function StackHeader({
   headerText,
@@ -9,6 +10,8 @@ export default function StackHeader({
   headerText: string;
   headerSubText?: string;
 }) {
+  const { colors } = useThemeProvider();
+  const styles = createStyles(colors);
   return (
     <SafeAreaView edges={["top"]} style={styles.safeAreaBackground}>
       <View style={styles.header__layout}>
@@ -21,32 +24,33 @@ export default function StackHeader({
   );
 }
 
-const styles = StyleSheet.create({
-  safeAreaBackground: {
-    backgroundColor: colors.background,
-  },
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    safeAreaBackground: {
+      backgroundColor: colors.background,
+    },
 
-  header__layout: {
-    width: "100%",
-    height: 56,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
+    header__layout: {
+      width: "100%",
+      height: 56,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 16,
+    },
 
-  header__textContainer: {
-    flexDirection: "column",
-  },
+    header__textContainer: {
+      flexDirection: "column",
+    },
 
-  header__mainText: {
-    color: colors.text,
-    fontWeight: 700,
-    fontSize: 24,
-  },
+    header__mainText: {
+      color: colors.text,
+      fontWeight: 700,
+      fontSize: 24,
+    },
 
-  header__subText: {
-    color: colors.secondaryText,
-    fontSize: 14,
-  },
-});
+    header__subText: {
+      color: colors.secondaryText,
+      fontSize: 14,
+    },
+  });

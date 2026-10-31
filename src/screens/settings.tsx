@@ -1,84 +1,133 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
-import { colors, test } from "../themes";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Pressable,
+} from "react-native";
+import { test } from "../themes";
 import Card from "../components/card";
 import Ionicons from "@react-native-vector-icons/ionicons";
-
-const items = [
-  {
-    id: "1",
-    text: "Account Settings",
-    icon: <Ionicons name="person-outline" size={22} color={colors.primary} />,
-  },
-  {
-    id: "2",
-    text: "Reset Library",
-    icon: (
-      <Ionicons name="trash-bin-outline" size={22} color={colors.primary} />
-    ),
-  },
-  {
-    id: "3",
-    text: "Appearance",
-    icon: (
-      <Ionicons name="color-palette-outline" size={22} color={colors.primary} />
-    ),
-  },
-  {
-    id: "4",
-    text: "About",
-    icon: (
-      <Ionicons
-        name="information-circle-outline"
-        size={22}
-        color={colors.primary}
-      />
-    ),
-  },
-];
+import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
+import {
+  ColorPalette,
+  Colors,
+} from "../database/controllers/ThemeController/colors";
 
 export default function SettingsScreen() {
-  return (
-    <View style={test.styles.centerContainer}>
-      <Card>
-        {items.map((item, index) => {
-          return (
-            <React.Fragment key={item.id}>
-              <TouchableOpacity style={styles.item__Layout} activeOpacity={0.5}>
-                {item.icon}
-                <Text style={styles.item__mainText}>{item.text}</Text>
-                <Ionicons name="arrow-forward" color={colors.text} />
-              </TouchableOpacity>
+  const { setting, changeColorPalette, colors } = useThemeProvider();
+  const styles = createStyles(colors);
+  const titleCase = (str: string) =>
+    str.replace(/\b\w/g, (char) => char.toUpperCase());
 
-              {index < items.length - 1 && (
-                <View style={styles.item__divider} />
-              )}
-            </React.Fragment>
-          );
-        })}
+  return (
+    <View
+      style={[
+        test.styles.centerContainer,
+        { backgroundColor: colors.background, justifyContent: "flex-start" },
+      ]}
+    >
+      <Card>
+        <View style={{ width: "100%", rowGap: 10 }}>
+          <Text style={styles.container__headerText}>Themes</Text>
+          <View style={styles.itemContainer__layout}>
+            {Object.keys(Colors).map((item, index) => {
+              const active = !setting ? false : setting.color_palette === item;
+
+              return (
+                <Pressable
+                  key={index}
+                  onPress={() =>
+                    !active ? changeColorPalette({ color_palette: item }) : null
+                  }
+                  style={({ pressed }) => [
+                    [styles.option, active && styles.selectedOption],
+                    {
+                      opacity: pressed ? 0.8 : 1,
+                      transform: [{ scale: pressed ? 0.95 : 1 }],
+                    },
+                  ]}
+                >
+                  <Text style={styles.optionText}>
+                    {titleCase(item.split("_").join(" "))}
+                  </Text>
+
+                  <View style={[styles.radio, active && styles.radioActive]}>
+                    {active && <View style={styles.dot} />}
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
       </Card>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  item__Layout: {
-    flexDirection: "row",
-    justifyContent: "space-evenly",
-    alignItems: "center",
-    paddingVertical: 10,
-  },
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    container__headerText: {
+      color: colors.text,
+      fontWeight: 700,
+      fontSize: 20,
+    },
 
-  item__mainText: {
-    color: colors.text,
-    fontSize: 12,
-    width: "70%",
-  },
+    itemContainer__layout: {
+      width: "100%",
+    },
 
-  item__divider: {
-    alignSelf: "center",
-    width: "100%",
-    height: 0.5,
-    backgroundColor: "grey",
-  },
-});
+    item__Layout: {
+      flexDirection: "row",
+      justifyContent: "space-evenly",
+      alignItems: "center",
+      paddingVertical: 10,
+    },
+
+    item__mainText: {
+      // color: colors.text,
+      fontSize: 12,
+      width: "70%",
+    },
+
+    item__divider: {
+      alignSelf: "center",
+      width: "100%",
+      height: 0.5,
+      backgroundColor: "grey",
+    },
+    option: {
+      minHeight: 46,
+      borderRadius: 10,
+      paddingHorizontal: 12,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    selectedOption: {
+      backgroundColor: colors.card_2,
+    },
+    optionText: {
+      color: colors.text,
+      fontSize: 15,
+    },
+    radio: {
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      borderWidth: 0.5,
+      borderColor: colors.primary,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    radioActive: {
+      borderColor: colors.primary,
+    },
+    dot: {
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      backgroundColor: colors.primary,
+    },
+  });

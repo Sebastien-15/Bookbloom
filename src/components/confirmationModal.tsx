@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useState } from "react";
 import { StyleSheet, View, Text, Modal, TouchableOpacity } from "react-native";
-import { colors } from "../themes";
 import Button from "./button";
 import Ionicons from "@react-native-vector-icons/ionicons";
+import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
+import { ColorPalette } from "../database/controllers/ThemeController/colors";
 
 interface ModalConfig {
   title: string;
@@ -24,6 +25,8 @@ export function GlobalModalProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const { colors } = useThemeProvider();
+  const styles = createStyles(colors);
   const [visible, setVisible] = useState(false);
   const [config, setConfig] = useState<ModalConfig | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -108,55 +111,56 @@ export function useGlobalModal() {
   return context;
 }
 
-const styles = StyleSheet.create({
-  overlay: {
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-    width: "100%",
-    height: "100%",
-  },
-  content: {
-    width: "80%",
-    backgroundColor: colors.background,
-    borderRadius: 10,
-    padding: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    rowGap: 20,
-  },
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    overlay: {
+      backgroundColor: colors.overlay,
+      justifyContent: "center",
+      alignItems: "center",
+      width: "100%",
+      height: "100%",
+    },
+    content: {
+      width: "80%",
+      backgroundColor: colors.background,
+      borderRadius: 10,
+      padding: 20,
+      alignItems: "center",
+      justifyContent: "center",
+      rowGap: 20,
+    },
 
-  iconBox__layout: {
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 10,
-    backgroundColor: colors.card_2,
-    borderRadius: 100,
-  },
+    iconBox__layout: {
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 10,
+      backgroundColor: colors.card_2,
+      borderRadius: 100,
+    },
 
-  textContainer__layout: {
-    flexDirection: "column",
-    rowGap: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+    textContainer__layout: {
+      flexDirection: "column",
+      rowGap: 10,
+      alignItems: "center",
+      justifyContent: "center",
+    },
 
-  textContainer__title: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: colors.text,
-  },
+    textContainer__title: {
+      fontSize: 20,
+      fontWeight: "bold",
+      color: colors.text,
+    },
 
-  textContainer__message: {
-    fontSize: 14,
-    color: colors.secondaryText,
-    textAlign: "center",
-  },
+    textContainer__message: {
+      fontSize: 14,
+      color: colors.secondaryText,
+      textAlign: "center",
+    },
 
-  buttonContainer__layout: {
-    flexDirection: "row",
-    width: "100%",
-    columnGap: "5%",
-    justifyContent: "center",
-  },
-});
+    buttonContainer__layout: {
+      flexDirection: "row",
+      width: "100%",
+      columnGap: "5%",
+      justifyContent: "center",
+    },
+  });

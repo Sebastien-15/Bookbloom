@@ -1,9 +1,13 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors, test } from "../../themes";
+import { test } from "../../themes";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import AddBookOptionsButton from "../../components/addBookOptionsBtn";
+import { ColorPalette } from "../../database/controllers/ThemeController/colors";
+import { useThemeProvider } from "../../database/controllers/ThemeController/themeProvider";
 
 export default function AddBookOptions({ navigation }: any) {
+  const { colors } = useThemeProvider();
+  const styles = createStyles(colors);
   return (
     <View style={[test.styles.centerContainer, styles.container__layout]}>
       <View style={styles.header__layout}>
@@ -35,32 +39,33 @@ export default function AddBookOptions({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
-  container__layout: {
-    rowGap: 70,
-  },
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    container__layout: {
+      rowGap: 70,
+    },
 
-  buttonContainer__layout: {
-    flexDirection: "column",
-    rowGap: 20,
-  },
+    buttonContainer__layout: {
+      flexDirection: "column",
+      rowGap: 20,
+    },
 
-  header__layout: {
-    flexDirection: "column",
-    justifyContent: "center",
-    alignItems: "center",
-    width: "100%",
-    rowGap: 5,
-  },
+    header__layout: {
+      flexDirection: "column",
+      justifyContent: "center",
+      alignItems: "center",
+      width: "100%",
+      rowGap: 5,
+    },
 
-  header__mainText: {
-    color: colors.text,
-    fontSize: 30,
-    fontWeight: 700,
-  },
+    header__mainText: {
+      color: colors.text,
+      fontSize: 30,
+      fontWeight: 700,
+    },
 
-  header__subText: {
-    color: colors.text,
-    fontSize: 15,
-  },
-});
+    header__subText: {
+      color: colors.text,
+      fontSize: 15,
+    },
+  });

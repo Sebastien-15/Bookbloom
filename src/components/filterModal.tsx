@@ -8,19 +8,12 @@ import {
   TouchableWithoutFeedback,
   ScrollView,
 } from "react-native";
-import { colors } from "../themes";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "./button";
-
-const GENRES = [
-  "Fantasy",
-  "Science Fiction",
-  "Mystery",
-  "Romance",
-  "Thriller",
-  "Horror",
-  "Nonfiction",
-];
+import { Genre } from "../database/utils/types";
+import { useBookUiController } from "../database/controllers/BookController/bookProvider";
+import { ColorPalette } from "../database/controllers/ThemeController/colors";
+import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 
 const RATINGS = ["5 stars", "4+ stars", "3+ stars", "2+ stars", "1+ stars"];
 
@@ -34,31 +27,59 @@ type FilterValues = {
 
 type Props = {
   onApply?: (filters: FilterValues) => void;
-  availableGenres?: string[];
+  availableGenres?: Genre[];
   availableBookshelves?: string[];
 };
 
 export default function FilterButton({
   onApply,
-  availableGenres = GENRES,
+  availableGenres = [],
   availableBookshelves = BOOKSHELVES,
 }: Props) {
-  const [visible, setVisible] = useState(false);
+  const { colors } = useThemeProvider();
+  const styles = createStyles(colors);
+  const { filters, setFilters } = useBookUiController();
 
-  const [filters, setFilters] = useState<FilterValues>({
+  const [visible, setVisible] = useState(false);
+  const [bookshelves, setBookshelves] = useState<string[]>([]);
+
+  const [draft, setDraft] = useState<FilterValues>({
     genres: [],
     ratings: [],
     bookshelves: [],
   });
 
-  const [draft, setDraft] = useState<FilterValues>(filters);
+  const getRatingSelection = (): string[] => {
+    if (filters.minRating == null) return [];
+
+    const ratingMap: Record<number, string> = {
+      5: "5 stars",
+      4: "4+ stars",
+      3: "3+ stars",
+      2: "2+ stars",
+      1: "1+ stars",
+    };
+
+    return Object.entries(ratingMap)
+      .filter(([rating]) => {
+        const value = Number(rating);
+
+        return (
+          value >= (filters.minRating ?? 1) && value <= (filters.maxRating ?? 5)
+        );
+      })
+      .map(([, label]) => label);
+  };
 
   const openModal = () => {
     setDraft({
-      genres: [...filters.genres],
-      ratings: [...filters.ratings],
-      bookshelves: [...filters.bookshelves],
+      genres: availableGenres
+        .filter((genre) => filters.genreIds?.includes(genre._id))
+        .map((genre) => genre.value),
+      ratings: getRatingSelection(),
+      bookshelves: [...bookshelves],
     });
+
     setVisible(true);
   };
 
@@ -76,7 +97,36 @@ export default function FilterButton({
   };
 
   const applyFilters = () => {
-    setFilters(draft);
+    const genreIds = availableGenres
+      .filter((genre) => draft.genres.includes(genre.value))
+      .map((genre) => genre._id);
+
+    const ratingValues = draft.ratings.map((rating) => {
+      if (rating === "5 stars") return { min: 5, max: 5 };
+      if (rating === "4+ stars") return { min: 4, max: 5 };
+      if (rating === "3+ stars") return { min: 3, max: 5 };
+      if (rating === "2+ stars") return { min: 2, max: 5 };
+      return { min: 1, max: 5 };
+    });
+
+    const minRating =
+      ratingValues.length > 0
+        ? Math.min(...ratingValues.map((rating) => rating.min))
+        : undefined;
+
+    const maxRating =
+      ratingValues.length > 0
+        ? Math.max(...ratingValues.map((rating) => rating.max))
+        : undefined;
+
+    setFilters((previous) => ({
+      ...previous,
+      genreIds,
+      minRating,
+      maxRating,
+    }));
+
+    setBookshelves(draft.bookshelves);
     onApply?.(draft);
     setVisible(false);
   };
@@ -87,18 +137,29 @@ export default function FilterButton({
       ratings: [],
       bookshelves: [],
     });
+
+    setFilters((previous) => ({
+      ...previous,
+      genreIds: [],
+      minRating: undefined,
+      maxRating: undefined,
+    }));
+
+    setBookshelves([]);
   };
 
   const activeCount =
-    filters.genres.length + filters.ratings.length + filters.bookshelves.length;
+    (filters.genreIds?.length ?? 0) +
+    (filters.minRating != null ? 1 : 0) +
+    bookshelves.length;
 
   const renderOptions = (category: keyof FilterValues, options: string[]) =>
-    options.map((option) => {
+    options.map((option, index) => {
       const selected = draft[category].includes(option);
 
       return (
         <Pressable
-          key={option}
+          key={index}
           onPress={() => toggleOption(category, option)}
           style={({ pressed }) => [
             [styles.option],
@@ -155,12 +216,19 @@ export default function FilterButton({
           </TouchableWithoutFeedback>
 
           <View style={styles.modal}>
-            <View style={styles.handle} />
-
             <View style={styles.header}>
               <Text style={styles.title}>Filters</Text>
 
-              <Pressable onPress={() => setVisible(false)} hitSlop={10}>
+              <Pressable
+                onPress={() => setVisible(false)}
+                hitSlop={10}
+                style={({ pressed }) => [
+                  {
+                    opacity: pressed ? 0.8 : 1,
+                    transform: [{ scale: pressed ? 0.95 : 1 }],
+                  },
+                ]}
+              >
                 <Text style={styles.close}>✕</Text>
               </Pressable>
             </View>
@@ -170,7 +238,10 @@ export default function FilterButton({
               contentContainerStyle={styles.scrollContent}
             >
               <Text style={styles.sectionTitle}>Genre</Text>
-              {renderOptions("genres", availableGenres)}
+              {renderOptions(
+                "genres",
+                availableGenres.map((genre) => genre.value),
+              )}
 
               <View style={styles.divider} />
 
@@ -211,127 +282,127 @@ export default function FilterButton({
   );
 }
 
-const styles = StyleSheet.create({
-  trigger: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    backgroundColor: colors.card_2,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 10,
-    padding: 10,
-  },
-  triggerText: {
-    color: colors.primary,
-    fontSize: 14,
-  },
-  badge: {
-    backgroundColor: "#C98278",
-    borderRadius: 10,
-    minWidth: 20,
-    height: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 5,
-  },
-  badgeText: {
-    color: "#FFFFFF",
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  overlay: {
-    flex: 1,
-    justifyContent: "flex-end",
-    backgroundColor: "rgba(40,20,20,0.45)",
-  },
-  backdrop: {
-    backgroundColor: "rgba(40,20,20,0.45)",
-  },
-  modal: {
-    backgroundColor: colors.background,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingHorizontal: 22,
-    paddingTop: 12,
-    maxHeight: "85%",
-    paddingBottom: 30,
-  },
-  handle: {
-    width: 42,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: "#D8B7AF",
-    alignSelf: "center",
-    marginBottom: 20,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 15,
-  },
-  title: {
-    fontSize: 23,
-    fontWeight: "700",
-    color: colors.text,
-  },
-  close: {
-    fontSize: 24,
-    color: "#9E5F58",
-  },
-  scrollContent: {
-    paddingBottom: 15,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: "500",
-    color: colors.primary,
-    marginTop: 10,
-    marginBottom: 8,
-  },
-  option: {
-    minHeight: 42,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 10,
-    borderRadius: 8,
-  },
-  optionText: {
-    fontSize: 14,
-    color: colors.text,
-  },
-  checkbox: {
-    width: 20,
-    height: 20,
-    borderWidth: 0.5,
-    borderColor: colors.primary,
-    borderRadius: 2.5,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkboxSelected: {
-    backgroundColor: colors.primary,
-    borderColor: colors.border,
-  },
-  checkmark: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  divider: {
-    height: 1,
-    backgroundColor: "#EBC0B9",
-    marginVertical: 12,
-  },
-  footer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: "5%",
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: "#F0DCD6",
-  },
-});
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    trigger: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 10,
+      backgroundColor: colors.card_2,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 10,
+      padding: 10,
+    },
+    triggerText: {
+      color: colors.primary,
+      fontSize: 12,
+    },
+    badge: {
+      backgroundColor: colors.primary,
+      borderRadius: 10,
+      minWidth: 15,
+      height: 15,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    badgeText: {
+      color: "#FFFFFF",
+      fontSize: 10,
+      fontWeight: "600",
+    },
+    overlay: {
+      flex: 1,
+      justifyContent: "flex-end",
+      backgroundColor: colors.overlay,
+    },
+    backdrop: {
+      backgroundColor: colors.overlay,
+    },
+    modal: {
+      backgroundColor: colors.background,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      paddingHorizontal: 22,
+      paddingTop: 22,
+      maxHeight: "85%",
+      paddingBottom: 30,
+    },
+    handle: {
+      width: 42,
+      height: 5,
+      borderRadius: 3,
+      backgroundColor: "#D8B7AF",
+      alignSelf: "center",
+      marginBottom: 20,
+    },
+    header: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 15,
+    },
+    title: {
+      fontSize: 23,
+      fontWeight: "700",
+      color: colors.text,
+    },
+    close: {
+      fontSize: 24,
+      color: colors.primaryDark,
+    },
+    scrollContent: {
+      paddingBottom: 15,
+    },
+    sectionTitle: {
+      fontSize: 16,
+      fontWeight: "500",
+      color: colors.primary,
+      marginTop: 10,
+      marginBottom: 8,
+    },
+    option: {
+      minHeight: 42,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: 10,
+      borderRadius: 8,
+    },
+    optionText: {
+      fontSize: 14,
+      color: colors.text,
+    },
+    checkbox: {
+      width: 20,
+      height: 20,
+      borderWidth: 0.5,
+      borderColor: colors.primary,
+      borderRadius: 2.5,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    checkboxSelected: {
+      backgroundColor: colors.primary,
+      borderColor: colors.border,
+    },
+    checkmark: {
+      color: "#FFFFFF",
+      fontSize: 14,
+      fontWeight: "700",
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.border,
+      marginVertical: 12,
+    },
+    footer: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: "5%",
+      paddingTop: 12,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+  });

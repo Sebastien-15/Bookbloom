@@ -52,6 +52,14 @@ export class Bookshelf {
   }
 }
 
+export interface ReadingEntry {
+  id?: number;
+  book_id: number;
+  start_time: string;
+  end_time: string | null;
+  status: "Read" | "Not read" | "Currently reading" | "Invalid";
+}
+
 export class Book {
   id?: number;
   title?: string;
@@ -64,6 +72,8 @@ export class Book {
   public_rating: number;
   personal_rating: number;
   genres: Genre[];
+  readingEntries: ReadingEntry[];
+  registration_date?: string;
 
   constructor(
     id: number | undefined,
@@ -77,6 +87,8 @@ export class Book {
     public_rating: number | undefined = 0,
     personal_rating: number | undefined = 0,
     genres: Genre[] = [],
+    readingEntries: ReadingEntry[] = [],
+    registration_date: string | undefined,
   ) {
     this.id = id;
     this.title = title;
@@ -89,6 +101,8 @@ export class Book {
     this.public_rating = public_rating;
     this.personal_rating = personal_rating;
     this.genres = genres;
+    this.readingEntries = readingEntries;
+    this.registration_date = registration_date;
   }
 
   toPayload(): InsertBookPayload {
@@ -126,6 +140,40 @@ export class Book {
         ? changes.personal_rating
         : this.personal_rating,
       changes.genres !== undefined ? changes.genres : this.genres,
+      changes.readingEntries !== undefined
+        ? changes.readingEntries
+        : this.readingEntries,
+      changes.registration_date !== undefined
+        ? changes.registration_date
+        : this.registration_date,
     );
   }
+}
+
+export const SORT_OPTIONS = [
+  "Recently Added",
+  "Title",
+  "Author",
+  "Rating",
+  "Page Count",
+] as const;
+
+export const ORDER = ["Ascending", "Descending"] as const;
+
+export type SortOption = (typeof SORT_OPTIONS)[number];
+export type SortOrder = (typeof ORDER)[number];
+
+export interface BookFilters {
+  search?: string;
+  genreIds?: number[];
+  minPageCount?: number;
+  maxPageCount?: number;
+  minRating?: number;
+  maxRating?: number;
+}
+
+export interface BookSearchOptions {
+  sortBy?: SortOption;
+  order?: SortOrder;
+  filters?: BookFilters;
 }

@@ -7,14 +7,18 @@ import {
   Text,
   View,
 } from "react-native";
-import { colors, test } from "../../themes";
+import { test } from "../../themes";
 import Button from "../../components/button";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useBookshelfUiContext } from "../../database/controllers/BookshelfController/bookshelfProvider";
 import { useBookUiController } from "../../database/controllers/BookController/bookProvider";
 import { Book } from "../../database/utils/types";
+import { useThemeProvider } from "../../database/controllers/ThemeController/themeProvider";
+import { ColorPalette } from "../../database/controllers/ThemeController/colors";
 
 export default function Bookshelf({ navigation }: any) {
+  const { colors } = useThemeProvider();
+  const styles = createStyles(colors);
   const { currentBookshelfBooks, currentBookshelf } = useBookshelfUiContext();
   const { setCurrentBook } = useBookUiController();
 
@@ -50,7 +54,11 @@ export default function Bookshelf({ navigation }: any) {
                 </Text>
                 <Text style={styles.header__subText}>
                   {currentBookshelfBooks?.length}{" "}
-                  {currentBookshelfBooks?.length > 1 ? "Books" : "Book"}
+                  {currentBookshelfBooks?.length
+                    ? currentBookshelfBooks?.length > 1
+                      ? "Books"
+                      : "Book"
+                    : "Book"}
                 </Text>
               </View>
               <View style={styles.header__buttonContainerLayout}>
@@ -101,7 +109,7 @@ export default function Bookshelf({ navigation }: any) {
               <Text style={styles.textContainer__mainText}>{item.title}</Text>
               <Text style={styles.textContainer__subText}>{item.author}</Text>
             </View>
-            <Ionicons name="arrow-forward" />
+            <Ionicons name="arrow-forward" color={colors.text} />
           </Pressable>
         )}
       />
@@ -109,70 +117,71 @@ export default function Bookshelf({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
-  image: {
-    width: 250,
-    height: 250,
-    borderRadius: 10,
-    backgroundColor: colors.primary,
-  },
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    image: {
+      width: 250,
+      height: 250,
+      borderRadius: 10,
+      backgroundColor: colors.primary,
+    },
 
-  container: {
-    width: "100%",
-    rowGap: 10,
-  },
+    container: {
+      width: "100%",
+      rowGap: 10,
+    },
 
-  header__layout: {
-    width: "100%",
-    flexDirection: "column",
-    rowGap: 5,
-  },
+    header__layout: {
+      width: "100%",
+      flexDirection: "column",
+      rowGap: 5,
+    },
 
-  header__mainText: {
-    color: colors.text,
-    fontWeight: 700,
-    fontSize: 20,
-  },
+    header__mainText: {
+      color: colors.text,
+      fontWeight: 700,
+      fontSize: 20,
+    },
 
-  header__subText: {
-    color: "grey",
-    fontSize: 12,
-  },
+    header__subText: {
+      color: "grey",
+      fontSize: 12,
+    },
 
-  header__buttonContainerLayout: {
-    width: "100%",
-    flexDirection: "row",
-    columnGap: "5%",
-  },
+    header__buttonContainerLayout: {
+      width: "100%",
+      flexDirection: "row",
+      columnGap: "5%",
+    },
 
-  item__layout: {
-    flexDirection: "row",
-    columnGap: 10,
-    width: "100%",
-    alignItems: "center",
-  },
+    item__layout: {
+      flexDirection: "row",
+      columnGap: 10,
+      width: "100%",
+      alignItems: "center",
+    },
 
-  item__textContainerLayout: {
-    rowGap: 5,
-    width: "75%",
-  },
+    item__textContainerLayout: {
+      rowGap: 5,
+      width: "75%",
+    },
 
-  textContainer__mainText: {
-    color: colors.text,
-    fontWeight: 500,
-    fontSize: 14,
-  },
+    textContainer__mainText: {
+      color: colors.text,
+      fontWeight: 500,
+      fontSize: 14,
+    },
 
-  textContainer__subText: {
-    color: "grey",
-    fontSize: 12,
-  },
+    textContainer__subText: {
+      color: "grey",
+      fontSize: 12,
+    },
 
-  item__image: {
-    width: 40,
-    height: 64,
-    borderRadius: 5,
-    backgroundColor: colors.primary,
-  },
-});
+    item__image: {
+      width: 40,
+      height: 64,
+      borderRadius: 5,
+      backgroundColor: colors.primary,
+    },
+  });
 2;

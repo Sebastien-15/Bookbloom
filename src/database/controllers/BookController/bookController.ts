@@ -1,13 +1,293 @@
 import { useSQLiteContext } from "expo-sqlite";
-import { Book, InsertBookPayload } from "../../utils/types";
+import {
+  Book,
+  BookFilters,
+  BookSearchOptions,
+  Genre,
+  InsertBookPayload,
+  ReadingEntry,
+  SortOption,
+} from "../../utils/types";
 
 export default function useBookContext() {
   const db = useSQLiteContext();
 
+  const SORT_COLUMNS: Record<SortOption, string> = {
+    "Recently Added": "books.id",
+    Title: "books.title",
+    Author: "books.author",
+    Rating: "books.personal_rating",
+    "Page Count": "books.page_count",
+  };
+
+  type FilterDefinition = {
+    build: (value: unknown) => {
+      sql: string;
+      params: (string | number)[];
+    } | null;
+  };
+
+  const FILTERS: Partial<Record<keyof BookFilters, FilterDefinition>> = {
+    search: {
+      build: (value) => {
+        if (typeof value !== "string" || !value.trim()) return null;
+
+        return {
+          sql: "(books.title LIKE ? OR books.author LIKE ?)",
+          params: [`%${value.trim()}%`, `%${value.trim()}%`],
+        };
+      },
+    },
+
+    genreIds: {
+      build: (value) => {
+        if (!Array.isArray(value) || value.length === 0) return null;
+
+        const ids = [
+          ...new Set(
+            value.filter(
+              (id): id is number =>
+                typeof id === "number" && Number.isInteger(id),
+            ),
+          ),
+        ];
+
+        if (ids.length === 0) return null;
+
+        return {
+          sql: `(
+            SELECT COUNT(DISTINCT bg.genre_id)
+            FROM book_genres bg
+            WHERE bg.book_id = books.id
+              AND bg.genre_id IN (${ids.map(() => "?").join(", ")})
+          ) = ?`,
+          params: [...ids, ids.length],
+        };
+      },
+    },
+
+    minPageCount: {
+      build: (value) => {
+        if (typeof value !== "number" || !Number.isFinite(value)) {
+          return null;
+        }
+
+        return {
+          sql: "books.page_count >= ?",
+          params: [value],
+        };
+      },
+    },
+
+    maxPageCount: {
+      build: (value) => {
+        if (typeof value !== "number" || !Number.isFinite(value)) {
+          return null;
+        }
+
+        return {
+          sql: "books.page_count <= ?",
+          params: [value],
+        };
+      },
+    },
+
+    minRating: {
+      build: (value) => {
+        if (typeof value !== "number" || !Number.isFinite(value)) {
+          return null;
+        }
+
+        return {
+          sql: "books.personal_rating >= ?",
+          params: [value],
+        };
+      },
+    },
+
+    maxRating: {
+      build: (value) => {
+        if (typeof value !== "number" || !Number.isFinite(value)) {
+          return null;
+        }
+
+        return {
+          sql: "books.personal_rating <= ?",
+          params: [value],
+        };
+      },
+    },
+  };
+
+  /**
+   * Parse a JSON array returned by SQLite.
+   */
+  const parseJsonArray = <T>(value: unknown): T[] => {
+    if (Array.isArray(value)) {
+      return value as T[];
+    }
+
+    if (typeof value === "string") {
+      try {
+        const parsed: unknown = JSON.parse(value);
+        return Array.isArray(parsed) ? (parsed as T[]) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    return [];
+  };
+
+  /**
+   * Convert a SQLite result row into a Book instance.
+   */
+  const mapRowToBook = (row: any): Book => {
+    const genres = parseJsonArray<Genre>(row.genres);
+    const readingEntries = parseJsonArray<ReadingEntry>(row.readingEntries);
+
+    return new Book(
+      row.id,
+      row.title,
+      row.author,
+      row.publication_year,
+      row.synopsis,
+      row.page_count,
+      row.bookshelfId ?? null,
+      row.image_path,
+      row.public_rating,
+      row.personal_rating,
+      genres,
+      readingEntries,
+      row.registration_date,
+    );
+  };
+
+  /**
+   * Fetch book information, genres, and reading history.
+   *
+   * Correlated subqueries prevent genres and reading entries
+   * from multiplying each other in the result.
+   */
+  const BOOK_SELECT = `
+    SELECT
+      books.*,
+
+      COALESCE(
+        (
+          SELECT JSON_GROUP_ARRAY(
+            JSON_OBJECT(
+              '_id', genres.id,
+              'value', genres.name
+            )
+          )
+          FROM book_genres
+          INNER JOIN genres
+            ON genres.id = book_genres.genre_id
+          WHERE book_genres.book_id = books.id
+        ),
+        JSON_ARRAY()
+      ) AS genres,
+
+      COALESCE(
+        (
+          SELECT JSON_GROUP_ARRAY(
+            JSON_OBJECT(
+              'id', rh.id,
+              'book_id', rh.book_id,
+              'start_time', rh.start_time,
+              'end_time', rh.end_time,
+              'status', rh.status
+            )
+          )
+          FROM reading_history rh
+          WHERE rh.book_id = books.id
+        ),
+        JSON_ARRAY()
+      ) AS readingEntries
+
+    FROM books
+  `;
+
+  const fetchBooks = async (
+    options: BookSearchOptions = {},
+  ): Promise<Book[]> => {
+    try {
+      const {
+        sortBy = "Recently Added",
+        order = "Descending",
+        filters = {},
+      } = options;
+
+      const conditions: string[] = [];
+      const params: (string | number)[] = [];
+
+      for (const [key, value] of Object.entries(filters)) {
+        const definition = FILTERS[key as keyof BookFilters];
+        if (!definition) continue;
+
+        const condition = definition.build(value);
+        if (!condition) continue;
+
+        conditions.push(condition.sql);
+        params.push(...condition.params);
+      }
+
+      const whereClause =
+        conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+      const sortColumn = SORT_COLUMNS[sortBy] ?? "books.id";
+      const sortDirection = order === "Ascending" ? "ASC" : "DESC";
+
+      const query = `
+        ${BOOK_SELECT}
+        ${whereClause}
+        ORDER BY ${sortColumn} ${sortDirection};
+      `;
+
+      const rows = await db.getAllAsync<any>(query, ...params);
+
+      return rows.map(mapRowToBook);
+    } catch (error) {
+      console.error("Error during fetchBooks execution:", error);
+      return [];
+    }
+  };
+
+  const fetchBookById = async (bookId: number): Promise<Book | null> => {
+    try {
+      const query = `
+        ${BOOK_SELECT}
+        WHERE books.id = ?;
+      `;
+
+      const row = await db.getFirstAsync<any>(query, bookId);
+
+      if (!row) {
+        console.warn(`No book found with ID: ${bookId}`);
+        return null;
+      }
+
+      return mapRowToBook(row);
+    } catch (error) {
+      console.error("Error during fetchBookById execution:", error);
+      return null;
+    }
+  };
+
   const addBook = async (book: InsertBookPayload) => {
     try {
       const query = `
-        INSERT INTO books (title, author, publication_year, synopsis, page_count, image_path, personal_rating, public_rating)
+        INSERT INTO books (
+          title,
+          author,
+          publication_year,
+          synopsis,
+          page_count,
+          image_path,
+          personal_rating,
+          public_rating
+        )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?);
       `;
 
@@ -22,138 +302,208 @@ export default function useBookContext() {
         book.public_rating ?? null,
       ]);
 
-      console.log(
-        `✨ Book successfully inserted with local ID: ${result.lastInsertRowId}`,
-      );
-      return { result: true, book_id: result.lastInsertRowId };
+      return {
+        result: true,
+        book_id: result.lastInsertRowId,
+      };
     } catch (error) {
-      console.error("❌ Controller error during addBook execution:", error);
+      console.error("Error during addBook execution:", error);
       return { result: false };
     }
   };
 
   const editBook = async (book: InsertBookPayload) => {
     try {
-      if (book.id) {
-        const query = `
-      UPDATE books
-      SET
-        title = ?,
-        author = ?,
-        publication_year = ?,
-        synopsis = ?,
-        page_count = ?,
-        image_path = ?,
-        public_rating = ?,
-        personal_rating = ?
-      WHERE id = ?;
-    `;
-
-        const result = await db.runAsync(query, [
-          book.title ?? null,
-          book.author ?? null,
-          book.publicationYear ?? null,
-          book.synopsis ?? null,
-          book.pageCount ?? null,
-          book.image_path ?? null,
-          book.public_rating ?? null,
-          book.personal_rating ?? null,
-          book.id,
-        ]);
-
-        if (result.changes === 0) {
-          console.warn(`⚠️ No book found with ID: ${book.id}`);
-          return { result: false };
-        }
-
-        console.log(`✨ Book successfully updated with ID: ${book.id}`);
-
-        return { result: true, book_id: book.id };
+      if (book.id == null) {
+        throw new Error("Book ID was not provided");
       }
-      throw "Book id was not found";
+
+      const query = `
+        UPDATE books
+        SET
+          title = ?,
+          author = ?,
+          publication_year = ?,
+          synopsis = ?,
+          page_count = ?,
+          image_path = ?,
+          public_rating = ?,
+          personal_rating = ?
+        WHERE id = ?;
+      `;
+
+      const result = await db.runAsync(query, [
+        book.title ?? null,
+        book.author ?? null,
+        book.publicationYear ?? null,
+        book.synopsis ?? null,
+        book.pageCount ?? null,
+        book.image_path ?? null,
+        book.public_rating ?? null,
+        book.personal_rating ?? null,
+        book.id,
+      ]);
+
+      if (result.changes === 0) {
+        console.warn(`No book found with ID: ${book.id}`);
+        return { result: false };
+      }
+
+      return {
+        result: true,
+        book_id: book.id,
+      };
     } catch (error) {
-      console.error("❌ Controller error during editBook execution:", error);
+      console.error("Error during editBook execution:", error);
       return { result: false };
-    }
-  };
-
-  const fetchBooks = async (): Promise<Book[]> => {
-    try {
-      const query = `
-        SELECT
-            books.*,
-            JSON_GROUP_ARRAY(
-                JSON_OBJECT(
-                    '_id', genres.id,
-                    'value', genres.name
-                )
-            ) AS genres
-        FROM books
-        LEFT JOIN book_genres
-            ON books.id = book_genres.book_id
-        LEFT JOIN genres
-            ON book_genres.genre_id = genres.id
-        GROUP BY books.id
-        ORDER BY books.id DESC;
-      `;
-
-      const rows = await db.getAllAsync<Book>(query);
-      return rows;
-    } catch (error) {
-      console.error("❌ Controller error during fetchBooks execution:", error);
-      return [];
-    }
-  };
-
-  const fetchBookById = async (book_id: number): Promise<Book | null> => {
-    try {
-      const query = `
-          SELECT
-            books.*,
-            JSON_GROUP_ARRAY(
-                JSON_OBJECT(
-                    '_id', genres.id,
-                    'value', genres.name
-                )
-            ) AS genres
-          FROM books
-          LEFT JOIN book_genres
-            ON books.id = book_genres.book_id
-          LEFT JOIN genres
-            ON book_genres.genre_id = genres.id
-          WHERE books.id = ?
-          GROUP BY books.id;
-      `;
-
-      const rows = await db.getAllAsync<Book>(query, [book_id]);
-      if (rows) return rows[0];
-      else throw `Book with id ${book_id} does not exist on books table`;
-    } catch (error) {
-      console.error(
-        "❌ Controller error during fetchBookById execution:",
-        error,
-      );
-      return null;
     }
   };
 
   const deleteBook = async (bookId: number) => {
     try {
-      const query = `DELETE FROM books WHERE id = ?;`;
-      const result = await db.runAsync(query, [bookId]);
+      const result = await db.runAsync("DELETE FROM books WHERE id = ?;", [
+        bookId,
+      ]);
 
       if (result.changes === 0) {
-        console.warn(`⚠️ No book record was found matching ID: ${bookId}`);
+        console.warn(`No book found with ID: ${bookId}`);
         return { result: false };
       }
 
-      console.log(`🗑️ Successfully deleted book ID: ${bookId}`);
       return { result: true };
     } catch (error) {
-      console.error("❌ Controller error during deleteBook execution:", error);
+      console.error("Error during deleteBook execution:", error);
       return { result: false };
     }
   };
 
-  return { addBook, fetchBooks, deleteBook, fetchBookById, editBook };
+  /**
+   * Add a reading-history entry.
+   *
+   * The generated status column is calculated by SQLite.
+   * Do not insert status manually.
+   */
+  const addReadingEntry = async (
+    entry: Omit<ReadingEntry, "id" | "status">,
+  ): Promise<{ result: boolean; entry_id?: number }> => {
+    try {
+      const query = `
+        INSERT INTO reading_history (
+          book_id,
+          start_time,
+          end_time
+        )
+        VALUES (?, ?, ?);
+      `;
+
+      const result = await db.runAsync(query, [
+        entry.book_id,
+        entry.start_time ?? null,
+        entry.end_time ?? null,
+      ]);
+
+      return {
+        result: true,
+        entry_id: result.lastInsertRowId,
+      };
+    } catch (error) {
+      console.error("Error adding reading entry:", error);
+      return { result: false };
+    }
+  };
+
+  /**
+   * Modify an existing reading-history entry.
+   *
+   * SQLite automatically recalculates status when dates change.
+   */
+  const modifyReadingEntry = async (
+    entry: ReadingEntry,
+  ): Promise<{ result: boolean }> => {
+    try {
+      if (entry.id == null) {
+        console.warn("Cannot modify a reading entry without an ID.");
+        return { result: false };
+      }
+
+      const query = `
+        UPDATE reading_history
+        SET
+          start_time = ?,
+          end_time = ?
+        WHERE id = ?
+          AND book_id = ?;
+      `;
+
+      const result = await db.runAsync(query, [
+        entry.start_time ?? null,
+        entry.end_time ?? null,
+        entry.id,
+        entry.book_id,
+      ]);
+
+      if (result.changes === 0) {
+        console.warn(`No reading entry found with ID: ${entry.id}`);
+        return { result: false };
+      }
+
+      return { result: true };
+    } catch (error) {
+      console.error("Error modifying reading entry:", error);
+      return { result: false };
+    }
+  };
+
+  /**
+   * Delete a reading-history entry.
+   */
+  const deleteReadingEntry = async (
+    entryId: number,
+  ): Promise<{ result: boolean; book_id?: number }> => {
+    try {
+      // Get the associated book ID so the provider can refresh it.
+      const entry = await db.getFirstAsync<{ book_id: number }>(
+        "SELECT book_id FROM reading_history WHERE id = ?;",
+        entryId,
+      );
+
+      if (!entry) {
+        console.warn(`No reading entry found with ID: ${entryId}`);
+        return { result: false };
+      }
+
+      const result = await db.runAsync(
+        "DELETE FROM reading_history WHERE id = ?;",
+        entryId,
+      );
+
+      return {
+        result: result.changes > 0,
+        book_id: entry.book_id,
+      };
+    } catch (error) {
+      console.error("Error deleting reading entry:", error);
+      return { result: false };
+    }
+  };
+
+  const bookCount = async (): Promise<number> => {
+    const result = await db.getFirstAsync<{ count: number }>(
+      "SELECT COUNT(*) AS count FROM books;",
+    );
+
+    return result?.count ?? 0;
+  };
+
+  return {
+    addBook,
+    fetchBooks,
+    fetchBookById,
+    editBook,
+    deleteBook,
+    bookCount,
+    addReadingEntry,
+    modifyReadingEntry,
+    deleteReadingEntry,
+  };
 }
