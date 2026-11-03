@@ -15,7 +15,7 @@ export default function SimpleModal({
   setVisible,
   title,
 }: {
-  children: React.JSX.Element;
+  children: React.ReactNode;
   visible: boolean;
   setVisible: React.Dispatch<React.SetStateAction<boolean>>;
   title: string;

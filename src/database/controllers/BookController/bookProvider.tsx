@@ -15,6 +15,7 @@ import useBookContext from "./bookController";
 import { useGenreUiContext } from "../GenreController/genreProvider";
 import { useBookshelfUiContext } from "../BookshelfController/bookshelfProvider";
 import { useStatUiContext } from "../StatController/statProvider";
+import { useMessageModal } from "../../../components/messageModal";
 
 // Sorting options
 export const SORT_OPTIONS = [
@@ -108,6 +109,7 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
   const genreContext = useGenreUiContext();
   const bookshelfContext = useBookshelfUiContext();
   const statContext = useStatUiContext();
+  const { showMessage } = useMessageModal();
 
   const [sortBy, setSortBy] = useState<SortOption>("Recently Added");
   const [order, setOrder] = useState<SortOrder>("Descending");
@@ -204,6 +206,19 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
           book.bookshelfId,
         );
       }
+
+      showMessage({
+        title: "Book Added!",
+        message: `${book.title} has been added to your library successfully`,
+        type: "success",
+      });
+    } else {
+      showMessage({
+        title: "Error",
+        message: `An error occured while trying to add ${book.title} to your library. Please try again`,
+        duration: 5000,
+        type: "error",
+      });
     }
 
     await fetchBooks();
@@ -244,9 +259,22 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
         );
       }
 
+      showMessage({
+        title: "Book Edited!",
+        message: `${book.title} has been edited successfully`,
+        type: "success",
+      });
+
       await refreshBookData(res.book_id);
     } else {
       await fetchBooks();
+
+      showMessage({
+        title: "Error",
+        message: `An error occured while trying to edit ${book.title}. Please try again`,
+        duration: 5000,
+        type: "error",
+      });
     }
 
     await statContext.fetchStats();
@@ -265,9 +293,22 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
         statContext.fetchStats(),
       ]);
 
+      showMessage({
+        title: "Book Deleted!",
+        message: `${currentBook.title} has been deleted successfully`,
+        type: "success",
+      });
+
       if (currentBook.id === bookId) {
         setCurrentBookState(createEmptyBook());
       }
+    } else {
+      showMessage({
+        title: "Error",
+        message: `An error occured while trying to delete ${currentBook.title}. Please try again`,
+        duration: 5000,
+        type: "error",
+      });
     }
 
     return result;
@@ -276,11 +317,25 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
   const deleteMultipleBooks = async (book_ids: number[]): Promise<boolean> => {
     const res = await context.deleteMultipleBooks(book_ids);
 
-    if (!res.result) return false;
+    if (!res.result) {
+      showMessage({
+        title: "Error",
+        message: `An error occured while trying to delete those books. Please try again`,
+        duration: 5000,
+        type: "error",
+      });
+      return false;
+    } else {
+      await fetchBooks();
+      await fetchBookCount();
 
-    await fetchBooks();
-    await fetchBookCount();
-    return res.result;
+      showMessage({
+        title: `${book_ids.length} ${book_ids.length > 1 ? "Books" : "Book"} Deleted`,
+        message: `${book_ids.length} ${book_ids.length > 1 ? "Books" : "Book"} have been deleted successfully`,
+        type: "success",
+      });
+      return res.result;
+    }
   };
 
   // Add a reading-history entry.
@@ -292,6 +347,19 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
 
     if (result.result) {
       await refreshBookData(entry.book_id);
+
+      showMessage({
+        title: "Entry Added!",
+        message: `New reading entry added for ${currentBook.title}.`,
+        type: "success",
+      });
+    } else {
+      showMessage({
+        title: "Error",
+        message: `An error occured while trying to add this reading entry. Please try again`,
+        duration: 5000,
+        type: "error",
+      });
     }
 
     return result;
@@ -304,6 +372,19 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
 
     if (result.result && entry.id) {
       await refreshBookData(entry.book_id);
+
+      showMessage({
+        title: "Entry Edited!",
+        message: `A reading entry for ${currentBook.title} has been edited successfully.`,
+        type: "success",
+      });
+    } else {
+      showMessage({
+        title: "Error",
+        message: `An error occured while trying to edit this reading entry. Please try again`,
+        duration: 5000,
+        type: "error",
+      });
     }
 
     return result;
@@ -316,6 +397,18 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
 
     if (result.result && result.book_id != null) {
       await refreshBookData(result.book_id);
+      showMessage({
+        title: "Entry Deleted!",
+        message: `A reading entry for ${currentBook.title} has been deleted successfully.`,
+        type: "success",
+      });
+    } else {
+      showMessage({
+        title: "Error",
+        message: `An error occured while trying to delete this reading entry. Please try again`,
+        duration: 5000,
+        type: "error",
+      });
     }
 
     return { result: result.result };

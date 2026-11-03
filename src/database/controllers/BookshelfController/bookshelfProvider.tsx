@@ -8,6 +8,7 @@ import React, {
 import useBookshelfContext from "./bookshelfController";
 import { Book, Bookshelf } from "../../utils/types";
 import useBookContext from "../BookController/bookController";
+import { useMessageModal } from "../../../components/messageModal";
 
 interface BookshelfContextType {
   bookshelves: Bookshelf[];
@@ -46,6 +47,7 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const context = useBookshelfContext();
   const bookContext = useBookContext();
+  const { showMessage } = useMessageModal();
 
   const setCurrentBookshelf = (bookshelf: Partial<Bookshelf>) => {
     setCurrentBookshelfState(
@@ -78,7 +80,21 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
       bookshelf_id,
     );
 
-    if (!res.result) return false;
+    if (!res.result) {
+      showMessage({
+        title: "Error",
+        message: `An error occured while trying to add those books to a bookshelf. Please try again`,
+        duration: 5000,
+        type: "error",
+      });
+      return false;
+    } else {
+      showMessage({
+        title: `${book_ids.length} ${book_ids.length > 1 ? "Books" : "Book"} Added to Bookshelf`,
+        message: `${book_ids.length} ${book_ids.length > 1 ? "Books have" : "Book has"} been added successfully.`,
+        type: "success",
+      });
+    }
 
     return await fetchBookshelves();
   };
@@ -86,6 +102,20 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
   const createBookshelf = (bookshelf: Bookshelf) => {
     return context.createBookshelf(bookshelf).then((res) => {
       return fetchBookshelves().then((result) => {
+        if (res) {
+          showMessage({
+            title: "Bookshelf Created!",
+            message: `Bookshelf ${bookshelf.value} was created successfully.`,
+            type: "success",
+          });
+        } else {
+          showMessage({
+            title: "Error",
+            message: `An error occured while trying to create this bookshelf. Please try again`,
+            duration: 5000,
+            type: "error",
+          });
+        }
         return res;
       });
     });
@@ -94,6 +124,20 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
   const editBookshelf = (bookshelf: Bookshelf) => {
     return context.editBookshelf(bookshelf).then((res) => {
       return fetchBookshelves().then((result) => {
+        if (res) {
+          showMessage({
+            title: "Bookshelf Edited!",
+            message: `Bookshelf ${bookshelf.value} was edited successfully.`,
+            type: "success",
+          });
+        } else {
+          showMessage({
+            title: "Error",
+            message: `An error occured while trying to edit this bookshelf. Please try again`,
+            duration: 5000,
+            type: "error",
+          });
+        }
         return res;
       });
     });
@@ -102,6 +146,20 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
   const deleteBookshelf = (bookshelf_id: number) => {
     return context.deleteBookshelf(bookshelf_id).then((res) => {
       return fetchBookshelves().then((result) => {
+        if (res) {
+          showMessage({
+            title: "Bookshelf Deleted!",
+            message: `Bookshelf ${currentBookshelf?.value} was deleted successfully.`,
+            type: "success",
+          });
+        } else {
+          showMessage({
+            title: "Error",
+            message: `An error occured while trying to delete this bookshelf. Please try again`,
+            duration: 5000,
+            type: "error",
+          });
+        }
         return res;
       });
     });
