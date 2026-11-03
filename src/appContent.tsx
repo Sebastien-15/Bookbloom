@@ -38,7 +38,7 @@ export default function AppContent({ Stack }: any) {
   if (isLoading || !initialRoute) {
     return (
       <View style={test.styles.centerContainer}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={colors.text} />
       </View>
     );
   }

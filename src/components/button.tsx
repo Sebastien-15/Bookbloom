@@ -38,7 +38,7 @@ export default function Button({
       disabled={loading}
     >
       {loading ? (
-        <ActivityIndicator color={colors.input} size={16} />
+        <ActivityIndicator color={colors.text} size={16} />
       ) : iconShown ? (
         icon ? (
           icon
@@ -68,6 +68,7 @@ const createStyles = (colors: ColorPalette) =>
       padding: 10,
       borderRadius: 10,
       width: "100%",
+      height: 40,
     },
 
     button__text: {

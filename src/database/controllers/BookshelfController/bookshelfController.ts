@@ -90,6 +90,43 @@ export default function useBookshelfContext() {
     }
   };
 
+  const addMultipleBooksToBookshelf = async (
+    book_ids: number[],
+    bookshelf_id: number,
+  ): Promise<{ result: boolean }> => {
+    try {
+      await db.withTransactionAsync(async () => {
+        for (const book_id of book_ids) {
+          // Remove the book from any existing bookshelf
+          await db.runAsync(
+            `DELETE FROM books_on_bookshelf WHERE book_id = ?`,
+            [book_id],
+          );
+
+          // Add the book to the requested bookshelf
+          await db.runAsync(
+            `INSERT INTO books_on_bookshelf (book_id, bookshelf_id)
+           VALUES (?, ?)`,
+            [book_id, bookshelf_id],
+          );
+        }
+      });
+
+      console.log(
+        `✨ Successfully moved ${book_ids.length} books to bookshelf ${bookshelf_id}`,
+      );
+
+      return { result: true };
+    } catch (error) {
+      console.error(
+        "❌ Controller error during addMultipleBooksToBookshelf execution:",
+        error,
+      );
+
+      return { result: false };
+    }
+  };
+
   const editBookshelf = async (bookshelf: Bookshelf) => {
     try {
       const query = `
@@ -181,6 +218,7 @@ export default function useBookshelfContext() {
   return {
     fetchBookshelves,
     addBookToBookshelf,
+    addMultipleBooksToBookshelf,
     createBookshelf,
     fetchBookshelfBooks,
     editBookshelf,

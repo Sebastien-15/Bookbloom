@@ -149,6 +149,7 @@ const createStyles = (colors: ColorPalette) =>
       fontSize: 20,
       fontWeight: "bold",
       color: colors.text,
+      textAlign: "center",
     },
 
     textContainer__message: {

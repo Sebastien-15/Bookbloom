@@ -64,6 +64,7 @@ interface BookContextType {
   addBook: (book: InsertBookPayload) => Promise<{ result: boolean }>;
   editBook: (book: InsertBookPayload) => Promise<{ result: boolean }>;
   deleteBook: (bookId: number) => Promise<{ result: boolean }>;
+  deleteMultipleBooks: (book_ids: number[]) => Promise<boolean>;
 
   addReadingEntry: (
     entry: Omit<ReadingEntry, "id" | "status">,
@@ -272,6 +273,16 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
     return result;
   };
 
+  const deleteMultipleBooks = async (book_ids: number[]): Promise<boolean> => {
+    const res = await context.deleteMultipleBooks(book_ids);
+
+    if (!res.result) return false;
+
+    await fetchBooks();
+    await fetchBookCount();
+    return res.result;
+  };
+
   // Add a reading-history entry.
   const addReadingEntry = async (
     entry: Omit<ReadingEntry, "id" | "status">,
@@ -328,6 +339,7 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
         addBook,
         editBook,
         deleteBook,
+        deleteMultipleBooks,
 
         addReadingEntry,
         modifyReadingEntry,

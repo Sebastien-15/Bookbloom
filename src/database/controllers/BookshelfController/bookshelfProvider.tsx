@@ -16,9 +16,19 @@ interface BookshelfContextType {
     book_id: number,
     bookshelf_id: number,
   ) => Promise<boolean>;
-  createBookshelf: (bookshelf: Bookshelf) => Promise<boolean>;
-  editBookshelf: (bookshelf: Bookshelf) => Promise<boolean>;
-  deleteBookshelf: (bookshelf_id: number) => Promise<boolean>;
+  addMultipleBooksToBookshelf: (
+    book_ids: number[],
+    bookshelf_id: number,
+  ) => Promise<boolean>;
+  createBookshelf: (bookshelf: Bookshelf) => Promise<{
+    result: boolean;
+  }>;
+  editBookshelf: (bookshelf: Bookshelf) => Promise<{
+    result: boolean;
+  }>;
+  deleteBookshelf: (bookshelf_id: number) => Promise<{
+    result: boolean;
+  }>;
   isLoading: boolean;
   currentBookshelf: Bookshelf | undefined;
   setCurrentBookshelf: (bookshelf: Partial<Bookshelf>) => void;
@@ -59,21 +69,41 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const addMultipleBooksToBookshelf = async (
+    book_ids: number[],
+    bookshelf_id: number,
+  ): Promise<boolean> => {
+    const res = await context.addMultipleBooksToBookshelf(
+      book_ids,
+      bookshelf_id,
+    );
+
+    if (!res.result) return false;
+
+    return await fetchBookshelves();
+  };
+
   const createBookshelf = (bookshelf: Bookshelf) => {
     return context.createBookshelf(bookshelf).then((res) => {
-      return fetchBookshelves();
+      return fetchBookshelves().then((result) => {
+        return res;
+      });
     });
   };
 
   const editBookshelf = (bookshelf: Bookshelf) => {
     return context.editBookshelf(bookshelf).then((res) => {
-      return fetchBookshelves();
+      return fetchBookshelves().then((result) => {
+        return res;
+      });
     });
   };
 
   const deleteBookshelf = (bookshelf_id: number) => {
     return context.deleteBookshelf(bookshelf_id).then((res) => {
-      return fetchBookshelves();
+      return fetchBookshelves().then((result) => {
+        return res;
+      });
     });
   };
 
@@ -115,6 +145,7 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
         fetchBookshelves,
         isLoading,
         addBookToBookshelf,
+        addMultipleBooksToBookshelf,
         createBookshelf,
         currentBookshelf,
         setCurrentBookshelf,

@@ -22,6 +22,7 @@ import { StatProvider } from "./src/database/controllers/StatController/statProv
 import { BookCountProvider } from "./src/database/controllers/BookCountController/bookCountProvider";
 import { ThemeProvider } from "./src/database/controllers/ThemeController/themeProvider";
 import AppContent from "./src/appContent";
+import { MessageModalProvider } from "./src/components/messageModal";
 
 const Stack = createNativeStackNavigator();
 
@@ -49,7 +50,9 @@ export default function App() {
   return (
     <SQLiteProvider databaseName="test.db" onInit={initializeDatabase}>
       <ThemeProvider>
-        <AppContent Stack={Stack} />
+        <MessageModalProvider>
+          <AppContent Stack={Stack} />
+        </MessageModalProvider>
       </ThemeProvider>
     </SQLiteProvider>
   );

@@ -377,6 +377,37 @@ export default function useBookContext() {
     }
   };
 
+  const deleteMultipleBooks = async (
+    book_ids: number[],
+  ): Promise<{ result: boolean }> => {
+    try {
+      if (book_ids.length === 0) return { result: false };
+
+      await db.withTransactionAsync(async () => {
+        for (const book_id of book_ids) {
+          const result = await db.runAsync(`DELETE FROM books WHERE id = ?`, [
+            book_id,
+          ]);
+
+          if (result.changes === 0) {
+            throw new Error(`Book with ID ${book_id} was not found.`);
+          }
+        }
+      });
+
+      console.log(`🗑️ Successfully deleted ${book_ids.length} books`);
+
+      return { result: true };
+    } catch (error) {
+      console.error(
+        "❌ Controller error during deleteMultipleBooks execution:",
+        error,
+      );
+
+      return { result: false };
+    }
+  };
+
   /**
    * Add a reading-history entry.
    *
@@ -501,6 +532,7 @@ export default function useBookContext() {
     fetchBookById,
     editBook,
     deleteBook,
+    deleteMultipleBooks,
     bookCount,
     addReadingEntry,
     modifyReadingEntry,
