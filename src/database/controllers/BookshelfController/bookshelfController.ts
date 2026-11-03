@@ -162,6 +162,40 @@ export default function useBookshelfContext() {
     }
   };
 
+  const removeMultipleBooksFromBookshelf = async (
+    book_ids: number[],
+    bookshelf_id: number,
+  ): Promise<{ result: boolean }> => {
+    try {
+      if (book_ids.length === 0) {
+        return { result: false };
+      }
+
+      await db.withTransactionAsync(async () => {
+        for (const book_id of book_ids) {
+          await db.runAsync(
+            `DELETE FROM books_on_bookshelf
+           WHERE book_id = ? AND bookshelf_id = ?`,
+            [book_id, bookshelf_id],
+          );
+        }
+      });
+
+      console.log(
+        `✨ Successfully removed ${book_ids.length} books from bookshelf ${bookshelf_id}`,
+      );
+
+      return { result: true };
+    } catch (error) {
+      console.error(
+        "❌ Controller error during removeMultipleBooksFromBookshelf execution:",
+        error,
+      );
+
+      return { result: false };
+    }
+  };
+
   const createBookshelf = async (bookshelf: Bookshelf) => {
     try {
       const query = `
@@ -222,6 +256,7 @@ export default function useBookshelfContext() {
     createBookshelf,
     fetchBookshelfBooks,
     editBookshelf,
+    removeMultipleBooksFromBookshelf,
     deleteBookshelf,
   };
 }

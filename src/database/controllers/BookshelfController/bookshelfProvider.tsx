@@ -21,6 +21,10 @@ interface BookshelfContextType {
     book_ids: number[],
     bookshelf_id: number,
   ) => Promise<boolean>;
+  removeMultipleBooksFromBookshelf: (
+    book_ids: number[],
+    bookshelf_id: number,
+  ) => Promise<boolean>;
   createBookshelf: (bookshelf: Bookshelf) => Promise<{
     result: boolean;
   }>;
@@ -143,6 +147,41 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const removeMultipleBooksFromBookshelf = async (
+    book_ids: number[],
+    bookshelf_id: number,
+  ): Promise<boolean> => {
+    const res = await context.removeMultipleBooksFromBookshelf(
+      book_ids,
+      bookshelf_id,
+    );
+
+    if (!res.result) {
+      showMessage({
+        title: "Error",
+        message:
+          "An error occurred while trying to remove those books from the bookshelf. Please try again.",
+        duration: 5000,
+        type: "error",
+      });
+
+      return false;
+    }
+
+    // Refresh the displayed books if this is the currently selected bookshelf
+    if (currentBookshelf?._id === bookshelf_id) {
+      await fetchBookshelfBooks();
+    }
+
+    showMessage({
+      title: `${book_ids.length} ${book_ids.length > 1 ? "Books" : "Book"} Removed`,
+      message: `${book_ids.length > 1 ? "Books have" : "Book has"} been successfully removed from the bookshelf.`,
+      type: "success",
+    });
+
+    return true;
+  };
+
   const deleteBookshelf = (bookshelf_id: number) => {
     return context.deleteBookshelf(bookshelf_id).then((res) => {
       return fetchBookshelves().then((result) => {
@@ -204,6 +243,7 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
         isLoading,
         addBookToBookshelf,
         addMultipleBooksToBookshelf,
+        removeMultipleBooksFromBookshelf,
         createBookshelf,
         currentBookshelf,
         setCurrentBookshelf,

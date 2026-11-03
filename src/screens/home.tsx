@@ -15,8 +15,11 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import { useBookshelfUiContext } from "../database/controllers/BookshelfController/bookshelfProvider";
 import { useGlobalModal } from "../components/confirmationModal";
 import SimpleModal from "../components/simpleModal";
+import { useRoute } from "@react-navigation/native";
 
 export default function HomeScreen({ navigation }: any) {
+  const route = useRoute();
+  const { multiSelect }: any = route.params ?? { multiSelect: false };
   const { colors } = useThemeProvider();
   const styles = createStyles(colors);
   const [loading, setLoading] = useState<boolean>(false);
@@ -29,12 +32,15 @@ export default function HomeScreen({ navigation }: any) {
     setCurrentBook,
     deleteMultipleBooks,
   } = useBookUiController();
-  const { addMultipleBooksToBookshelf, bookshelves } = useBookshelfUiContext();
+  const { addMultipleBooksToBookshelf, bookshelves, currentBookshelf } =
+    useBookshelfUiContext();
   const { genres } = useGenreUiContext();
-  const [select, setSelect] = useState<boolean>(false);
+  const [select, setSelect] = useState<boolean>(multiSelect);
   const [selectedBooks, setSelectedBooks] = useState<number[]>([]);
   const [modalVisible, setModalVisible] = useState<boolean>(false);
-  const [bookshelf, setBookshelf] = useState<Bookshelf | undefined>();
+  const [bookshelf, setBookshelf] = useState<Bookshelf | undefined>(
+    multiSelect ? currentBookshelf : undefined,
+  );
   const handleSearch = (text: string) => {
     setFilters((prev) => ({
       ...prev,
@@ -83,6 +89,7 @@ export default function HomeScreen({ navigation }: any) {
               setSelect(false);
               setSelectedBooks([]);
               setModalVisible(false);
+              setBookshelf(undefined);
             },
           );
       },

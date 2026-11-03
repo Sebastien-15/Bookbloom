@@ -4,9 +4,10 @@ import React, {
   useState,
   useEffect,
   useRef,
+  useCallback,
 } from "react";
 
-import { StyleSheet, View, Text, Modal, Animated } from "react-native";
+import { StyleSheet, View, Text, Animated } from "react-native";
 
 import Ionicons from "@react-native-vector-icons/ionicons";
 
@@ -42,39 +43,51 @@ export function MessageModalProvider({
   const progress = useRef(new Animated.Value(1)).current;
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showMessage = (newConfig: MessageConfig) => {
-    // Clear the previous notification timer
+  // Dismiss notification immediately
+  const dismissMessage = useCallback(() => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
     }
 
-    // Stop and reset the previous progress animation
     progress.stopAnimation();
-    progress.setValue(1);
+    progress.setValue(0);
+    setVisible(false);
+  }, [progress]);
 
-    setConfig(newConfig);
-    setVisible(true);
-  };
+  // Display a new notification
+  const showMessage = useCallback(
+    (newConfig: MessageConfig) => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
 
+      progress.stopAnimation();
+      progress.setValue(1);
+
+      setConfig(newConfig);
+      setVisible(true);
+    },
+    [progress],
+  );
+
+  // Handle countdown timer and progress animation
   useEffect(() => {
     if (!visible || !config) return;
 
     const duration = config.duration ?? 3000;
 
-    // Reset progress
     progress.setValue(1);
 
-    // Animate progress bar
     Animated.timing(progress, {
       toValue: 0,
       duration,
       useNativeDriver: false,
     }).start();
 
-    // Automatically dismiss notification
     timeoutRef.current = setTimeout(() => {
-      setVisible(false);
-      timeoutRef.current = null;
+      dismissMessage();
     }, duration);
 
     return () => {
@@ -85,8 +98,9 @@ export function MessageModalProvider({
 
       progress.stopAnimation();
     };
-  }, [visible, config]);
+  }, [visible, config, progress, dismissMessage]);
 
+  // Notification icon and color
   const getMessageStyle = () => {
     switch (config?.type ?? "info") {
       case "success":
@@ -113,51 +127,46 @@ export function MessageModalProvider({
 
   return (
     <MessageContext.Provider value={{ showMessage }}>
-      {children}
+      <View style={{ flex: 1 }}>
+        {children}
 
-      <Modal
-        visible={visible}
-        transparent
-        animationType="fade"
-        statusBarTranslucent
-        navigationBarTranslucent
-        onRequestClose={() => setVisible(false)}
-      >
-        <View style={styles.overlay} pointerEvents="box-none">
-          <View style={styles.notificationLayout}>
-            {/* Notification content */}
-            <View style={styles.messageContainer}>
-              <Ionicons
-                name={messageStyle.icon as any}
-                size={28}
-                color={messageStyle.color}
-              />
+        {visible && (
+          <View style={styles.overlay} pointerEvents="box-none">
+            <View style={styles.notificationLayout}>
+              {/* Notification content */}
+              <View style={styles.messageContainer}>
+                <Ionicons
+                  name={messageStyle.icon as any}
+                  size={28}
+                  color={messageStyle.color}
+                />
 
-              <View style={styles.textContainer}>
-                <Text style={styles.title}>{config?.title}</Text>
+                <View style={styles.textContainer}>
+                  <Text style={styles.title}>{config?.title}</Text>
 
-                <Text style={styles.message}>{config?.message}</Text>
+                  <Text style={styles.message}>{config?.message}</Text>
+                </View>
+              </View>
+
+              {/* Countdown progress bar */}
+              <View style={styles.progressBackground}>
+                <Animated.View
+                  style={[
+                    styles.progressBar,
+                    {
+                      width: progress.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: ["0%", "100%"],
+                      }),
+                      backgroundColor: messageStyle.color,
+                    },
+                  ]}
+                />
               </View>
             </View>
-
-            {/* Countdown progress bar */}
-            <View style={styles.progressBackground}>
-              <Animated.View
-                style={[
-                  styles.progressBar,
-                  {
-                    width: progress.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: ["0%", "100%"],
-                    }),
-                    backgroundColor: messageStyle.color,
-                  },
-                ]}
-              />
-            </View>
           </View>
-        </View>
-      </Modal>
+        )}
+      </View>
     </MessageContext.Provider>
   );
 }
@@ -177,7 +186,11 @@ export function useMessageModal() {
 const createStyles = (colors: ColorPalette) =>
   StyleSheet.create({
     overlay: {
-      flex: 1,
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 9999,
       alignItems: "center",
       paddingTop: 55,
       backgroundColor: "transparent",
