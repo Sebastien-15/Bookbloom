@@ -1,4 +1,5 @@
 import {
+  FlatList,
   Image,
   Pressable,
   ScrollView,
@@ -13,17 +14,28 @@ import { useBookUiController } from "../../database/controllers/BookController/b
 import { useGlobalModal } from "../../components/confirmationModal";
 import { Book, Genre } from "../../database/utils/types";
 import MarqueeText from "../../components/marqueeText";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import ReadingHistoryModal from "../../components/readingHistoryModal";
 import { ColorPalette } from "../../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../../database/controllers/ThemeController/themeProvider";
+import { stringToDate } from "../../../utils/stringToDate";
+import { useBookshelfUiContext } from "../../database/controllers/BookshelfController/bookshelfProvider";
+import { useFocusEffect } from "@react-navigation/native";
 
 export default function BookInfoPage({ navigation }: any) {
   const { colors } = useThemeProvider();
+  const { dictBookshelves, setCurrentBookshelf } = useBookshelfUiContext();
   const styles = createStyles(colors);
-  const { currentBook, deleteBook, setCurrentBook, setFilters } =
-    useBookUiController();
+  const {
+    currentBook,
+    deleteBook,
+    setCurrentBook,
+    setFilters,
+    fetchRecommendedBooks,
+    fetchBookById,
+  } = useBookUiController();
   const { showConfirm } = useGlobalModal();
+  const [recommendedBooks, setRecommendedBooks] = useState<Book[]>([]);
 
   const handleDelete = () => {
     if (currentBook?.id) {
@@ -61,6 +73,12 @@ export default function BookInfoPage({ navigation }: any) {
       });
     }
   };
+
+  const handlePress = (item: Book) => {
+    setCurrentBook(item);
+    navigation.navigate("BookInfoPage");
+  };
+
   const genreCheck = () => {
     const res = currentBook.genres.length > 0;
     return res;
@@ -75,6 +93,31 @@ export default function BookInfoPage({ navigation }: any) {
       screen: "Home",
     });
   };
+
+  const handleBookshelfPress = () => {
+    if (currentBook.bookshelfId && dictBookshelves[currentBook.bookshelfId]) {
+      setCurrentBookshelf(dictBookshelves[currentBook.bookshelfId]);
+      navigation.navigate("Bookshelf");
+    }
+  };
+
+  useEffect(() => {
+    currentBook.id &&
+      fetchRecommendedBooks(currentBook.id).then((res) => {
+        setRecommendedBooks(res);
+      });
+  }, [currentBook]);
+
+  useFocusEffect(
+    useCallback(() => {
+      currentBook.id &&
+        fetchBookById(currentBook.id).then((res) => {
+          res && setCurrentBook(res);
+        });
+    }, []),
+  );
+
+  console.log(currentBook.bookshelfId);
   return (
     <View
       style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
@@ -166,12 +209,15 @@ export default function BookInfoPage({ navigation }: any) {
             </View>
 
             <Pressable
+              onPress={handleBookshelfPress}
               style={({ pressed }) => [
                 [styles.bookshelfContainer__layout],
-                {
-                  opacity: pressed ? 0.8 : 1,
-                  transform: [{ scale: pressed ? 0.95 : 1 }],
-                },
+                currentBook.bookshelfId
+                  ? {
+                      opacity: pressed ? 0.8 : 1,
+                      transform: [{ scale: pressed ? 0.95 : 1 }],
+                    }
+                  : null,
               ]}
             >
               <Ionicons name="library" size={25} color={colors.primary} />
@@ -180,10 +226,16 @@ export default function BookInfoPage({ navigation }: any) {
                   Bookshelf
                 </Text>
                 <Text style={styles.bookshelfContainer__subText}>
-                  Personal Development
+                  {currentBook.bookshelfId
+                    ? dictBookshelves[currentBook.bookshelfId]
+                      ? dictBookshelves[currentBook.bookshelfId].value
+                      : "No Name"
+                    : "Not in any bookshelves"}
                 </Text>
               </View>
-              <Ionicons name="arrow-forward" color={colors.text} />
+              {currentBook.bookshelfId && (
+                <Ionicons name="arrow-forward" color={colors.text} />
+              )}
             </Pressable>
             <Pressable
               style={({ pressed }) => [
@@ -221,6 +273,75 @@ export default function BookInfoPage({ navigation }: any) {
               <Text style={styles.synopsisContainer__text}>
                 {currentBook?.synopsis}
               </Text>
+            </View>
+          </View>
+
+          <View style={styles.synopsisContainer__layout}>
+            <View style={styles.synopsisContainer__headerLayout}>
+              <Ionicons name="sparkles" size={25} color={colors.primary} />
+              <Text style={styles.synopsisContainer__headerText}>
+                Similar In Your Library
+              </Text>
+            </View>
+            <View style={styles.flatlist}>
+              {recommendedBooks.length ? (
+                recommendedBooks.map((item, index) => (
+                  <Pressable
+                    onPress={() => {
+                      handlePress(item);
+                    }}
+                    key={index}
+                    style={({ pressed }) => [
+                      styles.home_cardItemLayout,
+                      {
+                        opacity: pressed ? 0.8 : 1,
+                        transform: [{ scale: pressed ? 0.95 : 1 }],
+                      },
+                    ]}
+                  >
+                    {!item.image_path ? (
+                      <View style={styles.home__cardItemImage} />
+                    ) : (
+                      <Image
+                        source={{ uri: item.image_path }}
+                        style={styles.home__cardItemImage}
+                      />
+                    )}
+                    <View style={styles.home__cardItemDescriptionLayout}>
+                      <Text
+                        style={styles.home__cardItemDescriptionMainText}
+                        ellipsizeMode="tail"
+                        numberOfLines={1}
+                      >
+                        {item.title}
+                      </Text>
+                      <Text
+                        style={styles.home__cardItemDescriptionSubText}
+                        ellipsizeMode="tail"
+                        numberOfLines={1}
+                      >
+                        {item.author}
+                      </Text>
+                      <Text
+                        style={styles.home__cardItemDescriptionTimeText}
+                        ellipsizeMode="tail"
+                        numberOfLines={2}
+                      >
+                        Added {stringToDate(item.registration_date)} days ago
+                      </Text>
+                    </View>
+                  </Pressable>
+                ))
+              ) : (
+                <Text
+                  style={[
+                    styles.synopsisContainer__text,
+                    { textAlign: "center" },
+                  ]}
+                >
+                  Could not find any other similar books in your collection.
+                </Text>
+              )}
             </View>
           </View>
         </View>
@@ -418,5 +539,78 @@ const createStyles = (colors: ColorPalette) =>
       flexDirection: "row",
       columnGap: "5%",
       width: "100%",
+    },
+
+    flatlist: {
+      width: "100%",
+      flexDirection: "row",
+      columnGap: "12.5%",
+      paddingHorizontal: 10,
+    },
+
+    flatlist__contentLayout: {},
+
+    home__cardHeaderContainer: {
+      width: "100%",
+      flexDirection: "row",
+      justifyContent: "space-between",
+    },
+
+    home_cardHeaderMainText: {
+      color: colors.text,
+      fontWeight: 700,
+      fontSize: 14,
+    },
+
+    home_cardHeaderSubText: {
+      color: colors.primary,
+      fontWeight: 700,
+      fontSize: 12,
+    },
+
+    home_cardItemContainer: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+    },
+
+    home_cardItemLayout: {
+      width: "25%",
+      height: "auto",
+      flexDirection: "column",
+      justifyContent: "center",
+      alignItems: "center",
+    },
+
+    home__cardItemImage: {
+      width: 100,
+      height: 150,
+      borderRadius: 7.5,
+      backgroundColor: colors.primary,
+    },
+
+    home__cardItemDescriptionLayout: {
+      flexDirection: "column",
+      gap: 5,
+      paddingTop: 5,
+      width: "100%",
+    },
+
+    home__cardItemDescriptionMainText: {
+      color: colors.text,
+      fontWeight: 700,
+      fontSize: 12,
+      maxWidth: "100%",
+    },
+
+    home__cardItemDescriptionSubText: {
+      color: colors.text,
+      fontSize: 12,
+      maxWidth: "100%",
+    },
+
+    home__cardItemDescriptionTimeText: {
+      color: colors.text,
+      fontSize: 10,
+      maxWidth: "100%",
     },
   });

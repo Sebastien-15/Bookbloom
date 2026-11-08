@@ -62,6 +62,9 @@ interface BookContextType {
   fetchBooks: (options?: BookSearchOptions) => Promise<void>;
   fetchBookById: (bookId: number) => Promise<Book | null>;
 
+  // Recommendations
+  fetchRecommendedBooks: (bookId: number) => Promise<Book[]>;
+
   addBook: (book: InsertBookPayload) => Promise<{ result: boolean }>;
   editBook: (book: InsertBookPayload) => Promise<{ result: boolean }>;
   deleteBook: (bookId: number) => Promise<{ result: boolean }>;
@@ -157,6 +160,21 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
       } catch (error) {
         console.error("Error fetching book by ID:", error);
         return null;
+      }
+    },
+    [context],
+  );
+
+  // Fetch the top 3 recommended books for a given book.
+  const fetchRecommendedBooks = useCallback(
+    async (bookId: number): Promise<Book[]> => {
+      console.log("FetchRecommendedBooks\n");
+
+      try {
+        return await context.fetchRecommendedBooks(bookId);
+      } catch (error) {
+        console.error("Error fetching recommended books:", error);
+        return [];
       }
     },
     [context],
@@ -397,6 +415,7 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
 
     if (result.result && result.book_id != null) {
       await refreshBookData(result.book_id);
+
       showMessage({
         title: "Entry Deleted!",
         message: `A reading entry for ${currentBook.title} has been deleted successfully.`,
@@ -428,6 +447,7 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
 
         fetchBooks,
         fetchBookById,
+        fetchRecommendedBooks,
 
         addBook,
         editBook,

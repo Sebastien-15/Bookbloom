@@ -12,6 +12,7 @@ import { useMessageModal } from "../../../components/messageModal";
 
 interface BookshelfContextType {
   bookshelves: Bookshelf[];
+  dictBookshelves: Record<number, Bookshelf>;
   fetchBookshelves: () => Promise<boolean>;
   addBookToBookshelf: (
     book_id: number,
@@ -48,6 +49,9 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
   const [bookshelves, setBookshelves] = useState<Bookshelf[]>([]);
   const [currentBookshelf, setCurrentBookshelfState] = useState<Bookshelf>();
   const [currentBookshelfBooks, setCurrentBookshelfBooks] = useState<Book[]>();
+  const [dictBookshelves, setDictBookshelves] = useState<
+    Record<number, Bookshelf>
+  >({});
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const context = useBookshelfContext();
   const bookContext = useBookContext();
@@ -65,6 +69,12 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
   const fetchBookshelves = () => {
     return context.fetchBookshelves().then((res) => {
       setBookshelves(res.data);
+      let dict = Object();
+
+      res.data.map((item) => {
+        if (item._id) dict[item._id] = item;
+      });
+      setDictBookshelves(dict);
       return res.result;
     });
   };
@@ -239,6 +249,7 @@ export function BookshelfProvider({ children }: { children: ReactNode }) {
     <BookshelfContext.Provider
       value={{
         bookshelves,
+        dictBookshelves,
         fetchBookshelves,
         isLoading,
         addBookToBookshelf,

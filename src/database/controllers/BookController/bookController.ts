@@ -173,6 +173,14 @@ export default function useBookContext() {
     SELECT
       books.*,
 
+      (
+        SELECT bookshelf_id
+        FROM books_on_bookshelf
+        WHERE book_id = books.id
+        ORDER BY entry_id ASC
+        LIMIT 1
+    ) AS bookshelfId,
+
       COALESCE(
         (
           SELECT JSON_GROUP_ARRAY(
@@ -272,6 +280,133 @@ export default function useBookContext() {
     } catch (error) {
       console.error("Error during fetchBookById execution:", error);
       return null;
+    }
+  };
+
+  /**
+   * Fetch the top 3 recommended books based on genre similarity.
+   *
+   * Uses Jaccard similarity:
+   * matching genres / total unique genres across both books.
+   *
+   * Public rating is used as the secondary sorting criterion.
+   */
+  const fetchRecommendedBooks = async (bookId: number): Promise<Book[]> => {
+    try {
+      const query = `
+        WITH source_genres AS (
+          SELECT DISTINCT genre_id
+          FROM book_genres
+          WHERE book_id = ?
+        ),
+
+        source_genre_count AS (
+          SELECT COUNT(*) AS total
+          FROM source_genres
+        ),
+
+        candidate_scores AS (
+          SELECT
+            bg.book_id,
+
+            COUNT(DISTINCT bg.genre_id) AS matching_genres,
+
+            (
+              SELECT COUNT(DISTINCT candidate_bg.genre_id)
+              FROM book_genres candidate_bg
+              WHERE candidate_bg.book_id = bg.book_id
+            ) AS candidate_genre_count
+
+          FROM book_genres bg
+
+          INNER JOIN source_genres sg
+            ON sg.genre_id = bg.genre_id
+
+          WHERE bg.book_id != ?
+
+          GROUP BY bg.book_id
+        ),
+
+        ranked_books AS (
+          SELECT
+            book_id,
+
+            CAST(matching_genres AS REAL) /
+            NULLIF(
+              (
+                SELECT total
+                FROM source_genre_count
+              ) + candidate_genre_count - matching_genres,
+              0
+            ) AS similarity
+
+          FROM candidate_scores
+        )
+
+        SELECT
+          books.*,
+
+          ranked_books.similarity,
+
+          COALESCE(
+            (
+              SELECT JSON_GROUP_ARRAY(
+                JSON_OBJECT(
+                  '_id', genres.id,
+                  'value', genres.name
+                )
+              )
+              FROM book_genres
+              INNER JOIN genres
+                ON genres.id = book_genres.genre_id
+              WHERE book_genres.book_id = books.id
+            ),
+            JSON_ARRAY()
+          ) AS genres,
+
+          COALESCE(
+            (
+              SELECT JSON_GROUP_ARRAY(
+                JSON_OBJECT(
+                  'id', rh.id,
+                  'book_id', rh.book_id,
+                  'start_time', rh.start_time,
+                  'end_time', rh.end_time,
+                  'status', rh.status
+                )
+              )
+              FROM reading_history rh
+              WHERE rh.book_id = books.id
+            ),
+            JSON_ARRAY()
+          ) AS readingEntries
+
+        FROM books
+
+        INNER JOIN ranked_books
+          ON ranked_books.book_id = books.id
+
+        ORDER BY
+          ranked_books.similarity DESC,
+
+          CASE
+            WHEN TRIM(COALESCE(books.public_rating, '')) = ''
+              THEN -1
+            ELSE CAST(books.public_rating AS REAL)
+          END DESC,
+
+          books.id ASC
+
+        LIMIT 3;
+      `;
+
+      const rows = await db.getAllAsync<any>(query, bookId, bookId);
+
+      return rows.map(mapRowToBook);
+    } catch (error) {
+      console.error("Error during fetchRecommendedBooks execution:", error);
+
+      return [];
     }
   };
 
@@ -530,6 +665,7 @@ export default function useBookContext() {
     addBook,
     fetchBooks,
     fetchBookById,
+    fetchRecommendedBooks,
     editBook,
     deleteBook,
     deleteMultipleBooks,

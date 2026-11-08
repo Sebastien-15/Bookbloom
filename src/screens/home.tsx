@@ -3,6 +3,7 @@ import { test } from "../themes";
 import SearchBar from "../components/searchBar";
 import Button from "../components/button";
 import { Image } from "expo-image";
+import * as Haptics from "expo-haptics";
 import { useBookUiController } from "../database/controllers/BookController/bookProvider";
 import SortButton from "../components/sortingModal";
 import FilterButton from "../components/filterModal";
@@ -16,6 +17,7 @@ import { useBookshelfUiContext } from "../database/controllers/BookshelfControll
 import { useGlobalModal } from "../components/confirmationModal";
 import SimpleModal from "../components/simpleModal";
 import { useRoute } from "@react-navigation/native";
+import { stringToDate } from "../../utils/stringToDate";
 
 export default function HomeScreen({ navigation }: any) {
   const route = useRoute();
@@ -98,14 +100,6 @@ export default function HomeScreen({ navigation }: any) {
       confirmText: "Confirm",
       loading: loading,
     });
-  };
-
-  const stringToDate = (date: string = "") => {
-    let new_date = new Date(date);
-    let today = new Date();
-    return Math.ceil(
-      (today.getTime() - new_date.getTime()) / (1000 * 60 * 60 * 24),
-    );
   };
 
   return bookCount ? (
@@ -267,7 +261,8 @@ export default function HomeScreen({ navigation }: any) {
           data={booksList}
           renderItem={({ item }) => (
             <Pressable
-              onLongPress={() => {
+              onLongPress={async () => {
+                await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 setSelect(true);
                 handleBookSelection(item.id);
               }}
