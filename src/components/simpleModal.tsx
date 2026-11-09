@@ -14,11 +14,13 @@ export default function SimpleModal({
   visible,
   setVisible,
   title,
+  maxHeight = "70%",
 }: {
   children: React.ReactNode;
   visible: boolean;
   setVisible: React.Dispatch<React.SetStateAction<boolean>>;
   title: string;
+  maxHeight?: string;
 }) {
   const { colors } = useThemeProvider();
   const styles = createStyles(colors);
@@ -35,7 +37,7 @@ export default function SimpleModal({
         <TouchableWithoutFeedback onPress={() => setVisible(false)}>
           <View style={styles.backdrop} />
         </TouchableWithoutFeedback>
-        <View style={styles.modal}>
+        <View style={[styles.modal, { maxHeight: maxHeight }]}>
           <View
             style={{
               width: "100%",

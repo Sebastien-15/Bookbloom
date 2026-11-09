@@ -18,6 +18,15 @@ CREATE TABLE IF NOT EXISTS books (
     image_path TEXT
 );
 
+CREATE TABLE IF NOT EXISTS book_notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    book_id INTEGER,
+    title TEXT,
+    content TEXT,
+    registration_date TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (book_id) REFERENCES books (id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS books_on_bookshelf (
     entry_id INTEGER PRIMARY KEY AUTOINCREMENT,
     book_id INTEGER,

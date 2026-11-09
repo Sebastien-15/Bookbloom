@@ -75,6 +75,10 @@ export default function useBookshelfContext() {
           VALUES (?, ?);
         `;
 
+      await db.runAsync(`DELETE FROM books_on_bookshelf WHERE book_id = ?`, [
+        book_id,
+      ]);
+
       const result = await db.runAsync(query, [book_id, bookshelf_id]);
 
       console.log(

@@ -38,7 +38,10 @@ export default function Button({
       disabled={loading}
     >
       {loading ? (
-        <ActivityIndicator color={colors.text} size={16} />
+        <ActivityIndicator
+          color={textColor ? textColor : colors.white}
+          size={16}
+        />
       ) : iconShown ? (
         icon ? (
           icon

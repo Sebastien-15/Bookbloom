@@ -31,7 +31,7 @@ export default function AddBookManual({ navigation }: any) {
   const { edit, scanned }: any = route.params ?? { edit: false };
   const { addBook, editBook, currentBook } = useBookUiController();
   const { genres } = useGenreUiContext();
-  const { bookshelves } = useBookshelfUiContext();
+  const { bookshelves, dictBookshelves } = useBookshelfUiContext();
   const [bookshelfState, setBookshelfState] = useState<any>({
     text: "",
     selectedShelf: null,
@@ -69,10 +69,8 @@ export default function AddBookManual({ navigation }: any) {
       addBook(book).then((result) => {
         if (result.result) {
           setLoading(false);
-          console.log("Success!!");
         } else {
           setLoading(false);
-          console.log("Failure!!");
         }
         navigation.navigate("MainTabs", {
           screen: "Home",
@@ -82,10 +80,8 @@ export default function AddBookManual({ navigation }: any) {
       editBook(book).then((result) => {
         if (result.result) {
           setLoading(false);
-          console.log("Success!!");
         } else {
           setLoading(false);
-          console.log("Failure!!");
         }
         navigation.navigate("MainTabs", {
           screen: "Home",
@@ -130,6 +126,15 @@ export default function AddBookManual({ navigation }: any) {
             });
           }
         }
+    }
+
+    if (edit && currentBook.bookshelfId) {
+      setBookshelfState({
+        text: dictBookshelves[currentBook.bookshelfId].value,
+        selectedShelf: [dictBookshelves[currentBook.bookshelfId]],
+      });
+
+      updateField("bookshelfId", currentBook.bookshelfId);
     }
   }, [edit, navigationOption]);
 

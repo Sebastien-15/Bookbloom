@@ -101,6 +101,10 @@ export default function BookInfoPage({ navigation }: any) {
     }
   };
 
+  const handleNotesPress = () => {
+    navigation.navigate("BookNotes");
+  };
+
   useEffect(() => {
     currentBook.id &&
       fetchRecommendedBooks(currentBook.id).then((res) => {
@@ -116,8 +120,6 @@ export default function BookInfoPage({ navigation }: any) {
         });
     }, []),
   );
-
-  console.log(currentBook.bookshelfId);
   return (
     <View
       style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
@@ -144,9 +146,9 @@ export default function BookInfoPage({ navigation }: any) {
               </MarqueeText>
               <View style={styles.bookInfoContainer__authorInfoContainerLayout}>
                 <Ionicons name="person" color={colors.primary} size={18} />
-                <Text style={styles.authorInfoContainer__text}>
+                <MarqueeText style={styles.authorInfoContainer__text}>
                   {currentBook?.author}
-                </Text>
+                </MarqueeText>
               </View>
 
               <Text style={styles.authorInfoContainer__text}>
@@ -237,31 +239,67 @@ export default function BookInfoPage({ navigation }: any) {
                 <Ionicons name="arrow-forward" color={colors.text} />
               )}
             </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                [styles.bookshelfContainer__layout],
-                {
-                  opacity: pressed ? 0.8 : 1,
-                  transform: [{ scale: pressed ? 0.95 : 1 }],
-                },
-              ]}
-              onPress={() => setVisible(true)}
+            <View
+              style={{
+                width: "100%",
+                justifyContent: "space-between",
+                flexDirection: "row",
+              }}
             >
-              <Ionicons name="calendar" size={25} color={colors.primary} />
-              <View style={styles.bookshelfContainer__textContainerLayout}>
-                <Text style={styles.bookshelfContainer__headerText}>
-                  Reading History
-                </Text>
-                <Text style={styles.bookshelfContainer__subText}>
-                  {currentBook.readingEntries.length
-                    ? currentBook.readingEntries[
-                        currentBook.readingEntries.length - 1
-                      ].status
-                    : "Not read"}
-                </Text>
-              </View>
-              <Ionicons name="arrow-forward" color={colors.text} />
-            </Pressable>
+              <Pressable
+                style={({ pressed }) => [
+                  [styles.bookshelfContainer__layout, { width: "47.5%" }],
+                  {
+                    opacity: pressed ? 0.8 : 1,
+                    transform: [{ scale: pressed ? 0.95 : 1 }],
+                  },
+                ]}
+                onPress={() => setVisible(true)}
+              >
+                <Ionicons name="calendar" size={25} color={colors.primary} />
+                <View
+                  style={[
+                    styles.bookshelfContainer__textContainerLayout,
+                    { width: "60%" },
+                  ]}
+                >
+                  <Text style={styles.bookshelfContainer__headerText}>
+                    Reading History
+                  </Text>
+                  <Text style={styles.bookshelfContainer__subText}>
+                    {currentBook.readingEntries.length
+                      ? currentBook.readingEntries[
+                          currentBook.readingEntries.length - 1
+                        ].status
+                      : "Not read"}
+                  </Text>
+                </View>
+                <Ionicons name="arrow-forward" color={colors.text} />
+              </Pressable>
+              <Pressable
+                style={({ pressed }) => [
+                  [styles.bookshelfContainer__layout, { width: "47.5%" }],
+                  {
+                    opacity: pressed ? 0.8 : 1,
+                    transform: [{ scale: pressed ? 0.95 : 1 }],
+                  },
+                ]}
+                onPress={handleNotesPress}
+              >
+                <Ionicons name="journal" size={25} color={colors.primary} />
+                <View
+                  style={[
+                    styles.bookshelfContainer__textContainerLayout,
+                    { width: "60%" },
+                  ]}
+                >
+                  <Text style={styles.bookshelfContainer__headerText}>
+                    Notes
+                  </Text>
+                </View>
+                <Ionicons name="arrow-forward" color={colors.text} />
+              </Pressable>
+            </View>
           </View>
 
           <View style={styles.synopsisContainer__layout}>
