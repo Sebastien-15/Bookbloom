@@ -71,6 +71,13 @@ CREATE TABLE IF NOT EXISTS reading_history (
         ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS reading_goals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    year INTEGER,
+    book_count,
+    status TEXT
+);
+
 CREATE TABLE IF NOT EXISTS setting (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     color_palette TEXT

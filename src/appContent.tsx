@@ -26,6 +26,7 @@ import {
 } from "./database/controllers/ThemeController/themeProvider";
 import BookNotes from "./screens/stack/bookNotes";
 import { BookNotesProvider } from "./database/controllers/NotesController/notesProvider";
+import ReadingGoal from "./screens/stack/readingGoal";
 
 export default function AppContent({ Stack }: any) {
   const { colors, isLoading } = useThemeProvider();
@@ -153,6 +154,14 @@ export default function AppContent({ Stack }: any) {
                         <Stack.Screen
                           name="BookNotes"
                           component={BookNotes}
+                          options={{
+                            headerShown: true,
+                            title: "",
+                          }}
+                        />
+                        <Stack.Screen
+                          name="ReadingGoal"
+                          component={ReadingGoal}
                           options={{
                             headerShown: true,
                             title: "",

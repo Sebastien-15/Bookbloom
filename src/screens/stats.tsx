@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { PieChart } from "react-native-gifted-charts";
 import { test } from "../themes";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -13,7 +13,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 
-export default function StatScreen() {
+export default function StatScreen({ navigation }: any) {
   const { colors } = useThemeProvider();
   const styles = createStyles(colors);
   const { bookCount } = useBookCountContext();
@@ -32,7 +32,10 @@ export default function StatScreen() {
     totalReadingTimePerGenre,
     fetchStats,
   } = useStatUiContext();
-  const renderCount = useRef(0);
+
+  const handleReadingGoalPress = () => {
+    navigation.navigate("ReadingGoal");
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -46,7 +49,16 @@ export default function StatScreen() {
       style={{ maxHeight: "100%", width: "100%" }}
     >
       <View style={styles.readingAndTotalContainer__layout}>
-        <View style={styles.readingGoalContainer__layout}>
+        <Pressable
+          onPress={handleReadingGoalPress}
+          style={({ pressed }) => [
+            styles.readingGoalContainer__layout,
+            {
+              opacity: pressed ? 0.8 : 1,
+              transform: [{ scale: pressed ? 0.95 : 1 }],
+            },
+          ]}
+        >
           <View style={styles.readingAndTotalContainer__headerLayout}>
             <View style={styles.readingAndTotalContainer__logo}>
               <Ionicons name="ribbon" color={colors.primary} />
@@ -54,6 +66,7 @@ export default function StatScreen() {
             <Text style={styles.readingAndTotalContainer__headerText}>
               Reading Goal
             </Text>
+            <Ionicons name="arrow-forward" color={colors.text} />
           </View>
 
           <View style={{ width: "100%", rowGap: 10, alignItems: "center" }}>
@@ -66,7 +79,7 @@ export default function StatScreen() {
               {(24 / 30) * 100}% Complete
             </Text>
           </View>
-        </View>
+        </Pressable>
 
         <View style={styles.totalBookContainer__layout}>
           <View style={styles.readingAndTotalContainer__headerLayout}>
