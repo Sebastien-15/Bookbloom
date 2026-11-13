@@ -14,8 +14,9 @@ import {
   ColorPalette,
   Colors,
 } from "../database/controllers/ThemeController/colors";
+import Button from "../components/button";
 
-export default function SettingsScreen() {
+export default function SettingsScreen({ navigation }: any) {
   const { setting, changeColorPalette, colors } = useThemeProvider();
   const styles = createStyles(colors);
   const titleCase = (str: string) =>
@@ -62,6 +63,7 @@ export default function SettingsScreen() {
           </View>
         </View>
       </Card>
+      <Button text="???" onPress={() => navigation.navigate("Surprise")} />
     </View>
   );
 }

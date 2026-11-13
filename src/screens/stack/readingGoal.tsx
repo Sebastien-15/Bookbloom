@@ -7,40 +7,101 @@ import PercentageBar from "../../components/percentBar";
 import ReadingCalendar from "../../components/readingCalendar";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "../../components/button";
+import { useReadingGoals } from "../../database/controllers/ReadingGoalController/readingGoalProvider";
+import { useCallback, useState } from "react";
+import ReadingGoalModal from "../../components/readingGoalCreation";
+import { useFocusEffect } from "@react-navigation/native";
+import GoalsDisplay from "../../components/goalsDisplay";
 
 export default function ReadingGoal() {
   const { colors } = useThemeProvider();
+  const {
+    currentGoal,
+    goalProgress,
+    fetchGoalProgress,
+    fetchReadingGoal,
+    fetchReadingGoalStats,
+    readingGoalStats,
+  } = useReadingGoals();
   const styles = createStyles(colors);
+
+  const [goalModal, setGoalModal] = useState<boolean>(false);
+  const [goalListModal, setGoalListModal] = useState<boolean>(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchReadingGoal();
+      fetchGoalProgress();
+      fetchReadingGoalStats();
+    }, []),
+  );
 
   return (
     <View
       style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
     >
-      <View style={styles.goalContainer__layout}>
-        <View style={styles.goalContainer__contentLayout}>
-          <Text style={styles.goalContainer__titleText}>
-            Yearly Reading Goal
+      <View
+        style={[
+          styles.goalContainer__layout,
+          currentGoal
+            ? null
+            : {
+                flexDirection: "column",
+                justifyContent: "center",
+                alignItems: "center",
+              },
+        ]}
+      >
+        {currentGoal && (
+          <View style={styles.goalContainer__contentLayout}>
+            <Text style={styles.goalContainer__titleText}>
+              {currentGoal.year} Reading Goal
+            </Text>
+            <Text style={styles.goalContainer__countText}>
+              {goalProgress?.books_read} / {currentGoal.book_count}
+            </Text>
+            <Text style={styles.goalContainer__subText}>Books</Text>
+            <PercentageBar
+              percentage={
+                goalProgress
+                  ? (goalProgress?.books_read / currentGoal.book_count) * 100
+                  : 0
+              }
+            />
+            <Text style={styles.goalContainer__miniSubText}>
+              Keep reading! You're on track!
+            </Text>
+          </View>
+        )}
+        {currentGoal ? (
+          <Image
+            source={require("../../../assets/reading_goal.svg")}
+            style={styles.goalContainer__image}
+            contentFit="contain"
+          />
+        ) : (
+          <Text
+            style={[
+              styles.goalContainer__miniSubText,
+              styles.goalContainer__image,
+              { textAlignVertical: "center", textAlign: "center" },
+            ]}
+          >
+            No reading goal has been set for this year.
           </Text>
-          <Text style={styles.goalContainer__countText}>24 / 30</Text>
-          <Text style={styles.goalContainer__subText}>Books</Text>
-          <PercentageBar percentage={80} />
-          <Text style={styles.goalContainer__miniSubText}>
-            Keep reading! You're on track!
-          </Text>
-        </View>
-        <Image
-          source={require("../../../assets/reading_goal.svg")}
-          style={styles.goalContainer__image}
-          contentFit="contain"
-        />
+        )}
       </View>
 
       <View style={styles.buttonContainer__layout}>
         <Button
-          text="Edit Reading Goal"
+          text={currentGoal ? "Edit Reading Goal" : "Create Reading Goal"}
           style={{ width: "47.5%" }}
-          icon={<Ionicons name="pencil" color={colors.white} size={20} />}
-          // onPress={handleEdit}
+          icon={
+            currentGoal ? (
+              <Ionicons name="pencil" color={colors.white} size={20} />
+            ) : null
+          }
+          onPress={() => setGoalModal(true)}
         />
         <Button
           text="View Past Goals"
@@ -51,14 +112,7 @@ export default function ReadingGoal() {
             borderWidth: 0.5,
             borderColor: colors.border,
           }}
-          // onPress={() =>
-          //   showConfirm({
-          //     title: "Delete Book?",
-          //     message:
-          //       "Are you sure you want to delete this book? This action cannot be undone.",
-          //     onConfirm: handleDelete,
-          //   })
-          // }
+          onPress={() => setGoalListModal(true)}
           textColor={colors.primary}
           icon={<Ionicons name="trash" color={colors.primary} size={20} />}
         />
@@ -83,35 +137,43 @@ export default function ReadingGoal() {
               <Text style={styles.statContainer__contentHeaderText}>
                 Most Read Genre
               </Text>
-              <Text style={styles.statContainer__contentSubText}>Fantasy</Text>
+              <Text style={styles.statContainer__contentSubText}>
+                {readingGoalStats && readingGoalStats.mostReadGenre?.name}
+              </Text>
             </View>
           </View>
 
           <View style={styles.statContainer__contentLayout}>
             <View style={styles.statContainer__contentLogo}>
-              <Ionicons name="book" color={colors.primary} size={15} />
+              <Ionicons name="star" color={colors.primary} size={15} />
             </View>
             <View>
               <Text style={styles.statContainer__contentHeaderText}>
                 Average Rating
               </Text>
-              <Text style={styles.statContainer__contentSubText}>4.5</Text>
+              <Text style={styles.statContainer__contentSubText}>
+                {readingGoalStats && readingGoalStats.averageRating}
+              </Text>
             </View>
           </View>
 
           <View style={styles.statContainer__contentLayout}>
             <View style={styles.statContainer__contentLogo}>
-              <Ionicons name="book" color={colors.primary} size={15} />
+              <Ionicons name="time" color={colors.primary} size={15} />
             </View>
             <View>
               <Text style={styles.statContainer__contentHeaderText}>
                 Total Read Time
               </Text>
-              <Text style={styles.statContainer__contentSubText}>30 Days</Text>
+              <Text style={styles.statContainer__contentSubText}>
+                {readingGoalStats && readingGoalStats.totalReadTime}
+              </Text>
             </View>
           </View>
         </View>
       </View>
+      <ReadingGoalModal visible={goalModal} setVisible={setGoalModal} />
+      <GoalsDisplay visible={goalListModal} setVisible={setGoalListModal} />
     </View>
   );
 }

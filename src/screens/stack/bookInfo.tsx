@@ -360,13 +360,6 @@ export default function BookInfoPage({ navigation }: any) {
                       >
                         {item.author}
                       </Text>
-                      <Text
-                        style={styles.home__cardItemDescriptionTimeText}
-                        ellipsizeMode="tail"
-                        numberOfLines={2}
-                      >
-                        Added {stringToDate(item.registration_date)} days ago
-                      </Text>
                     </View>
                   </Pressable>
                 ))

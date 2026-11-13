@@ -1,13 +1,17 @@
+import React, { useEffect, useRef, useState } from "react";
 import {
-  Modal,
+  Animated,
+  BackHandler,
   Pressable,
   StyleSheet,
   Text,
-  TouchableWithoutFeedback,
   View,
 } from "react-native";
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
+import { Portal } from "@gorhom/portal";
+import { Platform } from "expo";
+import { useNavigation } from "@react-navigation/native";
 
 export default function SimpleModal({
   children,
@@ -23,59 +27,99 @@ export default function SimpleModal({
   maxHeight?: string;
 }) {
   const { colors } = useThemeProvider();
+  const navigation = useNavigation();
   const styles = createStyles(colors);
+
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const [renderModal, setRenderModal] = useState(visible);
+
+  useEffect(() => {
+    if (!visible) return;
+
+    if (Platform.OS == "android") {
+      const subscription = BackHandler.addEventListener(
+        "hardwareBackPress",
+        () => {
+          setVisible(false);
+          return true;
+        },
+      );
+
+      return () => subscription.remove();
+    } else {
+      const unsubscribe = navigation.addListener("beforeRemove", (event) => {
+        event.preventDefault();
+        setVisible(false);
+      });
+
+      return unsubscribe;
+    }
+  }, [visible, setVisible]);
+
+  useEffect(() => {
+    if (visible) {
+      setRenderModal(true);
+
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 250,
+        useNativeDriver: true,
+      }).start();
+    } else {
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 250,
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (finished) {
+          setRenderModal(false);
+        }
+      });
+    }
+  }, [visible, fadeAnim]);
+
+  if (!renderModal) return null;
+
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={() => setVisible(false)}
-    >
-      <View style={styles.overlay}>
-        <TouchableWithoutFeedback onPress={() => setVisible(false)}>
-          <View style={styles.backdrop} />
-        </TouchableWithoutFeedback>
-        <View style={[styles.modal, { maxHeight: maxHeight }]}>
-          <View
-            style={{
-              width: "100%",
-              justifyContent: "space-between",
-              flexDirection: "row",
-            }}
-          >
+    <Portal>
+      <Animated.View
+        pointerEvents={visible ? "auto" : "none"}
+        style={[
+          styles.overlay,
+          {
+            opacity: fadeAnim,
+          },
+        ]}
+      >
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={() => setVisible(false)}
+        />
+
+        <View style={[styles.modal, { maxHeight }]}>
+          <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
-            <Pressable
-              onPress={() => setVisible(false)}
-              hitSlop={10}
-              style={({ pressed }) => [
-                {
-                  opacity: pressed ? 0.8 : 1,
-                  transform: [{ scale: pressed ? 0.95 : 1 }],
-                },
-              ]}
-            >
+
+            <Pressable onPress={() => setVisible(false)} hitSlop={10}>
               <Text style={styles.close}>✕</Text>
             </Pressable>
           </View>
+
           {children}
         </View>
-      </View>
-    </Modal>
+      </Animated.View>
+    </Portal>
   );
 }
 
 const createStyles = (colors: ColorPalette) =>
   StyleSheet.create({
     overlay: {
-      flex: 1,
+      ...StyleSheet.absoluteFill,
       backgroundColor: colors.overlay,
       justifyContent: "flex-end",
-    },
-    backdrop: {
-      width: "100%",
-      height: "100%",
+      zIndex: 999,
+      elevation: 999,
     },
     modal: {
       backgroundColor: colors.background,
@@ -84,9 +128,13 @@ const createStyles = (colors: ColorPalette) =>
       padding: 22,
       paddingBottom: 35,
       rowGap: 30,
-      maxHeight: "70%",
+      width: "100%",
     },
-
+    header: {
+      width: "100%",
+      justifyContent: "space-between",
+      flexDirection: "row",
+    },
     title: {
       fontSize: 23,
       fontWeight: "700",

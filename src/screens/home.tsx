@@ -304,6 +304,7 @@ export default function HomeScreen({ navigation }: any) {
                 <Image
                   source={{ uri: item.image_path }}
                   style={styles.home__cardItemImage}
+                  contentFit="cover"
                 />
               )}
               <View style={styles.home__cardItemDescriptionLayout}>

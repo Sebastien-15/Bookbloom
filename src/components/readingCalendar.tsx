@@ -1,21 +1,11 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
+import { useReadingGoals } from "../database/controllers/ReadingGoalController/readingGoalProvider";
+import { Image } from "expo-image";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-// Temporary sample covers for the UI.
-const mockCovers: Record<string, { title: string; color: string }> = {
-  "2026-10-04": { title: "DUNE", color: "#A65B32" },
-  "2026-10-06": { title: "THE HOBBIT", color: "#344F3B" },
-  "2026-10-08": { title: "ATOMIC HABITS", color: "#D5BFA0" },
-  "2026-10-12": { title: "MISTBORN", color: "#514653" },
-  "2026-10-15": { title: "DUNE", color: "#A65B32" },
-  "2026-10-20": { title: "THE GREAT GATSBY", color: "#304B72" },
-  "2026-10-23": { title: "CLEAN CODE", color: "#263B4B" },
-  "2026-10-28": { title: "THE HOBBIT", color: "#344F3B" },
-};
 
 const formatDateKey = (date: Date) => {
   const year = date.getFullYear();
@@ -27,12 +17,13 @@ const formatDateKey = (date: Date) => {
 
 export default function ReadingCalendar() {
   const { colors } = useThemeProvider();
+  const { fetchReadingCalendar, calendarDays } = useReadingGoals();
   const styles = createStyles(colors);
-  const [currentMonth, setCurrentMonth] = useState(new Date(2026, 9, 1));
+  const [currentMonth, setCurrentMonth] = useState(new Date());
 
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-  const calendarDays = useMemo(() => {
+  const calendarDaysTest = useMemo(() => {
     const year = currentMonth.getFullYear();
     const month = currentMonth.getMonth();
 
@@ -61,6 +52,13 @@ export default function ReadingCalendar() {
 
     setSelectedDate(null);
   };
+
+  useEffect(() => {
+    fetchReadingCalendar(
+      currentMonth.getFullYear(),
+      currentMonth.getMonth() + 1,
+    );
+  }, [currentMonth]);
 
   return (
     <View style={styles.container}>
@@ -93,10 +91,9 @@ export default function ReadingCalendar() {
 
       {/* Calendar */}
       <View style={styles.grid}>
-        {calendarDays.map((day) => {
-          const cover = mockCovers[day.dateKey];
+        {calendarDaysTest.map((day) => {
+          const cover = calendarDays[day.dateKey];
           const selected = selectedDate === day.dateKey;
-
           return (
             <Pressable
               key={day.dateKey}
@@ -116,10 +113,12 @@ export default function ReadingCalendar() {
                 {day.dayNumber}
               </Text>
 
-              {cover && (
-                <View style={[styles.cover, { backgroundColor: cover.color }]}>
-                  <Text style={styles.coverTitle}>{cover.title}</Text>
-                </View>
+              {cover && cover.image_path && (
+                <Image
+                  source={{ uri: cover.image_path }}
+                  style={styles.home__cardItemImage}
+                  contentFit="cover"
+                />
               )}
             </Pressable>
           );
@@ -198,9 +197,9 @@ const createStyles = (colors: ColorPalette) =>
       borderColor: colors.border,
       borderRadius: 10,
       alignItems: "center",
-      paddingTop: 5,
       marginBottom: 3,
       overflow: "hidden",
+      position: "relative",
     },
 
     selectedCell: {
@@ -217,19 +216,19 @@ const createStyles = (colors: ColorPalette) =>
       fontSize: 12,
       color: colors.text,
       marginBottom: 4,
+      position: "absolute",
     },
 
     otherMonthText: {
       color: "#BCA6A1",
     },
 
-    cover: {
-      width: "62%",
-      height: 55,
-      borderRadius: 10,
-      justifyContent: "center",
-      alignItems: "center",
-      padding: 3,
+    home__cardItemImage: {
+      width: "100%",
+      height: "100%",
+      borderRadius: 7.5,
+      backgroundColor: colors.primary,
+      opacity: 0.25,
     },
 
     coverTitle: {

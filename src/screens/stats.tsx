@@ -12,9 +12,13 @@ import { useCallback, useRef } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
+import { useReadingGoals } from "../database/controllers/ReadingGoalController/readingGoalProvider";
+import { Image } from "expo-image";
 
 export default function StatScreen({ navigation }: any) {
   const { colors } = useThemeProvider();
+  const { fetchGoalProgress, fetchReadingGoal, currentGoal, goalProgress } =
+    useReadingGoals();
   const styles = createStyles(colors);
   const { bookCount } = useBookCountContext();
   const {
@@ -43,7 +47,7 @@ export default function StatScreen({ navigation }: any) {
     }, []),
   );
 
-  return (
+  return bookCount ? (
     <ScrollView
       contentContainerStyle={[styles.scrollView]}
       style={{ maxHeight: "100%", width: "100%" }}
@@ -70,13 +74,27 @@ export default function StatScreen({ navigation }: any) {
           </View>
 
           <View style={{ width: "100%", rowGap: 10, alignItems: "center" }}>
-            <Text style={{ color: colors.text, fontWeight: 500 }}>24 / 30</Text>
+            <Text style={{ color: colors.text, fontWeight: 500 }}>
+              {goalProgress?.books_read} / {currentGoal?.book_count}
+            </Text>
             <PercentageBar
-              percentage={(24 / 30) * 100}
+              percentage={
+                currentGoal
+                  ? goalProgress
+                    ? (goalProgress?.books_read / currentGoal?.book_count) * 100
+                    : 0
+                  : 0
+              }
               containerStyle={{ width: "70%" }}
             />
             <Text style={styles.readingAndTotalContainer__subText}>
-              {(24 / 30) * 100}% Complete
+              {goalProgress
+                ? currentGoal &&
+                  Math.ceil(
+                    (goalProgress?.books_read / currentGoal?.book_count) * 100,
+                  )
+                : 0}
+              % Complete
             </Text>
           </View>
         </Pressable>
@@ -185,6 +203,29 @@ export default function StatScreen({ navigation }: any) {
         />
       </View>
     </ScrollView>
+  ) : (
+    <View
+      style={[
+        styles.flatlist,
+        {
+          height: "100%",
+          justifyContent: "center",
+          alignItems: "center",
+        },
+      ]}
+    >
+      <Image
+        source={require("../../assets/empty_stat.svg")}
+        style={styles.image}
+        contentFit="contain"
+      />
+      <View style={styles.container__layout}>
+        <Text style={styles.container__primaryText}>Empty Library</Text>
+        <Text style={styles.container__secondaryText}>
+          Come back when you add a book to see a breakdown of your library!
+        </Text>
+      </View>
+    </View>
   );
 }
 
@@ -292,5 +333,32 @@ const createStyles = (colors: ColorPalette) =>
       fontSize: 12,
       maxWidth: "90%",
       color: colors.text,
+    },
+
+    image: { width: 200, height: 200, opacity: 0.8 },
+
+    container__layout: {
+      flexDirection: "column",
+      rowGap: 5,
+      justifyContent: "center",
+      alignItems: "center",
+      width: "80%",
+    },
+
+    container__primaryText: {
+      color: colors.text,
+      fontSize: 20,
+      fontWeight: 700,
+      textAlign: "center",
+    },
+
+    container__secondaryText: {
+      color: colors.secondaryText,
+      fontSize: 13,
+      textAlign: "center",
+    },
+
+    flatlist: {
+      width: "100%",
     },
   });

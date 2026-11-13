@@ -22,7 +22,7 @@ export default function PercentageBar({
             width: percentage
               ? percentage <= 100
                 ? `${percentage}%`
-                : 100
+                : "100%"
               : 0,
             backgroundColor: colors.primary,
           },

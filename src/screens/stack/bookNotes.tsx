@@ -137,6 +137,7 @@ export default function BookNotes() {
                 )}
               </Pressable>
             )}
+            keyExtractor={(item, index) => String(index)}
           />
         ) : (
           <View

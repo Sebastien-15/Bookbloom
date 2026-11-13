@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { ReadingEntry } from "../database/utils/types";
 import Button from "./button";
@@ -9,10 +9,12 @@ import DateTimePicker, {
   DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
+import { Platform } from "expo";
+import { ColorPalette } from "../database/controllers/ThemeController/colors";
 
 export default function ReadEntryItem({ entry }: { entry: ReadingEntry }) {
   const { colors } = useThemeProvider();
-
+  const styles = createStyles(colors);
   const { deleteReadingEntry, modifyReadingEntry } = useBookUiController();
   const { showConfirm } = useGlobalModal();
   const [edit, setEdit] = useState<boolean>(false);
@@ -145,34 +147,118 @@ export default function ReadEntryItem({ entry }: { entry: ReadingEntry }) {
         alignItems: "center",
       }}
     >
-      {showStartDatePicker && (
-        <DateTimePicker
-          value={editStartDate ? editStartDate : new Date()}
-          mode="date"
-          display="calendar"
-          maximumDate={new Date()}
-          onChange={(event, selectedDate) => {
-            setShowStartDatePicker(false);
-            if (event.type === "set" && selectedDate) {
-              setEditStartDate(selectedDate);
-            }
-          }}
-        />
+      {Platform.OS === "ios" ? (
+        <Modal
+          transparent
+          animationType="fade"
+          visible={showStartDatePicker}
+          onRequestClose={() => setShowStartDatePicker(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={() => setShowStartDatePicker(false)}
+            />
+
+            <View style={styles.datePickerModal}>
+              <Text style={styles.modalTitle}>Select Start Date</Text>
+
+              <DateTimePicker
+                value={editStartDate || new Date()}
+                mode="date"
+                display="inline"
+                maximumDate={new Date()}
+                themeVariant={colors.mode == "dark" ? "light" : "dark"}
+                accentColor={colors.primary}
+                onChange={(event, selectedDate) => {
+                  if (selectedDate) {
+                    setEditStartDate(selectedDate);
+                  }
+                }}
+              />
+
+              <Button
+                onPress={() => setShowStartDatePicker(false)}
+                text="Done"
+                iconShown={false}
+              />
+            </View>
+          </View>
+        </Modal>
+      ) : (
+        showStartDatePicker && (
+          <DateTimePicker
+            value={editStartDate || new Date()}
+            mode="date"
+            display="default"
+            maximumDate={new Date()}
+            onChange={(event, selectedDate) => {
+              setShowStartDatePicker(false);
+
+              if (event.type === "set" && selectedDate) {
+                setEditStartDate(selectedDate);
+              }
+            }}
+          />
+        )
       )}
-      {showEndDatePicker && (
-        <DateTimePicker
-          value={editEndDate ?? new Date()}
-          mode="date"
-          display="calendar"
-          minimumDate={editStartDate ? editStartDate : new Date()}
-          maximumDate={new Date()}
-          onChange={(event, selectedDate) => {
-            setShowEndDatePicker(false);
-            if (event.type === "set" && selectedDate) {
-              setEditEndDate(selectedDate);
-            }
-          }}
-        />
+      {Platform.OS === "ios" ? (
+        <Modal
+          transparent
+          animationType="fade"
+          visible={showEndDatePicker}
+          onRequestClose={() => setShowEndDatePicker(false)}
+        >
+          <Pressable
+            style={styles.modalOverlay}
+            onPress={() => setShowEndDatePicker(false)}
+          >
+            <Pressable
+              style={styles.datePickerModal}
+              onPress={(event) => event.stopPropagation()}
+            >
+              <Text style={styles.modalTitle}>Select End Date</Text>
+
+              <DateTimePicker
+                value={editEndDate ?? new Date()}
+                mode="date"
+                display="inline"
+                minimumDate={editStartDate || new Date()}
+                maximumDate={new Date()}
+                themeVariant={colors.mode == "dark" ? "light" : "dark"}
+                accentColor={colors.primary}
+                onChange={(event, selectedDate) => {
+                  if (event.type === "set" && selectedDate) {
+                    setEditEndDate(selectedDate);
+                  }
+                }}
+              />
+
+              <Button
+                text="Done"
+                iconShown={false}
+                onPress={() => setShowEndDatePicker(false)}
+              />
+            </Pressable>
+          </Pressable>
+        </Modal>
+      ) : (
+        showEndDatePicker && (
+          <DateTimePicker
+            value={editEndDate ?? new Date()}
+            mode="date"
+            display="default"
+            minimumDate={editStartDate || new Date()}
+            maximumDate={new Date()}
+            onChange={(event, selectedDate) => {
+              setShowEndDatePicker(false);
+
+              if (event.type === "set" && selectedDate) {
+                setEditEndDate(selectedDate);
+              }
+            }}
+          />
+        )
       )}
       <View style={{ width: "100%", rowGap: 10 }}>
         <Text style={{ fontSize: 16, fontWeight: 500, color: colors.text }}>
@@ -297,3 +383,46 @@ export default function ReadEntryItem({ entry }: { entry: ReadingEntry }) {
     </View>
   );
 }
+
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: colors.overlay,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 20,
+    },
+
+    datePickerModal: {
+      width: "100%",
+      maxWidth: 350,
+      backgroundColor: colors.background,
+      borderRadius: 24,
+      padding: 16,
+      alignItems: "center",
+      overflow: "hidden",
+    },
+
+    modalTitle: {
+      fontSize: 18,
+      fontWeight: "700",
+      color: colors.text,
+      marginBottom: 10,
+    },
+
+    doneButton: {
+      backgroundColor: "#C98278",
+      width: "100%",
+      paddingVertical: 12,
+      borderRadius: 20,
+      alignItems: "center",
+      marginTop: 12,
+    },
+
+    doneButtonText: {
+      color: "#FFFFFF",
+      fontSize: 15,
+      fontWeight: "600",
+    },
+  });

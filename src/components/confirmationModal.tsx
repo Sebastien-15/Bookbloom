@@ -9,6 +9,7 @@ interface ModalConfig {
   title: string;
   message: string;
   onConfirm: () => void | Promise<void>;
+  onCancel?: () => void | Promise<void>;
   confirmText?: string;
   cancelText?: string;
   loading?: boolean;
@@ -47,6 +48,15 @@ export function GlobalModalProvider({
     setLoading(false);
   };
 
+  const handleCancel = async () => {
+    if (config?.onCancel) {
+      setLoading(true);
+      await config.onCancel();
+    }
+    setVisible(false);
+    setLoading(false);
+  };
+
   return (
     <ModalContext.Provider value={{ showConfirm }}>
       {children}
@@ -57,6 +67,7 @@ export function GlobalModalProvider({
         visible={visible}
         statusBarTranslucent
         navigationBarTranslucent
+        presentationStyle="overFullScreen"
         onRequestClose={() => setVisible(false)}
       >
         <View style={styles.overlay}>
@@ -75,7 +86,7 @@ export function GlobalModalProvider({
 
             <View style={styles.buttonContainer__layout}>
               <Button
-                text="Cancel"
+                text={config?.cancelText || "Cancel"}
                 iconShown={false}
                 style={{
                   backgroundColor: colors.card_2,
@@ -84,7 +95,7 @@ export function GlobalModalProvider({
                   width: "45%",
                 }}
                 textColor={colors.primary}
-                onPress={() => setVisible(false)}
+                onPress={handleCancel}
               />
               <Button
                 text={config?.confirmText || "Confirm"}

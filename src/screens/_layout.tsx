@@ -35,7 +35,7 @@ export default function MainTabsLayout() {
         tabBarButton: (props) => (
           <Pressable
             {...props}
-            android_ripple={null}
+            android_ripple={undefined}
             style={({ pressed }) => [
               props.style,
               {
@@ -61,7 +61,7 @@ export default function MainTabsLayout() {
 
           header: () => (
             <Header
-              headerText={"Emily's Library"}
+              headerText={"Your Library"}
               headerSubText={"Where the wildest dreams take place!"}
               icon={<Ionicons name="book" color={colors.primary} size={40} />}
             />

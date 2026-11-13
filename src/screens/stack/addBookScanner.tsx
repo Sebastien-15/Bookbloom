@@ -8,13 +8,20 @@ import { Book } from "../../database/utils/types";
 import { useBookUiController } from "../../database/controllers/BookController/bookProvider";
 import { useGenreUiContext } from "../../database/controllers/GenreController/genreProvider";
 import { useThemeProvider } from "../../database/controllers/ThemeController/themeProvider";
+import { ColorPalette } from "../../database/controllers/ThemeController/colors";
+import { useGlobalModal } from "../../components/confirmationModal";
 
 export default function AddBookScanner({ navigation }: any) {
   const { colors } = useThemeProvider();
+  const { showConfirm } = useGlobalModal();
+  const styles = createStyles(colors);
   const { setCurrentBook } = useBookUiController();
   const { getOrCreateGenres } = useGenreUiContext();
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
+  const [loaderText, setLoaderText] = useState<string>(
+    "Fetching book Information...",
+  );
 
   // 1. Handle Permissions
   if (!permission) return <View />; // Loading state
@@ -75,13 +82,19 @@ export default function AddBookScanner({ navigation }: any) {
       if (!res.ok) {
         const body = await res.text();
         console.error("Hardcover HTTP error:", res.status, body);
-        Alert.alert(
-          res.status === 429 ? "Slow down" : "Error",
-          res.status === 401
-            ? "Hardcover rejected the API token."
-            : "Could not reach the book database.",
-        );
-        setScanned(false);
+        showConfirm({
+          title: "Could not reach the database!",
+          message:
+            "Please get into an area with a stable internet connection and try again.",
+          confirmText: "Scan Again",
+          cancelText: "Manual Entry",
+          onConfirm: () => {
+            setScanned(false);
+          },
+          onCancel: () => {
+            navigation.replace("AddBookManual");
+          },
+        });
         return;
       }
 
@@ -97,11 +110,23 @@ export default function AddBookScanner({ navigation }: any) {
 
       const edition = json.data?.editions?.[0];
       if (!edition) {
-        Alert.alert("Not Found", "This ISBN isn't in Hardcover's database.");
-        setScanned(false);
+        showConfirm({
+          title: "Could not find book!",
+          message: "This book could not be found in our database!",
+          confirmText: "Scan Again",
+          cancelText: "Manual Entry",
+          onConfirm: () => {
+            setScanned(false);
+          },
+          onCancel: () => {
+            navigation.replace("AddBookManual");
+          },
+        });
         return;
       }
 
+      setLoaderText("Formatting book information");
+      console.log(loaderText);
       const book = edition.book ?? {};
 
       const authors: string[] = (book.contributions ?? [])
@@ -162,17 +187,19 @@ export default function AddBookScanner({ navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <CameraView
-        style={StyleSheet.absoluteFill}
-        barcodeScannerSettings={{
-          barcodeTypes: ["ean13", "ean8"], // ISBNs are officially EAN-13 barcodes
-        }}
-        onBarcodeScanned={({ data }) => {
-          if (scanned) return;
-          setScanned(true); // Lock the scanner so it doesn't fire 100 times a second
-          fetchBookDetails(data);
-        }}
-      />
+      {!scanned && (
+        <CameraView
+          style={StyleSheet.absoluteFill}
+          barcodeScannerSettings={{
+            barcodeTypes: ["ean13", "ean8"], // ISBNs are officially EAN-13 barcodes
+          }}
+          onBarcodeScanned={({ data }) => {
+            if (scanned) return;
+            setScanned(true); // Lock the scanner so it doesn't fire 100 times a second
+            fetchBookDetails(data);
+          }}
+        />
+      )}
 
       {scanned && (
         <View
@@ -185,19 +212,18 @@ export default function AddBookScanner({ navigation }: any) {
           ]}
         >
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={{ fontSize: 18, color: colors.text }}>
-            Fetching book Information...
-          </Text>
+          <Text style={{ fontSize: 18, color: colors.text }}>{loaderText}</Text>
         </View>
       )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    backgroundColor: "#000",
-  },
-});
+const createStyles = (colors: ColorPalette) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      justifyContent: "center",
+      backgroundColor: colors.background,
+    },
+  });
