@@ -1,5 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, Animated, Pressable, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  Animated,
+  Pressable,
+  StyleSheet,
+  StatusBar,
+} from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import Button from "../../components/button";
@@ -24,7 +31,7 @@ const DUMMY_LETTERS = [
   {
     id: 3,
     title: "Hint: Oops, in our bucket list again!",
-    unlockAt: new Date().getTime(),
+    unlockAt: new Date(2026, 10, 15, 17, 0, 0).getTime(),
     text: `A nice dinner at the Mill on the River to bring an end to our day.`,
   },
 ];
@@ -138,6 +145,7 @@ export default function LetterPage() {
       locations={[0, 0.65, 1]}
       style={styles.container}
     >
+      <StatusBar barStyle={`${"dark"}-content`} />
       <Text style={styles.subtitle}>WHAT ARE WE GOING TO BE DOING?</Text>
 
       <Text style={styles.title}>{currentLetter.title}</Text>
