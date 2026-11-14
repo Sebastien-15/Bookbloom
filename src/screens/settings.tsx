@@ -63,7 +63,11 @@ export default function SettingsScreen({ navigation }: any) {
           </View>
         </View>
       </Card>
-      <Button text="???" onPress={() => navigation.navigate("Surprise")} />
+      <Button
+        text="???"
+        iconShown={false}
+        onPress={() => navigation.navigate("Surprise")}
+      />
     </View>
   );
 }

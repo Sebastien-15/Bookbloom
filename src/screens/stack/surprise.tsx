@@ -4,6 +4,8 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import Button from "../../components/button";
 import Ionicons from "@react-native-vector-icons/ionicons";
+import { ShootingStar } from "../../components/floatingIcon";
+import { useThemeProvider } from "../../database/controllers/ThemeController/themeProvider";
 
 // Temporary dummy data
 const DUMMY_LETTERS = [
@@ -11,25 +13,24 @@ const DUMMY_LETTERS = [
     id: 1,
     title: "Hint: It's in our bucket list!",
     unlockAt: new Date(2026, 10, 15, 12, 0, 0).getTime(),
-    text: `I hope this little message makes your day a little brighter.
-
-Remember to take some time for yourself, enjoy the little things, and never forget how special you are. ♡`,
+    text: `Onto the Claypan for a pottery painting session!`,
   },
   {
     id: 2,
     title: "Hint: One of your favorite activities!",
     unlockAt: new Date(2026, 10, 15, 15, 15, 0).getTime(),
-    text: `Remember how special you are and how much you mean to me. ♡`,
+    text: `Is... is.. is it... ICE SKATING TIME??`,
   },
   {
     id: 3,
     title: "Hint: Oops, in our bucket list again!",
-    unlockAt: new Date(2026, 10, 15, 17, 0, 0).getTime(),
-    text: `I can't wait to make more memories with you! ♡`,
+    unlockAt: new Date().getTime(),
+    text: `A nice dinner at the Mill on the River to bring an end to our day.`,
   },
 ];
 
 export default function LetterPage() {
+  const { colors } = useThemeProvider();
   const [currentLetterIndex, setCurrentLetterIndex] = useState(0);
   const [remainingTime, setRemainingTime] = useState(0);
   const [isUnlocked, setIsUnlocked] = useState(false);
@@ -163,30 +164,27 @@ export default function LetterPage() {
       {/* Locked state */}
       {!isOpened && !isUnlocked && (
         <>
-          <Text style={styles.description}>
-            Your letter is waiting for you...
-          </Text>
+          <Text style={styles.description}>Try taking a few guesses!</Text>
 
           <Text style={styles.countdown}>{formatTime(remainingTime)}</Text>
 
           <Text style={styles.countdownLabel}>HOURS : MINUTES : SECONDS</Text>
 
-          <Text style={styles.lockedText}>
-            Your letter hasn't unlocked yet ♡
-          </Text>
+          <Text style={styles.lockedText}>♡ Patience! It isn't time yet ♡</Text>
         </>
       )}
 
       {/* Unlocked state */}
       {!isOpened && isUnlocked && (
         <>
-          <Text style={styles.description}>Your letter is ready!</Text>
+          <Text style={styles.description}>OMG it's time!</Text>
 
           <Button
             text="Open Letter"
             style={styles.openButton}
             onPress={handleOpen}
-            icon={<Ionicons name="heart-outline" size={20} color={"white"} />}
+            // icon={<Ionicons name="heart-outline" size={20} color={"white"} />}
+            iconShown={false}
           />
         </>
       )}
@@ -194,7 +192,7 @@ export default function LetterPage() {
       {/* Opened state */}
       {isOpened && (
         <View style={styles.letterContainer}>
-          <Text style={styles.letterHeading}>A message for you ♡</Text>
+          <Text style={styles.letterHeading}>TA-DA!</Text>
 
           <Text style={styles.letterText}>{currentLetter.text}</Text>
         </View>
@@ -211,6 +209,7 @@ export default function LetterPage() {
             { width: "25%", backgroundColor: "#FCEDE8" },
             currentLetterIndex === 0 && styles.disabledButton,
           ]}
+          disable={currentLetterIndex + 1 == 1}
         />
 
         <Text style={styles.pageIndicator}>
@@ -227,6 +226,7 @@ export default function LetterPage() {
             currentLetterIndex === DUMMY_LETTERS.length - 1 &&
               styles.disabledButton,
           ]}
+          disable={currentLetterIndex + 1 == DUMMY_LETTERS.length}
         />
       </View>
     </LinearGradient>

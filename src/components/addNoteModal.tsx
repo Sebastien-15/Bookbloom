@@ -41,7 +41,12 @@ export default function AddNoteModal({
       maxHeight="90%"
     >
       <View style={styles.inputContainer__layout}>
-        <Text style={styles.input__label}>Title</Text>
+        <Text style={styles.input__label}>
+          Title
+          <Text style={{ position: "relative", bottom: 10, color: "red" }}>
+            *
+          </Text>
+        </Text>
         <TextInput
           placeholderTextColor={colors.text}
           style={styles.input}

@@ -80,8 +80,9 @@ CREATE TABLE IF NOT EXISTS reading_goals (
 
 CREATE TABLE IF NOT EXISTS setting (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    color_palette TEXT
+    color_palette TEXT,
+    first_use INTEGER
 );
 
-INSERT OR IGNORE INTO setting (id, color_palette) VALUES
-(1, 'rose_gold')
+INSERT OR IGNORE INTO setting (id, color_palette, first_use) VALUES
+(1, 'rose_gold', 0);

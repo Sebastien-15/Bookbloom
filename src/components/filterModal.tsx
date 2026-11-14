@@ -15,13 +15,21 @@ import { useBookUiController } from "../database/controllers/BookController/book
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 
-const RATINGS = ["5 stars", "4+ stars", "3+ stars", "2+ stars", "1+ stars"];
+const RATINGS = [
+  "5 stars",
+  "4 stars",
+  "3 stars",
+  "2 stars",
+  "1 star",
+  "0 star",
+];
 
 const BOOKSHELVES = ["Favorites", "To Read", "Currently Reading", "Finished"];
 
 type FilterValues = {
   genres: string[];
-  ratings: string[];
+  personalRatings: string[];
+  publicRatings: string[];
   bookshelves: string[];
 };
 
@@ -30,6 +38,8 @@ type Props = {
   availableGenres?: Genre[];
   availableBookshelves?: string[];
 };
+
+const ratingToNumber = (rating: string) => Number(rating.split(" ")[0]);
 
 export default function FilterButton({
   onApply,
@@ -45,38 +55,27 @@ export default function FilterButton({
 
   const [draft, setDraft] = useState<FilterValues>({
     genres: [],
-    ratings: [],
+    personalRatings: [],
+    publicRatings: [],
     bookshelves: [],
   });
-
-  const getRatingSelection = (): string[] => {
-    if (filters.minRating == null) return [];
-
-    const ratingMap: Record<number, string> = {
-      5: "5 stars",
-      4: "4+ stars",
-      3: "3+ stars",
-      2: "2+ stars",
-      1: "1+ stars",
-    };
-
-    return Object.entries(ratingMap)
-      .filter(([rating]) => {
-        const value = Number(rating);
-
-        return (
-          value >= (filters.minRating ?? 1) && value <= (filters.maxRating ?? 5)
-        );
-      })
-      .map(([, label]) => label);
-  };
 
   const openModal = () => {
     setDraft({
       genres: availableGenres
         .filter((genre) => filters.genreIds?.includes(genre._id))
         .map((genre) => genre.value),
-      ratings: getRatingSelection(),
+
+      personalRatings: (filters.personalRatings ?? []).map(
+        (rating: number) =>
+          `${rating} ${rating === 0 || rating === 1 ? "star" : "stars"}`,
+      ),
+
+      publicRatings: (filters.publicRatings ?? []).map(
+        (rating: number) =>
+          `${rating} ${rating === 0 || rating === 1 ? "star" : "stars"}`,
+      ),
+
       bookshelves: [...bookshelves],
     });
 
@@ -101,56 +100,45 @@ export default function FilterButton({
       .filter((genre) => draft.genres.includes(genre.value))
       .map((genre) => genre._id);
 
-    const ratingValues = draft.ratings.map((rating) => {
-      if (rating === "5 stars") return { min: 5, max: 5 };
-      if (rating === "4+ stars") return { min: 4, max: 5 };
-      if (rating === "3+ stars") return { min: 3, max: 5 };
-      if (rating === "2+ stars") return { min: 2, max: 5 };
-      return { min: 1, max: 5 };
-    });
-
-    const minRating =
-      ratingValues.length > 0
-        ? Math.min(...ratingValues.map((rating) => rating.min))
-        : undefined;
-
-    const maxRating =
-      ratingValues.length > 0
-        ? Math.max(...ratingValues.map((rating) => rating.max))
-        : undefined;
-
     setFilters((previous) => ({
       ...previous,
       genreIds,
-      minRating,
-      maxRating,
+      personalRatings: draft.personalRatings.map(ratingToNumber),
+      publicRatings: draft.publicRatings.map(ratingToNumber),
     }));
 
     setBookshelves(draft.bookshelves);
+
     onApply?.(draft);
     setVisible(false);
   };
 
   const clearFilters = () => {
-    setDraft({
+    const emptyFilters: FilterValues = {
       genres: [],
-      ratings: [],
+      personalRatings: [],
+      publicRatings: [],
       bookshelves: [],
-    });
+    };
+
+    setDraft(emptyFilters);
 
     setFilters((previous) => ({
       ...previous,
       genreIds: [],
-      minRating: undefined,
-      maxRating: undefined,
+      personalRatings: [],
+      publicRatings: [],
     }));
 
     setBookshelves([]);
+
+    onApply?.(emptyFilters);
   };
 
   const activeCount =
     (filters.genreIds?.length ?? 0) +
-    (filters.minRating != null ? 1 : 0) +
+    (filters.personalRatings?.length ?? 0) +
+    (filters.publicRatings?.length ?? 0) +
     bookshelves.length;
 
   const renderOptions = (category: keyof FilterValues, options: string[]) =>
@@ -162,7 +150,7 @@ export default function FilterButton({
           key={index}
           onPress={() => toggleOption(category, option)}
           style={({ pressed }) => [
-            [styles.option],
+            styles.option,
             {
               opacity: pressed ? 0.8 : 1,
               transform: [{ scale: pressed ? 0.95 : 1 }],
@@ -180,10 +168,9 @@ export default function FilterButton({
 
   return (
     <>
-      {/* Filter trigger button */}
       <Pressable
         style={({ pressed }) => [
-          [styles.trigger],
+          styles.trigger,
           {
             opacity: pressed ? 0.8 : 1,
             transform: [{ scale: pressed ? 0.95 : 1 }],
@@ -201,7 +188,6 @@ export default function FilterButton({
         )}
       </Pressable>
 
-      {/* Filter modal */}
       <Modal
         visible={visible}
         transparent
@@ -246,12 +232,17 @@ export default function FilterButton({
               <View style={styles.divider} />
 
               <Text style={styles.sectionTitle}>Personal Rating</Text>
-              {renderOptions("ratings", RATINGS)}
+              {renderOptions("personalRatings", RATINGS)}
 
               <View style={styles.divider} />
 
+              <Text style={styles.sectionTitle}>Public Rating</Text>
+              {renderOptions("publicRatings", RATINGS)}
+
+              {/* <View style={styles.divider} />
+
               <Text style={styles.sectionTitle}>Bookshelf</Text>
-              {renderOptions("bookshelves", availableBookshelves)}
+              {renderOptions("bookshelves", availableBookshelves)} */}
             </ScrollView>
 
             <View style={styles.footer}>
@@ -268,6 +259,7 @@ export default function FilterButton({
                 iconShown={false}
                 onPress={clearFilters}
               />
+
               <Button
                 text="Apply Filters"
                 style={{ width: "57.5%" }}
@@ -318,7 +310,7 @@ const createStyles = (colors: ColorPalette) =>
       backgroundColor: colors.overlay,
     },
     backdrop: {
-      backgroundColor: colors.overlay,
+      flex: 1,
     },
     modal: {
       backgroundColor: colors.background,
@@ -328,14 +320,6 @@ const createStyles = (colors: ColorPalette) =>
       paddingTop: 22,
       maxHeight: "85%",
       paddingBottom: 30,
-    },
-    handle: {
-      width: 42,
-      height: 5,
-      borderRadius: 3,
-      backgroundColor: "#D8B7AF",
-      alignSelf: "center",
-      marginBottom: 20,
     },
     header: {
       flexDirection: "row",

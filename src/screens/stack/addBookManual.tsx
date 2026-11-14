@@ -1,6 +1,7 @@
 import {
   Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -12,6 +13,9 @@ import {
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "../../components/button";
 import { useEffect, useState } from "react";
+import DateTimePicker, {
+  DateTimePickerEvent,
+} from "@react-native-community/datetimepicker";
 import { Book, Genre } from "../../database/utils/types";
 import { useBookUiController } from "../../database/controllers/BookController/bookProvider";
 import { useGenreUiContext } from "../../database/controllers/GenreController/genreProvider";
@@ -22,6 +26,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { useThemeProvider } from "../../database/controllers/ThemeController/themeProvider";
 import { ColorPalette } from "../../database/controllers/ThemeController/colors";
 import { test } from "../../themes";
+import { formatDate, formatDateDB } from "../../../utils/stringToDate";
 
 export default function AddBookManual({ navigation }: any) {
   const { colors } = useThemeProvider();
@@ -32,6 +37,7 @@ export default function AddBookManual({ navigation }: any) {
   const { addBook, editBook, currentBook } = useBookUiController();
   const { genres } = useGenreUiContext();
   const { bookshelves, dictBookshelves } = useBookshelfUiContext();
+  const [publicationDate, setPublicationDate] = useState<Date>(new Date());
   const [bookshelfState, setBookshelfState] = useState<any>({
     text: "",
     selectedShelf: null,
@@ -59,12 +65,14 @@ export default function AddBookManual({ navigation }: any) {
   );
 
   const [loading, setLoading] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
   const updateField = (field: keyof Book, value: any) => {
     setBook((prevBook) => prevBook.copyWith({ [field]: value }));
   };
 
   const handleSubmit = () => {
     setLoading(true);
+    updateField("publicationYear", formatDateDB(publicationDate));
     if (!edit) {
       addBook(book).then((result) => {
         if (result.result) {
@@ -97,6 +105,12 @@ export default function AddBookManual({ navigation }: any) {
 
     if ((edit || scanned) && currentBook) {
       setBook(currentBook);
+      if (currentBook.publicationYear) {
+        const [year, month, day] = currentBook.publicationYear.split("-");
+        setPublicationDate(
+          new Date(Number(year), Number(month) - 1, Number(day)),
+        );
+      }
       var displayString = "";
       if (currentBook.genres)
         try {
@@ -138,9 +152,26 @@ export default function AddBookManual({ navigation }: any) {
     }
   }, [edit, navigationOption]);
 
+  const disableCheklist = () => {
+    if (
+      book.title &&
+      book.author &&
+      genreState.selectedList.length > 0 &&
+      publicationDate &&
+      book.pageCount &&
+      book.synopsis
+    ) {
+      return false;
+    } else {
+      return true;
+    }
+  };
+
   return (
-    <View
+    <KeyboardAvoidingView
       style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
     >
       <ScrollView
         style={{ width: "100%", maxHeight: "85%" }}
@@ -158,7 +189,7 @@ export default function AddBookManual({ navigation }: any) {
                     transform: [{ scale: pressed ? 0.95 : 1 }],
                   },
                 ]}
-                onPress={() => saveBookCover(updateField)}
+                onPress={() => saveBookCover(updateField, book.image_path)}
               >
                 <Image
                   source={{ uri: book.image_path }}
@@ -179,7 +210,7 @@ export default function AddBookManual({ navigation }: any) {
                     transform: [{ scale: pressed ? 0.95 : 1 }],
                   },
                 ]}
-                onPress={() => saveBookCover(updateField)}
+                onPress={() => saveBookCover(updateField, book.image_path)}
               >
                 <Ionicons
                   name="camera-outline"
@@ -190,11 +221,15 @@ export default function AddBookManual({ navigation }: any) {
               </Pressable>
             )}
             <View style={styles.Container__inputsContainerLayout}>
-              <KeyboardAvoidingView
-                style={styles.inputContainer__layout}
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
-              >
-                <Text style={styles.input__label}>Title</Text>
+              <View style={styles.inputContainer__layout}>
+                <Text style={styles.input__label}>
+                  Title
+                  <Text
+                    style={{ position: "relative", bottom: 10, color: "red" }}
+                  >
+                    *
+                  </Text>
+                </Text>
                 <TextInput
                   placeholderTextColor={colors.text}
                   style={styles.input}
@@ -202,13 +237,17 @@ export default function AddBookManual({ navigation }: any) {
                   onChangeText={(text) => updateField("title", text)}
                   value={book.title}
                 />
-              </KeyboardAvoidingView>
+              </View>
 
-              <KeyboardAvoidingView
-                style={styles.inputContainer__layout}
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
-              >
-                <Text style={styles.input__label}>Author(s)</Text>
+              <View style={styles.inputContainer__layout}>
+                <Text style={styles.input__label}>
+                  Author(s)
+                  <Text
+                    style={{ position: "relative", bottom: 10, color: "red" }}
+                  >
+                    *
+                  </Text>
+                </Text>
                 <TextInput
                   placeholderTextColor={colors.text}
                   style={styles.input}
@@ -216,13 +255,17 @@ export default function AddBookManual({ navigation }: any) {
                   onChangeText={(text) => updateField("author", text)}
                   value={book.author}
                 />
-              </KeyboardAvoidingView>
+              </View>
 
-              <KeyboardAvoidingView
-                style={styles.inputContainer__layout}
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
-              >
-                <Text style={styles.input__label}>Genre</Text>
+              <View style={styles.inputContainer__layout}>
+                <Text style={styles.input__label}>
+                  Genre
+                  <Text
+                    style={{ position: "relative", bottom: 10, color: "red" }}
+                  >
+                    *
+                  </Text>
+                </Text>
                 <Dropdown
                   label="Select Genres"
                   value={genreState.text}
@@ -237,7 +280,7 @@ export default function AddBookManual({ navigation }: any) {
                     updateField("genres", selected);
                   }}
                 />
-              </KeyboardAvoidingView>
+              </View>
             </View>
           </View>
         </View>
@@ -246,28 +289,96 @@ export default function AddBookManual({ navigation }: any) {
         {/* Additional details card */}
         <View style={styles.Container__layout}>
           <View
-            style={[styles.Container__inputsContainerLayout, { width: "100%" }]}
+            style={[
+              styles.Container__inputsContainerLayout,
+              {
+                width: "100%",
+                flexDirection: "row",
+                justifyContent: "space-between",
+              },
+            ]}
           >
-            <KeyboardAvoidingView
-              style={styles.inputContainer__layout}
-              behavior={Platform.OS === "ios" ? "padding" : "height"}
-            >
-              <Text style={styles.input__label}>Publication Year</Text>
-              <TextInput
-                placeholderTextColor={colors.text}
+            <View style={[styles.inputContainer__layout, { width: "47.5%" }]}>
+              <Text style={styles.input__label}>
+                Publication Year
+                <Text
+                  style={{ position: "relative", bottom: 10, color: "red" }}
+                >
+                  *
+                </Text>
+              </Text>
+              <Text
                 style={styles.input}
-                placeholder="e.g 2026"
-                onChangeText={(text) => updateField("publicationYear", text)}
-                value={book.publicationYear ? String(book.publicationYear) : ""}
-                inputMode="numeric"
-              />
-            </KeyboardAvoidingView>
+                onPress={() => setShowDatePicker(true)}
+              >
+                {formatDate(publicationDate)}
+              </Text>
+              {Platform.OS === "ios" ? (
+                <Modal
+                  transparent
+                  animationType="fade"
+                  visible={showDatePicker}
+                  onRequestClose={() => setShowDatePicker(false)}
+                >
+                  <View style={styles.modalOverlay}>
+                    <Pressable
+                      style={StyleSheet.absoluteFill}
+                      onPress={() => setShowDatePicker(false)}
+                    />
 
-            <KeyboardAvoidingView
-              style={styles.inputContainer__layout}
-              behavior={Platform.OS === "ios" ? "padding" : "height"}
-            >
-              <Text style={styles.input__label}>Total Page Count</Text>
+                    <View style={styles.datePickerModal}>
+                      <Text style={styles.modalTitle}>Select Start Date</Text>
+
+                      <DateTimePicker
+                        value={publicationDate}
+                        mode="date"
+                        display="inline"
+                        maximumDate={new Date()}
+                        themeVariant={colors.mode == "dark" ? "light" : "dark"}
+                        accentColor={colors.primary}
+                        onChange={(event, selectedDate) => {
+                          if (selectedDate) {
+                            setPublicationDate(selectedDate);
+                          }
+                        }}
+                      />
+
+                      <Button
+                        onPress={() => setShowDatePicker(false)}
+                        text="Done"
+                        iconShown={false}
+                      />
+                    </View>
+                  </View>
+                </Modal>
+              ) : (
+                showDatePicker && (
+                  <DateTimePicker
+                    value={publicationDate}
+                    mode="date"
+                    display="default"
+                    maximumDate={new Date()}
+                    onChange={(event, selectedDate) => {
+                      setShowDatePicker(false);
+
+                      if (event.type === "set" && selectedDate) {
+                        setPublicationDate(selectedDate);
+                      }
+                    }}
+                  />
+                )
+              )}
+            </View>
+
+            <View style={[styles.inputContainer__layout, { width: "47.5%" }]}>
+              <Text style={styles.input__label}>
+                Total Page Count
+                <Text
+                  style={{ position: "relative", bottom: 10, color: "red" }}
+                >
+                  *
+                </Text>
+              </Text>
               <TextInput
                 placeholderTextColor={colors.text}
                 style={styles.input}
@@ -276,7 +387,7 @@ export default function AddBookManual({ navigation }: any) {
                 value={book.pageCount ? String(book.pageCount) : ""}
                 inputMode="numeric"
               />
-            </KeyboardAvoidingView>
+            </View>
           </View>
         </View>
         {/* ---> */}
@@ -295,10 +406,7 @@ export default function AddBookManual({ navigation }: any) {
                 alignItems: "center",
               }}
             >
-              <KeyboardAvoidingView
-                style={[styles.inputContainer__layout, { width: "45%" }]}
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
-              >
+              <View style={[styles.inputContainer__layout, { width: "45%" }]}>
                 <Text style={styles.input__label}>Public Rating</Text>
                 <Text style={[styles.input__labelSubText, { height: 30 }]}>
                   Average rating from other readers
@@ -307,16 +415,14 @@ export default function AddBookManual({ navigation }: any) {
                   placeholderTextColor={colors.text}
                   style={styles.input}
                   placeholder="e.g: 4.5"
+                  keyboardType="decimal-pad"
                   inputMode="numeric"
                   onChangeText={(text) => updateField("public_rating", text)}
                   value={String(book?.public_rating)}
                 />
-              </KeyboardAvoidingView>
+              </View>
 
-              <KeyboardAvoidingView
-                style={[styles.inputContainer__layout, { width: "45%" }]}
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
-              >
+              <View style={[styles.inputContainer__layout, { width: "45%" }]}>
                 <Text style={styles.input__label}>Your Rating</Text>
                 <Text style={[styles.input__labelSubText, { height: 30 }]}>
                   Your personal rating
@@ -329,7 +435,7 @@ export default function AddBookManual({ navigation }: any) {
                   value={String(book?.personal_rating)}
                   inputMode="numeric"
                 />
-              </KeyboardAvoidingView>
+              </View>
             </View>
 
             <View style={styles.inputContainer__layout}>
@@ -352,13 +458,20 @@ export default function AddBookManual({ navigation }: any) {
             </View>
 
             <View style={styles.inputContainer__layout}>
-              <Text style={styles.input__label}>Synopsis</Text>
+              <Text style={styles.input__label}>
+                Synopsis
+                <Text
+                  style={{ position: "relative", bottom: 10, color: "red" }}
+                >
+                  *
+                </Text>
+              </Text>
               <Text style={styles.input__labelSubText}>
                 Add a short description or summary of the book
               </Text>
               <TextInput
                 placeholderTextColor={colors.text}
-                style={[styles.input, { height: 100 }]}
+                style={[styles.input, { height: 500 }]}
                 placeholder="e.g 205"
                 multiline={true}
                 textAlignVertical="top"
@@ -375,8 +488,9 @@ export default function AddBookManual({ navigation }: any) {
         iconShown={false}
         loading={loading}
         onPress={handleSubmit}
+        disable={disableCheklist()}
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -449,5 +563,30 @@ const createStyles = (colors: ColorPalette) =>
       borderColor: colors.border,
       fontSize: 12,
       color: colors.text,
+    },
+
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: colors.overlay,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 20,
+    },
+
+    datePickerModal: {
+      width: "100%",
+      maxWidth: 350,
+      backgroundColor: colors.background,
+      borderRadius: 24,
+      padding: 16,
+      alignItems: "center",
+      overflow: "hidden",
+    },
+
+    modalTitle: {
+      fontSize: 18,
+      fontWeight: "700",
+      color: colors.text,
+      marginBottom: 10,
     },
   });

@@ -25,10 +25,16 @@ function BarGraphComponent({
   title,
   data,
   suffix = "%",
+  maxValue = undefined,
+  stepValue = undefined,
+  noOfSections = undefined,
 }: {
   title: string;
   data: ChartEntry[];
   suffix?: string;
+  maxValue?: number | undefined;
+  stepValue?: number | undefined;
+  noOfSections?: number | undefined;
 }) {
   const [chartWidth, setChartWidth] = useState(0);
   const { colors } = useThemeProvider();
@@ -92,6 +98,9 @@ function BarGraphComponent({
       {chartWidth > 0 && (
         <BarChart
           hideRules
+          maxValue={maxValue}
+          noOfSections={noOfSections}
+          stepValue={stepValue}
           data={chartData}
           spacing={25}
           barBorderRadius={5}

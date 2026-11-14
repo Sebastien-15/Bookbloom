@@ -26,30 +26,45 @@ export default function GoalsDisplay({
       visible={visible}
       setVisible={setVisible}
     >
-      <FlatList
-        ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-        style={styles.container__layout}
-        data={allGoals}
-        renderItem={({ item }) => (
-          <View style={styles.goalContainer__layout}>
-            <View>
-              <Text style={styles.goalContainer__headerText}>{item.year}</Text>
-              <Text style={styles.goalContainer__subText}>
-                Goal: {item.book_count} {item.book_count > 1 ? "Books" : "Book"}
-              </Text>
+      {allGoals.length > 0 ? (
+        <FlatList
+          ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+          style={styles.container__layout}
+          data={allGoals}
+          renderItem={({ item }) => (
+            <View style={styles.goalContainer__layout}>
+              <View>
+                <Text style={styles.goalContainer__headerText}>
+                  {item.year}
+                </Text>
+                <Text style={styles.goalContainer__subText}>
+                  Goal: {item.book_count}{" "}
+                  {item.book_count > 1 ? "Books" : "Book"}
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.statusContainer__layout,
+                  { backgroundColor: statusColors[item.status] },
+                ]}
+              >
+                <Text>{item.status}</Text>
+              </View>
             </View>
-            <View
-              style={[
-                styles.statusContainer__layout,
-                { backgroundColor: statusColors[item.status] },
-              ]}
-            >
-              <Text>{item.status}</Text>
-            </View>
-          </View>
-        )}
-        keyExtractor={(item, index) => String(index)}
-      />
+          )}
+          keyExtractor={(item, index) => String(index)}
+        />
+      ) : (
+        <Text
+          style={[
+            styles.container__layout,
+            styles.goalContainer__subText,
+            { textAlign: "center", textAlignVertical: "center", fontSize: 14 },
+          ]}
+        >
+          No goals to display
+        </Text>
+      )}
     </SimpleModal>
   );
 }
@@ -59,6 +74,7 @@ const createStyles = (colors: ColorPalette) =>
     container__layout: {
       width: "100%",
       maxHeight: "100%",
+      height: "100%",
     },
 
     goalContainer__layout: {

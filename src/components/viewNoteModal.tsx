@@ -69,7 +69,14 @@ export default function ViewNoteModal({
         {edit ? (
           <View style={{ width: "100%", height: "80%" }}>
             <View style={styles.inputContainer__layout}>
-              <Text style={styles.input__label}>Note Title</Text>
+              <Text style={styles.input__label}>
+                Title
+                <Text
+                  style={{ position: "relative", bottom: 10, color: "red" }}
+                >
+                  *
+                </Text>
+              </Text>
               <TextInput
                 placeholderTextColor={colors.text}
                 style={styles.input}
@@ -80,7 +87,7 @@ export default function ViewNoteModal({
             </View>
 
             <View style={styles.inputContainer__layout}>
-              <Text style={styles.input__label}>Note Content</Text>
+              <Text style={styles.input__label}>Content</Text>
               <TextInput
                 placeholderTextColor={colors.text}
                 style={[styles.input, { minHeight: "60%" }]}

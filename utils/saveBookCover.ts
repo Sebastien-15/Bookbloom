@@ -4,8 +4,9 @@ import { Book } from "../src/database/utils/types";
 
 export const saveBookCover = async (
   updateField: (field: keyof Book, value: any) => void,
+  image_path: string | undefined,
 ) => {
-  let result = await ImagePicker.launchImageLibraryAsync({
+  const result = await ImagePicker.launchImageLibraryAsync({
     allowsEditing: true,
     quality: 0.8,
     aspect: [2, 3],
@@ -13,23 +14,39 @@ export const saveBookCover = async (
 
   if (!result.canceled) {
     const originalUri = result.assets[0].uri;
-    const fileName = originalUri.split("/").pop();
+    const originalName = originalUri.split("/").pop() ?? "cover";
+    const extension = originalName.split(".").pop() ?? "jpg";
+
+    const fileName = `book-cover-${Date.now()}.${extension}`;
 
     try {
-      // 1. Create a File instance pointing to the image in the temporary cache
       const sourceFile = new File(originalUri);
-
-      // 2. Create a File instance pointing to the new permanent destination
-      // (Paths.document automatically gets the right directory for iOS/Android)
       const destinationFile = new File(Paths.document, fileName);
 
-      // 3. Copy the file to the new location
       await sourceFile.copy(destinationFile);
 
-      // 4. Save destinationFile.uri to your SQLite database
+      if (image_path && image_path !== destinationFile.uri) {
+        await deleteBookCover(image_path);
+      }
+
       updateField("image_path", destinationFile.uri);
     } catch (error) {
       console.error("Error saving image internally:", error);
     }
+  }
+};
+
+export const deleteBookCover = async (imageUri: string | null) => {
+  if (!imageUri) return;
+
+  try {
+    const imageFile = new File(imageUri);
+
+    if (imageFile.exists) {
+      imageFile.delete();
+    }
+    console.log(`image at path ${imageUri} deleted successfully`);
+  } catch (error) {
+    console.error("Error deleting book cover:", error);
   }
 };

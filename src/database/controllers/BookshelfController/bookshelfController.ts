@@ -1,5 +1,6 @@
 import { useSQLiteContext } from "expo-sqlite";
 import { Book, Bookshelf } from "../../utils/types";
+import { deleteBookshelfCover } from "../../../../utils/saveBookshelfCover";
 
 export default function useBookshelfContext() {
   const db = useSQLiteContext();
@@ -65,6 +66,53 @@ export default function useBookshelfContext() {
         error,
       );
       return { result: false, data: [] };
+    }
+  };
+
+  const fetchBookshelfById = async (
+    bookshelfId: number,
+  ): Promise<{
+    result: boolean;
+    data: Bookshelf | null;
+  }> => {
+    try {
+      const query = `
+      SELECT
+        id,
+        name,
+        description,
+        image_path
+      FROM bookshelf
+      WHERE id = ?
+      LIMIT 1
+    `;
+
+      const row = await db.getFirstAsync<{
+        id: number;
+        name: string;
+        description: string;
+        image_path: string;
+      }>(query, [bookshelfId]);
+
+      if (!row) {
+        return { result: true, data: null };
+      }
+
+      const data = new Bookshelf(
+        row.id,
+        row.name,
+        row.description,
+        row.image_path,
+      );
+
+      return { result: true, data };
+    } catch (error) {
+      console.error(
+        "❌ Controller error during fetchBookshelfById execution:",
+        error,
+      );
+
+      return { result: false, data: null };
     }
   };
 
@@ -232,6 +280,10 @@ export default function useBookshelfContext() {
 
   const deleteBookshelf = async (bookshelf_id: number) => {
     try {
+      await fetchBookshelfById(bookshelf_id).then((res) => {
+        res?.data?.image_path && deleteBookshelfCover(res?.data.image_path);
+      });
+
       const query = `DELETE FROM bookshelf WHERE id = ?;`;
       const result = await db.runAsync(query, [bookshelf_id]);
 

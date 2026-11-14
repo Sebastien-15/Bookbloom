@@ -24,7 +24,7 @@ export default function BookShelvesScreen({ navigation }: any) {
         },
       ]}
     >
-      <SearchBar placeholderText="Search your bookshelves..." />
+      {/* <SearchBar placeholderText="Search your bookshelves..." /> */}
       <FlatList
         style={styles.flatlist}
         contentContainerStyle={styles.flatlist__contentLayout}
@@ -74,7 +74,7 @@ const createStyles = (colors: ColorPalette) =>
   StyleSheet.create({
     flatlist: {
       width: "100%",
-      maxHeight: "82.65%",
+      maxHeight: "91.1%",
     },
 
     flatlist__contentLayout: {

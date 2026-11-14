@@ -8,6 +8,7 @@ import {
   ReadingEntry,
   SortOption,
 } from "../../utils/types";
+import { deleteBookCover } from "../../../../utils/saveBookCover";
 
 export default function useBookContext() {
   const db = useSQLiteContext();
@@ -91,29 +92,58 @@ export default function useBookContext() {
         };
       },
     },
-
-    minRating: {
+    personalRatings: {
       build: (value) => {
-        if (typeof value !== "number" || !Number.isFinite(value)) {
-          return null;
-        }
+        if (!Array.isArray(value) || value.length === 0) return null;
+
+        const ratings = [
+          ...new Set(
+            value.filter(
+              (rating): rating is number =>
+                typeof rating === "number" &&
+                Number.isFinite(rating) &&
+                Number.isInteger(rating) &&
+                rating >= 0 &&
+                rating <= 5,
+            ),
+          ),
+        ];
+
+        if (ratings.length === 0) return null;
 
         return {
-          sql: "books.personal_rating >= ?",
-          params: [value],
+          sql: `(${ratings
+            .map(() => "books.personal_rating BETWEEN ? AND ?")
+            .join(" OR ")})`,
+          params: ratings.flatMap((rating) => [rating, rating + 0.99]),
         };
       },
     },
 
-    maxRating: {
+    publicRatings: {
       build: (value) => {
-        if (typeof value !== "number" || !Number.isFinite(value)) {
-          return null;
-        }
+        if (!Array.isArray(value) || value.length === 0) return null;
+
+        const ratings = [
+          ...new Set(
+            value.filter(
+              (rating): rating is number =>
+                typeof rating === "number" &&
+                Number.isFinite(rating) &&
+                Number.isInteger(rating) &&
+                rating >= 0 &&
+                rating <= 5,
+            ),
+          ),
+        ];
+
+        if (ratings.length === 0) return null;
 
         return {
-          sql: "books.personal_rating <= ?",
-          params: [value],
+          sql: `(${ratings
+            .map(() => "books.public_rating BETWEEN ? AND ?")
+            .join(" OR ")})`,
+          params: ratings.flatMap((rating) => [rating, rating + 0.99]),
         };
       },
     },
@@ -496,6 +526,10 @@ export default function useBookContext() {
 
   const deleteBook = async (bookId: number) => {
     try {
+      await fetchBookById(bookId).then((res) => {
+        res?.image_path && deleteBookCover(res?.image_path);
+      });
+
       const result = await db.runAsync("DELETE FROM books WHERE id = ?;", [
         bookId,
       ]);
@@ -520,6 +554,9 @@ export default function useBookContext() {
 
       await db.withTransactionAsync(async () => {
         for (const book_id of book_ids) {
+          await fetchBookById(book_id).then((res) => {
+            res?.image_path && deleteBookCover(res?.image_path);
+          });
           const result = await db.runAsync(`DELETE FROM books WHERE id = ?`, [
             book_id,
           ]);

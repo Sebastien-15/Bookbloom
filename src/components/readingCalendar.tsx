@@ -4,6 +4,8 @@ import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 import { useReadingGoals } from "../database/controllers/ReadingGoalController/readingGoalProvider";
 import { Image } from "expo-image";
+import Button from "./button";
+import Ionicons from "@react-native-vector-icons/ionicons";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -64,9 +66,12 @@ export default function ReadingCalendar() {
     <View style={styles.container}>
       {/* Month navigation */}
       <View style={styles.monthHeader}>
-        <Pressable onPress={() => changeMonth(-1)} hitSlop={12}>
-          <Text style={styles.arrow}>‹</Text>
-        </Pressable>
+        <Button
+          onPress={() => changeMonth(-1)}
+          hasText={false}
+          icon={<Ionicons name="arrow-back" color={colors.white} size={20} />}
+          style={{ width: "15%" }}
+        />
 
         <Text style={styles.monthTitle}>
           {currentMonth.toLocaleDateString("en-US", {
@@ -75,9 +80,14 @@ export default function ReadingCalendar() {
           })}
         </Text>
 
-        <Pressable onPress={() => changeMonth(1)} hitSlop={12}>
-          <Text style={styles.arrow}>›</Text>
-        </Pressable>
+        <Button
+          onPress={() => changeMonth(1)}
+          hasText={false}
+          icon={
+            <Ionicons name="arrow-forward" color={colors.white} size={20} />
+          }
+          style={{ width: "15%" }}
+        />
       </View>
 
       {/* Weekday labels */}
@@ -97,7 +107,6 @@ export default function ReadingCalendar() {
           return (
             <Pressable
               key={day.dateKey}
-              onPress={() => setSelectedDate(day.dateKey)}
               style={[
                 styles.dayCell,
                 selected && styles.selectedCell,
@@ -151,6 +160,7 @@ const createStyles = (colors: ColorPalette) =>
       alignItems: "center",
       justifyContent: "space-between",
       paddingHorizontal: 18,
+      marginBottom: 10,
     },
 
     monthTitle: {

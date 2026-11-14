@@ -8,15 +8,16 @@ import React, {
 } from "react";
 
 import useThemeContext, { Setting, SettingPayload } from "./themeController";
-
-import { Colors, ColorPalette, ColorPaletteName } from "./colors";
+import { Colors, ColorPalette } from "./colors";
 
 interface ThemeContextType {
   setting: Setting | null;
   colors: ColorPalette;
   isLoading: boolean;
+  isFirstUse: boolean;
   fetchSetting: () => Promise<void>;
   changeColorPalette: (payload: SettingPayload) => Promise<void>;
+  completeFirstUse: () => Promise<void>;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -43,15 +44,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const changeColorPalette = useCallback(
     async (payload: SettingPayload) => {
       try {
-        await context.changeColorPalette(payload);
+        const success = await context.changeColorPalette(payload);
 
-        setSetting(
-          (previous) =>
-            ({
-              ...(previous ?? {}),
-              color_palette: payload.color_palette,
-            }) as Setting,
-        );
+        if (success) {
+          setSetting((previous) =>
+            previous
+              ? {
+                  ...previous,
+                  color_palette: payload.color_palette,
+                }
+              : previous,
+          );
+        }
       } catch (error) {
         console.error("Failed to change color palette:", error);
       }
@@ -59,10 +63,32 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     [context.changeColorPalette],
   );
 
-  const colors = useMemo(() => {
-    const paletteName = setting?.color_palette as ColorPaletteName;
+  const completeFirstUse = useCallback(async () => {
+    try {
+      const success = await context.completeFirstUse();
 
-    return Colors[paletteName] ?? Colors["rose_gold"];
+      if (success) {
+        setSetting((previous) =>
+          previous
+            ? {
+                ...previous,
+                first_use: 1,
+              }
+            : previous,
+        );
+      }
+    } catch (error) {
+      console.error("Failed to update first use setting:", error);
+    }
+  }, [context.completeFirstUse]);
+
+  const isFirstUse = setting?.first_use === 1;
+
+  const colors = useMemo(() => {
+    return (
+      Colors[setting?.color_palette as keyof typeof Colors] ??
+      Colors["rose_gold"]
+    );
   }, [setting?.color_palette]);
 
   useEffect(() => {
@@ -75,8 +101,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setting,
         colors,
         isLoading,
+        isFirstUse,
         fetchSetting,
         changeColorPalette,
+        completeFirstUse,
       }}
     >
       {children}

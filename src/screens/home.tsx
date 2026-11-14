@@ -181,6 +181,7 @@ export default function HomeScreen({ navigation }: any) {
             style={{ maxWidth: "25%" }}
             icon={<Ionicons name="trash" color={colors.white} size={20} />}
             onPress={handleMultiDelete}
+            disable={selectedBooks.length < 1}
           />
         </View>
       )}
@@ -209,13 +210,29 @@ export default function HomeScreen({ navigation }: any) {
                     flexDirection: "row",
                     columnGap: 10,
                     alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: 15,
+                    borderRadius: 10,
                   },
                   {
                     opacity: pressed ? 0.8 : 1,
                     transform: [{ scale: pressed ? 0.95 : 1 }],
                   },
+                  bookshelf && item._id
+                    ? bookshelf._id == item._id && {
+                        backgroundColor: colors.card_2,
+                      }
+                    : null,
                 ]}
               >
+                <Text
+                  style={[
+                    styles.home__cardItemDescriptionMainText,
+                    { fontSize: 15 },
+                  ]}
+                >
+                  {item.value}
+                </Text>
                 <View
                   style={[
                     styles.radio,
@@ -228,14 +245,6 @@ export default function HomeScreen({ navigation }: any) {
                     ? bookshelf._id == item._id && <View style={styles.dot} />
                     : null}
                 </View>
-                <Text
-                  style={[
-                    styles.home__cardItemDescriptionMainText,
-                    { fontSize: 15 },
-                  ]}
-                >
-                  {item.value}
-                </Text>
               </Pressable>
             )}
           />
@@ -246,6 +255,7 @@ export default function HomeScreen({ navigation }: any) {
           }
           onPress={bookshelf && handleMultiAddToBookshelf}
           iconShown={!!bookshelf}
+          disable={!bookshelf}
         />
       </SimpleModal>
       {booksList.length ? (
@@ -327,7 +337,12 @@ export default function HomeScreen({ navigation }: any) {
                   ellipsizeMode="tail"
                   numberOfLines={2}
                 >
-                  Added {stringToDate(item.registration_date)} days ago
+                  Added{" "}
+                  {stringToDate(item.registration_date) == 0
+                    ? "today"
+                    : stringToDate(item.registration_date) == 1
+                      ? "yesterday"
+                      : `${stringToDate(item.registration_date)} days ago`}
                 </Text>
               </View>
             </Pressable>
@@ -363,6 +378,7 @@ export default function HomeScreen({ navigation }: any) {
             ? setModalVisible(true)
             : navigation.navigate("AddBookOptions");
         }}
+        disable={select ? selectedBooks.length < 1 : false}
       />
       {/* <RecentlyAddedCard navigation={navigation} />
       <Button

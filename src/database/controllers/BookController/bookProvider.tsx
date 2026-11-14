@@ -7,6 +7,8 @@ import React, {
 } from "react";
 import {
   Book,
+  BookFilters,
+  BookSearchOptions,
   Genre,
   InsertBookPayload,
   ReadingEntry,
@@ -32,20 +34,6 @@ export type SortOption = (typeof SORT_OPTIONS)[number];
 export type SortOrder = (typeof ORDER)[number];
 
 // Search and filter options
-export interface BookFilters {
-  search?: string;
-  genreIds?: number[];
-  minPageCount?: number;
-  maxPageCount?: number;
-  minRating?: number;
-  maxRating?: number;
-}
-
-export interface BookSearchOptions {
-  sortBy?: SortOption;
-  order?: SortOrder;
-  filters?: BookFilters;
-}
 
 interface BookContextType {
   booksList: Book[];

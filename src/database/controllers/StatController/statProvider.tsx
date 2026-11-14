@@ -189,10 +189,6 @@ export function StatProvider({ children }: { children: ReactNode }) {
     fetchTotalReadingTimePerGenre,
   ]);
 
-  useEffect(() => {
-    fetchStats();
-  }, []);
-
   return (
     <StatContext.Provider
       value={{

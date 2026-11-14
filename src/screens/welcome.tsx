@@ -10,7 +10,14 @@ import FloatingIcon, { ShootingStar } from "../components/floatingIcon";
 const { width, height } = Dimensions.get("window");
 
 export default function WelcomeScreen({ navigation }: any) {
-  const { colors } = useThemeProvider();
+  const { colors, completeFirstUse, isLoading } = useThemeProvider();
+
+  const handleGetStarted = () => {
+    completeFirstUse().then(() => {
+      console.log("ooo");
+      navigation.replace("MainTabs");
+    });
+  };
 
   const floatingIcons = [
     // Hearts
@@ -107,9 +114,10 @@ export default function WelcomeScreen({ navigation }: any) {
         </Text>
 
         <Button
-          onPress={() => navigation.replace("MainTabs")}
+          onPress={handleGetStarted}
           text="Get Started"
           iconShown={false}
+          loading={isLoading}
         />
       </View>
     </View>

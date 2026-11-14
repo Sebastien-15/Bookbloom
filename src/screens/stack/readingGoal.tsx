@@ -121,7 +121,9 @@ export default function ReadingGoal() {
       <ReadingCalendar />
 
       <View style={styles.statContainer__layout}>
-        <Text style={styles.statContainer__headerText}>Your 2026 Stats</Text>
+        <Text style={styles.statContainer__headerText}>
+          Your {currentGoal?.year} Stats
+        </Text>
         <View
           style={{
             width: "100%",
@@ -138,7 +140,8 @@ export default function ReadingGoal() {
                 Most Read Genre
               </Text>
               <Text style={styles.statContainer__contentSubText}>
-                {readingGoalStats && readingGoalStats.mostReadGenre?.name}
+                {(readingGoalStats && readingGoalStats.mostReadGenre?.name) ||
+                  "null"}
               </Text>
             </View>
           </View>
@@ -152,7 +155,7 @@ export default function ReadingGoal() {
                 Average Rating
               </Text>
               <Text style={styles.statContainer__contentSubText}>
-                {readingGoalStats && readingGoalStats.averageRating}
+                {(readingGoalStats && readingGoalStats.averageRating) || "null"}
               </Text>
             </View>
           </View>

@@ -47,13 +47,6 @@ export default function BookShelveCard({
         >
           {bookshelf.value}
         </Text>
-        <Text
-          style={styles.card__subText}
-          ellipsizeMode="tail"
-          numberOfLines={1}
-        >
-          6 Books
-        </Text>
       </View>
       <Ionicons name="arrow-forward" color={colors.text} />
     </Pressable>

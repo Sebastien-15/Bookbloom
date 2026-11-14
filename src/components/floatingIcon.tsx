@@ -11,7 +11,7 @@ export default function FloatingIcon({
   name: string;
   size: number;
   color: string;
-  style: any;
+  style?: any;
 }) {
   const progress = useRef(new Animated.Value(0)).current;
 

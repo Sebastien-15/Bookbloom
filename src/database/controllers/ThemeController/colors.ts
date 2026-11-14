@@ -28,8 +28,7 @@ export type ColorPaletteName =
   | "mint"
   | "vs_code"
   | "pinkilicious"
-  | "discord"
-  | "robinhood";
+  | "discord";
 
 export const Colors: Record<ColorPaletteName, ColorPalette> = {
   rose_gold: {
@@ -219,26 +218,5 @@ export const Colors: Record<ColorPaletteName, ColorPalette> = {
     white: "#FFFFFF",
     overlay: "rgba(0, 0, 0, 0.65)",
     mode: "light",
-  },
-
-  robinhood: {
-    background: "#FFFFFF",
-    card_1: "#FFFFFF",
-    card_2: "#F7F7F7",
-    primary: "#00C805",
-    primaryDark: "#00A804",
-    text: "#191919",
-    secondaryText: "#737373",
-    input: "#F7F7F7",
-    border: "#E5E5E5",
-    softRose: "#5AC53A",
-    lightBlush: "#D9F5D6",
-    tabBackground: "#FFFFFF",
-    tabActive: "#00C805",
-    tabInactive: "#737373",
-    tabBorder: "#E5E5E5",
-    white: "#FFFFFF",
-    overlay: "rgba(0, 0, 0, 0.40)",
-    mode: "dark",
   },
 };

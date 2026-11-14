@@ -1,5 +1,6 @@
 import {
   Image,
+  KeyboardAvoidingView,
   Pressable,
   StyleSheet,
   Text,
@@ -17,6 +18,7 @@ import { useGlobalModal } from "../../components/confirmationModal";
 import { saveBookshelfCover } from "../../../utils/saveBookshelfCover";
 import { ColorPalette } from "../../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../../database/controllers/ThemeController/themeProvider";
+import { Platform } from "expo";
 
 export default function AddBookshelf({ navigation }: any) {
   const { colors } = useThemeProvider();
@@ -76,13 +78,17 @@ export default function AddBookshelf({ navigation }: any) {
     }
   }, [edit, navigationOption]);
   return (
-    <View
+    <KeyboardAvoidingView
       style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
     >
       <View style={styles.contentContainer__layout}>
         {!bookshelf?.image_path ? (
           <Pressable
-            onPress={() => saveBookshelfCover(updateField)}
+            onPress={() =>
+              saveBookshelfCover(updateField, bookshelf.image_path)
+            }
             style={({ pressed }) => [
               [styles.image],
               {
@@ -96,7 +102,9 @@ export default function AddBookshelf({ navigation }: any) {
           </Pressable>
         ) : (
           <Pressable
-            onPress={() => saveBookshelfCover(updateField)}
+            onPress={() =>
+              saveBookshelfCover(updateField, bookshelf.image_path)
+            }
             style={({ pressed }) => [
               [styles.image],
               {
@@ -113,7 +121,12 @@ export default function AddBookshelf({ navigation }: any) {
         )}
         <View style={styles.container__layout}>
           <View style={styles.inputContainer__layout}>
-            <Text style={styles.input__label}>Bookshelf Name</Text>
+            <Text style={styles.input__label}>
+              Bookshelf Name
+              <Text style={{ position: "relative", bottom: 10, color: "red" }}>
+                *
+              </Text>
+            </Text>
             <TextInput
               placeholderTextColor={colors.text}
               style={styles.input}
@@ -127,7 +140,7 @@ export default function AddBookshelf({ navigation }: any) {
             <Text style={styles.input__label}>Description</Text>
             <TextInput
               placeholderTextColor={colors.text}
-              style={[styles.input, { height: 100 }]}
+              style={[styles.input, { height: 200 }]}
               placeholder="e.g. Fantasy, To be read"
               multiline={true}
               textAlignVertical="top"
@@ -144,6 +157,7 @@ export default function AddBookshelf({ navigation }: any) {
           loading={loading}
           onPress={handleSubmit}
           style={edit && { width: "45%" }}
+          disable={!bookshelf.value}
         />
         {edit && (
           <Button
@@ -167,7 +181,7 @@ export default function AddBookshelf({ navigation }: any) {
           />
         )}
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

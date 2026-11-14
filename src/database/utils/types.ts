@@ -2,7 +2,7 @@ export interface InsertBookPayload {
   id?: number;
   title?: string;
   author?: string;
-  publicationYear?: number;
+  publicationYear?: string;
   synopsis?: string;
   pageCount?: number;
   bookshelfId?: number | null;
@@ -64,7 +64,7 @@ export class Book {
   id?: number;
   title?: string;
   author?: string;
-  publicationYear?: number;
+  publicationYear?: string;
   synopsis?: string;
   pageCount?: number;
   bookshelfId?: number | null;
@@ -79,7 +79,7 @@ export class Book {
     id: number | undefined,
     title: string | undefined,
     author: string | undefined,
-    publicationYear: number | undefined,
+    publicationYear: string | undefined,
     synopsis: string | undefined,
     pageCount: number | undefined,
     bookshelfId: number | null = null,
@@ -168,8 +168,8 @@ export interface BookFilters {
   genreIds?: number[];
   minPageCount?: number;
   maxPageCount?: number;
-  minRating?: number;
-  maxRating?: number;
+  personalRatings?: number[];
+  publicRatings?: number[];
 }
 
 export interface BookSearchOptions {

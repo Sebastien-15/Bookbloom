@@ -13,6 +13,7 @@ export default function Button({
   style,
   textColor,
   loading = false,
+  disable = false,
 }: {
   hasText?: boolean;
   text?: string;
@@ -22,19 +23,26 @@ export default function Button({
   style?: object;
   textColor?: string;
   loading?: boolean;
+  disable?: boolean;
 }) {
   const { colors } = useThemeProvider();
   const styles = createStyles(colors);
+
+  const handlePress = () => {
+    if (onPress) !disable && onPress();
+  };
   return (
     <Pressable
       style={({ pressed }) => [
         [styles.button__layout, style],
-        {
-          opacity: pressed ? 0.8 : loading ? 0.8 : 1,
-          transform: [{ scale: pressed ? 0.95 : 1 }],
-        },
+        !disable
+          ? {
+              opacity: pressed ? 0.8 : loading ? 0.8 : 1,
+              transform: [{ scale: pressed ? 0.95 : 1 }],
+            }
+          : { opacity: 0.8 },
       ]}
-      onPress={onPress}
+      onPress={handlePress}
       disabled={loading}
     >
       {loading ? (

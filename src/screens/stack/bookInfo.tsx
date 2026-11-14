@@ -1,6 +1,5 @@
 import {
   FlatList,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
 import { test } from "../../themes";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "../../components/button";
+import * as Haptics from "expo-haptics";
 import { useBookUiController } from "../../database/controllers/BookController/bookProvider";
 import { useGlobalModal } from "../../components/confirmationModal";
 import { Book, Genre } from "../../database/utils/types";
@@ -21,6 +21,9 @@ import { useThemeProvider } from "../../database/controllers/ThemeController/the
 import { stringToDate } from "../../../utils/stringToDate";
 import { useBookshelfUiContext } from "../../database/controllers/BookshelfController/bookshelfProvider";
 import { useFocusEffect } from "@react-navigation/native";
+import BookImageModal from "../../components/bookImageModal";
+import { Image } from "expo-image";
+import RatingStars from "../../components/ratingStars";
 
 export default function BookInfoPage({ navigation }: any) {
   const { colors } = useThemeProvider();
@@ -65,6 +68,7 @@ export default function BookInfoPage({ navigation }: any) {
   };
 
   const [visible, setVisible] = useState<boolean>(false);
+  const [bigImage, setBigImage] = useState<boolean>(false);
 
   const handleEdit = () => {
     if (currentBook?.id) {
@@ -135,10 +139,17 @@ export default function BookInfoPage({ navigation }: any) {
             {!currentBook?.image_path ? (
               <View style={styles.bookInfoContainer__image} />
             ) : (
-              <Image
-                source={{ uri: currentBook.image_path }}
-                style={styles.bookInfoContainer__image}
-              />
+              <Pressable
+                onLongPress={async () => {
+                  await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setBigImage(true);
+                }}
+              >
+                <Image
+                  source={{ uri: currentBook.image_path }}
+                  style={styles.bookInfoContainer__image}
+                />
+              </Pressable>
             )}
             <View style={styles.bookInfoContainer__InfoLayout}>
               <MarqueeText style={styles.bookInfoContainer__MainText}>
@@ -192,9 +203,18 @@ export default function BookInfoPage({ navigation }: any) {
                     Public Rating
                   </Text>
                 </View>
-                <Text style={styles.ratingContainer__ratingText}>
-                  {currentBook?.public_rating}
-                </Text>
+                <View
+                  style={{
+                    width: "100%",
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <RatingStars rating={Number(currentBook?.public_rating)} />
+                  <Text style={styles.ratingContainer__ratingText}>
+                    {Number(currentBook?.public_rating).toFixed(1)}
+                  </Text>
+                </View>
               </View>
 
               <View style={styles.ratingContainer__layout}>
@@ -204,9 +224,18 @@ export default function BookInfoPage({ navigation }: any) {
                     Your Rating
                   </Text>
                 </View>
-                <Text style={styles.ratingContainer__ratingText}>
-                  {currentBook?.personal_rating}
-                </Text>
+                <View
+                  style={{
+                    width: "100%",
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <RatingStars rating={Number(currentBook?.personal_rating)} />
+                  <Text style={styles.ratingContainer__ratingText}>
+                    {Number(currentBook?.personal_rating).toFixed(1)}
+                  </Text>
+                </View>
               </View>
             </View>
 
@@ -405,6 +434,13 @@ export default function BookInfoPage({ navigation }: any) {
         />
       </View>
       <ReadingHistoryModal visible={visible} setVisible={setVisible} />
+      {currentBook.image_path && (
+        <BookImageModal
+          visible={bigImage}
+          onClose={() => setBigImage(false)}
+          image={currentBook.image_path}
+        />
+      )}
     </View>
   );
 }
@@ -511,7 +547,7 @@ const createStyles = (colors: ColorPalette) =>
     ratingContainer__ratingText: {
       color: colors.text,
       fontWeight: 500,
-      fontSize: 20,
+      fontSize: 16,
     },
 
     bookshelfContainer__layout: {

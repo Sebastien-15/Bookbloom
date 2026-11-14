@@ -10,6 +10,7 @@ import {
 import { test } from "../../themes";
 import Button from "../../components/button";
 import Ionicons from "@react-native-vector-icons/ionicons";
+import * as Haptics from "expo-haptics";
 import { useBookshelfUiContext } from "../../database/controllers/BookshelfController/bookshelfProvider";
 import { useBookUiController } from "../../database/controllers/BookController/bookProvider";
 import { Book } from "../../database/utils/types";
@@ -230,7 +231,8 @@ export default function Bookshelf({ navigation }: any) {
             onPress={() =>
               select ? handleBookSelection(item.id) : handleBookPress(item)
             }
-            onLongPress={() => {
+            onLongPress={async () => {
+              await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               setSelect(true);
               handleBookSelection(item.id);
             }}
