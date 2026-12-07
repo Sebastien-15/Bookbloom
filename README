@@ -1,52 +1,50 @@
-# Book Library
+# BookBloom
 
-A personal book tracking and library management application built with **React Native and Expo**. The app allows readers to organize their bookshelves, track their reading progress, record notes, and visualize their reading habits through statistics.
+### Your personal space for all things reading.
+
+BookBloom is a personal book-tracking app built with React Native and Expo. Organize your library, track your reading journey, save notes, and explore your reading habits through a personalized experience.
+
+<p align="center">
+  <img src="assets/showcase.png" width="85%" alt="BookBloom Showcase" />
+</p>
 
 ## Features
 
-- **Book Management:** Search for books and add them to your personal library using Google Books and Open Library APIs.
-- **Custom Bookshelves:** Create and manage personalized bookshelves to organize your collection.
-- **Reading Tracking:** Track reading progress, reading dates, and completed books.
-- **Reading Statistics:** Visualize reading habits through charts, genre breakdowns, ratings, and reading goals.
-- **Book Notes:** Create, edit, and manage notes associated with individual books.
-- **Reading Calendar:** View reading activity throughout the year.
-- **Book Details:** Keep track of book information, including authors, genres, ratings, and other metadata.
+- **Personalized Bookshelf** — Organize and manage your personal library.
+- **Reading Progress** — Track your reading activity and progress.
+- **Book Notes** — Save thoughts, highlights, and notes for each book.
+- **Reading Analytics** — Visualize reading habits and statistics.
+- **Book Discovery** — Retrieve book information and cover artwork through external APIs.
+- **Customizable Experience** — Enjoy a carefully designed interface with a soft, minimal aesthetic.
+
+<p align="center">
+  <img src="assets/showcase.gif" width="35%" alt="BookBloom Demo" />
+</p>
 
 ## Tech Stack
 
-- **Frontend:** React Native, Expo, TypeScript
-- **Database:** SQLite (expo-sqlite)
-- **Visualization:** React Native Gifted Charts
-- **APIs:** Hardcover API
-- **Icons:** Ionicons
-- **Development:** Expo SDK
-
-## Project Goals
-
-The goal of this project is to create a customizable reading companion that makes organizing a personal book collection and understanding reading habits more enjoyable.
-
-Rather than restricting reading statistics behind a subscription, the application emphasizes making reading insights accessible while exploring optional premium features such as cloud synchronization, additional themes, and social functionality.
+- React Native
+- TypeScript
+- Expo
+- Expo SQLite
+- Hardcover API
 
 ## Getting Started
 
-1. Clone the repository.
-2. Install dependencies:
+```bash
+# Clone the repository
+git clone https://github.com/Sebastien-15/Bookbloom
 
-   ```bash
-   npm install
-   ```
+# Navigate into the project
+cd BookBloom
 
-3. Configure any required environment variables.
-4. Start the Expo development server:
+# Install dependencies
+npm install
 
-   ```bash
-   npx expo start
-   ```
+# Start the development server
+npx expo start
+```
 
-## Future Improvements
+<!-- ## 📄 License
 
-- Cloud synchronization and backups
-- Social features and book reviews
-- Customizable themes and backgrounds
-- Expanded reading statistics
-- Barcode scanning for adding books
+This project is currently maintained as a personal project. -->

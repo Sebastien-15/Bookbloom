@@ -1,15 +1,20 @@
 {
   "expo": {
-    "name": "EmilyBookDatabase",
-    "slug": "EmilyBookDatabase",
+    "name": "BookBloom",
+    "slug": "bookbloom",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "com.neitsabess.bookbloom",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "com.neitsabess.bookbloom",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -25,6 +30,11 @@
       "expo-sqlite",
       "expo-image",
       "@react-native-community/datetimepicker"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f74daa13-2259-4917-a9a9-387c88df796e"
+      }
+    }
   }
 }
