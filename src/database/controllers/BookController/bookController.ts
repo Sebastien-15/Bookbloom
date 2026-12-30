@@ -3,6 +3,7 @@ import {
   Book,
   BookFilters,
   BookSearchOptions,
+  FilterDefinition,
   Genre,
   InsertBookPayload,
   ReadingEntry,
@@ -21,12 +22,7 @@ export default function useBookContext() {
     "Page Count": "books.page_count",
   };
 
-  type FilterDefinition = {
-    build: (value: unknown) => {
-      sql: string;
-      params: (string | number)[];
-    } | null;
-  };
+  
 
   const FILTERS: Partial<Record<keyof BookFilters, FilterDefinition>> = {
     search: {

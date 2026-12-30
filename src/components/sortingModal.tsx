@@ -19,13 +19,11 @@ import {
 } from "../database/controllers/BookController/bookProvider";
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
+import { SortButtonProps } from "../database/utils/types";
 
-type Props = {
-  initialSort?: SortOption;
-  onSortChange?: (sort: SortOption, order: SortOrder) => void;
-};
 
-export default function SortButton({ initialSort, onSortChange }: Props) {
+
+export default function SortButton({ initialSort, onSortChange }: SortButtonProps) {
   const { colors } = useThemeProvider();
   const styles = createStyles(colors);
   const { sortBy, setSortBy, order, setOrder } = useBookUiController();

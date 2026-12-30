@@ -10,7 +10,7 @@ import useGenreContext from "./genreController";
 
 interface GenreContextType {
   genres: Genre[];
-  fetchGenres: () => void;
+  fetchGenres: () => Promise<void>,
   addBookToGenre: (
     book_id: number,
     genre_id: number,
@@ -31,11 +31,19 @@ export function GenreProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const context = useGenreContext();
 
-  const fetchGenres = () => {
-    context.fetchGenres().then((res: Genre[]) => {
-      setGenres(res);
-    });
-  };
+  const fetchGenres = async () => {
+  setIsLoading(true);
+
+  try {
+    const res = await context.fetchGenres();
+    setGenres(res);
+  } catch (error) {
+    console.error("Error fetching genres in provider:", error);
+    setGenres([]);
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   const addBookToGenre = (book_id: number, genre_id: number) => {
     return context.addBookToGenre(book_id, genre_id);
@@ -45,12 +53,11 @@ export function GenreProvider({ children }: { children: ReactNode }) {
     return context.clearBookGenre(book_id);
   };
 
-  const getOrCreateGenres = (names: string[]) => {
-    return context.getOrCreateGenres(names).then((res) => {
-      fetchGenres();
-      return res;
-    });
-  };
+  const getOrCreateGenres = async (names: string[]) => {
+  const res = await context.getOrCreateGenres(names);
+  await fetchGenres();
+  return res;
+};
 
   useEffect(() => {
     fetchGenres();

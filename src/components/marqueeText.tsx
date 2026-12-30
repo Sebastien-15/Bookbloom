@@ -3,17 +3,11 @@ import {
   Animated,
   Easing,
   Text,
-  TextProps,
   View,
-  ViewStyle,
 } from "react-native";
+import { MarqueeProps } from "../database/utils/types";
 
-type Props = TextProps & {
-  maxWidth?: number; // container grows to fit the text up to this width
-  containerStyle?: ViewStyle;
-  speed?: number; // pixels per second
-  pause?: number; // ms to wait at each end
-};
+
 
 export default function MarqueeText({
   children,
@@ -22,7 +16,7 @@ export default function MarqueeText({
   speed = 40,
   pause = 1500,
   ...textProps
-}: Props) {
+}: MarqueeProps) {
   const [textWidth, setTextWidth] = useState(0);
   const translateX = useRef(new Animated.Value(0)).current;
 

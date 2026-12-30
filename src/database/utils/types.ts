@@ -1,3 +1,5 @@
+import { TextProps, ViewStyle } from "react-native";
+
 export interface InsertBookPayload {
   id?: number;
   title?: string;
@@ -177,3 +179,78 @@ export interface BookSearchOptions {
   order?: SortOrder;
   filters?: BookFilters;
 }
+
+export type ChartEntry = {
+  text: string;
+  value: number;
+};
+
+export interface BookImageModalProps {
+  visible: boolean;
+  onClose: () => void;
+  image: string | null;
+}
+
+export interface ModalConfig {
+  title: string;
+  message: string;
+  onConfirm: () => void | Promise<void>;
+  onCancel?: () => void | Promise<void>;
+  confirmText?: string;
+  cancelText?: string;
+  loading?: boolean;
+}
+
+export interface ModalContextType {
+  showConfirm: (config: ModalConfig) => void;
+}
+
+export interface OptionItem {
+  _id: string;
+  value: string;
+}
+
+export type FilterValues = {
+  genres: string[];
+  personalRatings: string[];
+  publicRatings: string[];
+  bookshelves: string[];
+};
+
+export type Props = {
+  onApply?: (filters: FilterValues) => void;
+  availableGenres?: Genre[];
+  availableBookshelves?: string[];
+};
+
+export type MarqueeProps = TextProps & {
+  maxWidth?: number; // container grows to fit the text up to this width
+  containerStyle?: ViewStyle;
+  speed?: number; // pixels per second
+  pause?: number; // ms to wait at each end
+};
+
+export type MessageType = "success" | "error" | "info";
+
+export interface MessageConfig {
+  title: string;
+  message: string;
+  type?: MessageType;
+  duration?: number;
+}
+
+export interface MessageContextType {
+  showMessage: (config: MessageConfig) => void;
+}
+
+export type SortButtonProps = {
+  initialSort?: SortOption;
+  onSortChange?: (sort: SortOption, order: SortOrder) => void;
+};
+
+export type FilterDefinition = {
+    build: (value: unknown) => {
+      sql: string;
+      params: (string | number)[];
+    } | null;
+  };

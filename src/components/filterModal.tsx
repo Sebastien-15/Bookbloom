@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "./button";
-import { Genre } from "../database/utils/types";
+import { FilterValues, Genre, Props } from "../database/utils/types";
 import { useBookUiController } from "../database/controllers/BookController/bookProvider";
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
@@ -26,18 +26,7 @@ const RATINGS = [
 
 const BOOKSHELVES = ["Favorites", "To Read", "Currently Reading", "Finished"];
 
-type FilterValues = {
-  genres: string[];
-  personalRatings: string[];
-  publicRatings: string[];
-  bookshelves: string[];
-};
 
-type Props = {
-  onApply?: (filters: FilterValues) => void;
-  availableGenres?: Genre[];
-  availableBookshelves?: string[];
-};
 
 const ratingToNumber = (rating: string) => Number(rating.split(" ")[0]);
 

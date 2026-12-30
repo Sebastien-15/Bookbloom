@@ -10,14 +10,11 @@ import {
 } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import Button from "./button";
-import { Bookshelf, Genre } from "../database/utils/types";
+import { Bookshelf, Genre, OptionItem } from "../database/utils/types";
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 
-interface OptionItem {
-  _id: string;
-  value: string;
-}
+
 
 export default function Dropdown({
   multi = true,

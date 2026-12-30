@@ -4,20 +4,9 @@ import Button from "./button";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
+import { ModalConfig, ModalContextType } from "../database/utils/types";
 
-interface ModalConfig {
-  title: string;
-  message: string;
-  onConfirm: () => void | Promise<void>;
-  onCancel?: () => void | Promise<void>;
-  confirmText?: string;
-  cancelText?: string;
-  loading?: boolean;
-}
 
-interface ModalContextType {
-  showConfirm: (config: ModalConfig) => void;
-}
 
 const ModalContext = createContext<ModalContextType | null>(null);
 

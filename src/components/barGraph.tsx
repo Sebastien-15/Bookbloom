@@ -2,6 +2,7 @@ import React, { memo, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { BarChart } from "react-native-gifted-charts";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
+import { ChartEntry } from "../database/utils/types";
 
 const chartColors = [
   "#C77D70",
@@ -15,11 +16,6 @@ const chartColors = [
   "#8D8178",
   "#D8C2BC",
 ];
-
-type ChartEntry = {
-  text: string;
-  value: number;
-};
 
 function BarGraphComponent({
   title,

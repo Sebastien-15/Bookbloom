@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { PieChart } from "react-native-gifted-charts";
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
+import { ChartEntry } from "../database/utils/types";
 
 const chartColors = [
   "#C77D70",
@@ -16,11 +17,6 @@ const chartColors = [
   "#8D8178",
   "#D8C2BC",
 ];
-
-type ChartEntry = {
-  text: string;
-  value: number;
-};
 
 function DonutGraphComponent({
   title,

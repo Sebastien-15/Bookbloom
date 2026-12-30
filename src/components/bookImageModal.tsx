@@ -5,14 +5,9 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import Button from "./button";
+import { BookImageModalProps } from "../database/utils/types";
 
 const { width, height } = Dimensions.get("window");
-
-interface BookImageModalProps {
-  visible: boolean;
-  onClose: () => void;
-  image: string | null;
-}
 
 export default function BookImageModal({
   visible,

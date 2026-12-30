@@ -13,19 +13,9 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
+import { MessageConfig, MessageContextType } from "../database/utils/types";
 
-type MessageType = "success" | "error" | "info";
 
-interface MessageConfig {
-  title: string;
-  message: string;
-  type?: MessageType;
-  duration?: number;
-}
-
-interface MessageContextType {
-  showMessage: (config: MessageConfig) => void;
-}
 
 const MessageContext = createContext<MessageContextType | null>(null);
 
