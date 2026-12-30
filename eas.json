@@ -1,3 +1,4 @@
+
 {
   "cli": {
     "version": ">= 27.10.0",
@@ -14,11 +15,24 @@
         "buildType": "apk"
       }
     },
+    "staging-ios": {
+      "channel": "staging",
+      "autoIncrement": true
+    },
+    "staging-android": {
+      "channel": "staging",
+      "distribution": "internal",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "apk"
+      }
+    },
     "production": {
       "autoIncrement": true
     }
   },
   "submit": {
-    "production": {}
+    "production": {},
+    "staging-ios": {}
   }
 }
