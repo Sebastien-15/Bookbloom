@@ -30,7 +30,8 @@
       "expo-sqlite",
       "expo-image",
       "@react-native-community/datetimepicker",
-      "expo-asset"
+      "expo-asset",
+      "expo-status-bar"
     ],
     "extra": {
       "eas": {
