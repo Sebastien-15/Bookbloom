@@ -36,3 +36,7 @@ jobs:
 
       - name: Run TypeScript checks
         run: npm run typecheck
+        
+      - name: Run tests
+        run: npm test -- --ci --runInBand
+        
