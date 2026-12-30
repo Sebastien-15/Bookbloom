@@ -1,0 +1,78 @@
+
+name: EAS Staging Deployment
+
+on:
+  push:
+    branches:
+      - staging
+
+permissions:
+  contents: read
+
+jobs:
+  quality-checks:
+    name: Staging Quality Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Expo Doctor
+        run: npx --yes expo-doctor@latest
+
+      - name: Run TypeScript checks
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test -- --ci --runInBand
+
+  build:
+    name: Build Android and iOS
+    needs: quality-checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Setup Expo and EAS CLI
+        uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and submit iOS to TestFlight
+        run: |
+          eas build \
+            --platform ios \
+            --profile staging-ios \
+            --auto-submit-with-profile staging-ios \
+            --non-interactive \
+            --no-wait
+
+      - name: Build Android APK
+        run: |
+          eas build \
+            --platform android \
+            --profile staging-android \
+            --non-interactive \
+            --no-wait
