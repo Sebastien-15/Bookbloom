@@ -12,6 +12,7 @@ import { useCallback, useState } from "react";
 import ReadingGoalModal from "../../components/readingGoalCreation";
 import { useFocusEffect } from "@react-navigation/native";
 import GoalsDisplay from "../../components/goalsDisplay";
+import PatternScreen from "../../components/patternScreen";
 
 export default function ReadingGoal() {
   const { colors } = useThemeProvider();
@@ -37,147 +38,150 @@ export default function ReadingGoal() {
   );
 
   return (
-    <View
-      style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
-    >
+    <PatternScreen style={{ width: "100%", height: "100%" }}>
       <View
-        style={[
-          styles.goalContainer__layout,
-          currentGoal
-            ? null
-            : {
-                flexDirection: "column",
-                justifyContent: "center",
-                alignItems: "center",
-              },
-        ]}
+        style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
       >
-        {currentGoal && (
-          <View style={styles.goalContainer__contentLayout}>
-            <Text style={styles.goalContainer__titleText}>
-              {currentGoal.year} Reading Goal
-            </Text>
-            <Text style={styles.goalContainer__countText}>
-              {goalProgress?.books_read} / {currentGoal.book_count}
-            </Text>
-            <Text style={styles.goalContainer__subText}>Books</Text>
-            <PercentageBar
-              percentage={
-                goalProgress
-                  ? (goalProgress?.books_read / currentGoal.book_count) * 100
-                  : 0
-              }
-            />
-            <Text style={styles.goalContainer__miniSubText}>
-              Keep reading! You're on track!
-            </Text>
-          </View>
-        )}
-        {currentGoal ? (
-          <Image
-            source={require("../../../assets/reading_goal.svg")}
-            style={styles.goalContainer__image}
-            contentFit="contain"
-          />
-        ) : (
-          <Text
-            style={[
-              styles.goalContainer__miniSubText,
-              styles.goalContainer__image,
-              { textAlignVertical: "center", textAlign: "center" },
-            ]}
-          >
-            No reading goal has been set for this year.
-          </Text>
-        )}
-      </View>
-
-      <View style={styles.buttonContainer__layout}>
-        <Button
-          text={currentGoal ? "Edit Reading Goal" : "Create Reading Goal"}
-          style={{ width: "47.5%" }}
-          icon={
-            currentGoal ? (
-              <Ionicons name="pencil" color={colors.white} size={20} />
-            ) : null
-          }
-          onPress={() => setGoalModal(true)}
-        />
-        <Button
-          text="View Past Goals"
-          iconShown={false}
-          style={{
-            width: "47.5%",
-            backgroundColor: colors.card_2,
-            borderWidth: 0.5,
-            borderColor: colors.border,
-          }}
-          onPress={() => setGoalListModal(true)}
-          textColor={colors.primary}
-          icon={<Ionicons name="trash" color={colors.primary} size={20} />}
-        />
-      </View>
-
-      <ReadingCalendar />
-
-      <View style={styles.statContainer__layout}>
-        <Text style={styles.statContainer__headerText}>
-          Your {currentGoal?.year} Stats
-        </Text>
         <View
-          style={{
-            width: "100%",
-            flexDirection: "row",
-            justifyContent: "space-between",
-          }}
+          style={[
+            styles.goalContainer__layout,
+            currentGoal
+              ? null
+              : {
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  alignItems: "center",
+                },
+          ]}
         >
-          <View style={styles.statContainer__contentLayout}>
-            <View style={styles.statContainer__contentLogo}>
-              <Ionicons name="book" color={colors.primary} size={15} />
-            </View>
-            <View>
-              <Text style={styles.statContainer__contentHeaderText}>
-                Most Read Genre
+          {currentGoal && (
+            <View style={styles.goalContainer__contentLayout}>
+              <Text style={styles.goalContainer__titleText}>
+                {currentGoal.year} Reading Goal
               </Text>
-              <Text style={styles.statContainer__contentSubText}>
-                {(readingGoalStats && readingGoalStats.mostReadGenre?.name) ||
-                  "null"}
+              <Text style={styles.goalContainer__countText}>
+                {goalProgress?.books_read} / {currentGoal.book_count}
+              </Text>
+              <Text style={styles.goalContainer__subText}>Books</Text>
+              <PercentageBar
+                percentage={
+                  goalProgress
+                    ? (goalProgress?.books_read / currentGoal.book_count) * 100
+                    : 0
+                }
+              />
+              <Text style={styles.goalContainer__miniSubText}>
+                Keep reading! You're on track!
               </Text>
             </View>
-          </View>
+          )}
+          {currentGoal ? (
+            <Image
+              source={require("../../../assets/reading_goal.svg")}
+              style={styles.goalContainer__image}
+              contentFit="contain"
+            />
+          ) : (
+            <Text
+              style={[
+                styles.goalContainer__miniSubText,
+                styles.goalContainer__image,
+                { textAlignVertical: "center", textAlign: "center" },
+              ]}
+            >
+              No reading goal has been set for this year.
+            </Text>
+          )}
+        </View>
 
-          <View style={styles.statContainer__contentLayout}>
-            <View style={styles.statContainer__contentLogo}>
-              <Ionicons name="star" color={colors.primary} size={15} />
-            </View>
-            <View>
-              <Text style={styles.statContainer__contentHeaderText}>
-                Average Rating
-              </Text>
-              <Text style={styles.statContainer__contentSubText}>
-                {(readingGoalStats && readingGoalStats.averageRating) || "null"}
-              </Text>
-            </View>
-          </View>
+        <View style={styles.buttonContainer__layout}>
+          <Button
+            text={currentGoal ? "Edit Reading Goal" : "Create Reading Goal"}
+            style={{ width: "47.5%" }}
+            icon={
+              currentGoal ? (
+                <Ionicons name="pencil" color={colors.white} size={20} />
+              ) : null
+            }
+            onPress={() => setGoalModal(true)}
+          />
+          <Button
+            text="View Past Goals"
+            iconShown={false}
+            style={{
+              width: "47.5%",
+              backgroundColor: colors.card_2,
+              borderWidth: 0.5,
+              borderColor: colors.border,
+            }}
+            onPress={() => setGoalListModal(true)}
+            textColor={colors.primary}
+            icon={<Ionicons name="trash" color={colors.primary} size={20} />}
+          />
+        </View>
 
-          <View style={styles.statContainer__contentLayout}>
-            <View style={styles.statContainer__contentLogo}>
-              <Ionicons name="time" color={colors.primary} size={15} />
+        <ReadingCalendar />
+
+        <View style={styles.statContainer__layout}>
+          <Text style={styles.statContainer__headerText}>
+            Your {currentGoal?.year} Stats
+          </Text>
+          <View
+            style={{
+              width: "100%",
+              flexDirection: "row",
+              justifyContent: "space-between",
+            }}
+          >
+            <View style={styles.statContainer__contentLayout}>
+              <View style={styles.statContainer__contentLogo}>
+                <Ionicons name="book" color={colors.primary} size={15} />
+              </View>
+              <View>
+                <Text style={styles.statContainer__contentHeaderText}>
+                  Most Read Genre
+                </Text>
+                <Text style={styles.statContainer__contentSubText}>
+                  {(readingGoalStats && readingGoalStats.mostReadGenre?.name) ||
+                    "null"}
+                </Text>
+              </View>
             </View>
-            <View>
-              <Text style={styles.statContainer__contentHeaderText}>
-                Total Read Time
-              </Text>
-              <Text style={styles.statContainer__contentSubText}>
-                {readingGoalStats && readingGoalStats.totalReadTime}
-              </Text>
+
+            <View style={styles.statContainer__contentLayout}>
+              <View style={styles.statContainer__contentLogo}>
+                <Ionicons name="star" color={colors.primary} size={15} />
+              </View>
+              <View>
+                <Text style={styles.statContainer__contentHeaderText}>
+                  Average Rating
+                </Text>
+                <Text style={styles.statContainer__contentSubText}>
+                  {(readingGoalStats && readingGoalStats.averageRating) ||
+                    "null"}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.statContainer__contentLayout}>
+              <View style={styles.statContainer__contentLogo}>
+                <Ionicons name="time" color={colors.primary} size={15} />
+              </View>
+              <View>
+                <Text style={styles.statContainer__contentHeaderText}>
+                  Total Read Time
+                </Text>
+                <Text style={styles.statContainer__contentSubText}>
+                  {readingGoalStats && readingGoalStats.totalReadTime}
+                </Text>
+              </View>
             </View>
           </View>
         </View>
+        <ReadingGoalModal visible={goalModal} setVisible={setGoalModal} />
+        <GoalsDisplay visible={goalListModal} setVisible={setGoalListModal} />
       </View>
-      <ReadingGoalModal visible={goalModal} setVisible={setGoalModal} />
-      <GoalsDisplay visible={goalListModal} setVisible={setGoalListModal} />
-    </View>
+    </PatternScreen>
   );
 }
 

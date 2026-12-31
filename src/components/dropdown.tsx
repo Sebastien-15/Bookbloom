@@ -14,8 +14,6 @@ import { Bookshelf, Genre, OptionItem } from "../database/utils/types";
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 
-
-
 export default function Dropdown({
   multi = true,
   label,
@@ -73,7 +71,6 @@ export default function Dropdown({
 
       const displayString = updatedList.map((i) => i.value).join(", ");
       onSelect(updatedList, displayString);
-      console.log(selectedList);
     }
   };
 

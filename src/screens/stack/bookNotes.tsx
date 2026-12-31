@@ -14,6 +14,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import ViewNoteModal from "../../components/viewNoteModal";
 import { useGlobalModal } from "../../components/confirmationModal";
 import { Image } from "expo-image";
+import PatternScreen from "../../components/patternScreen";
 
 export default function BookNotes() {
   const { colors } = useThemeProvider();
@@ -66,159 +67,164 @@ export default function BookNotes() {
     });
   };
   return (
-    <View
-      style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
-    >
-      <MarqueeText
-        style={styles.notePageContainer__MainText}
-        containerStyle={{ alignSelf: "flex-start" }}
-        maxWidth={350}
+    <PatternScreen style={{ width: "100%", height: "100%" }}>
+      <View
+        style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
       >
-        {currentBook.title}
-      </MarqueeText>
-      <View style={{ width: "100%", height: "80%" }}>
-        {bookNotes.length ? (
-          <FlatList
-            style={{ maxHeight: "100%" }}
-            contentContainerStyle={{ rowGap: 20 }}
-            data={bookNotes}
-            renderItem={({ item, index }) => (
-              <Pressable
-                onLongPress={() => {
-                  setSelect(true);
-                  selectedNotes.push(item.id);
-                }}
-                onPress={() => {
-                  select ? handleNoteSelection(item.id) : handleNotePress(item);
-                }}
-                key={index}
-                style={({ pressed }) => [
-                  styles.noteContainer__layout,
-                  {
-                    opacity: pressed ? 0.8 : 1,
-                    transform: [{ scale: pressed ? 0.95 : 1 }],
-                  },
-                ]}
-              >
-                <View style={{ rowGap: 10 }}>
-                  <View style={styles.noteContainer__dateLayout}>
-                    <Ionicons
-                      name="calendar"
-                      color={colors.primaryDark}
-                      size={20}
-                    />
-                    <Text style={styles.noteContainer__dateText}>
-                      {dateString(item.registration_date)}
+        <MarqueeText
+          style={styles.notePageContainer__MainText}
+          containerStyle={{ alignSelf: "flex-start" }}
+          maxWidth={350}
+        >
+          {currentBook.title}
+        </MarqueeText>
+        <View style={{ width: "100%", height: "80%" }}>
+          {bookNotes.length ? (
+            <FlatList
+              style={{ maxHeight: "100%" }}
+              contentContainerStyle={{ rowGap: 20 }}
+              data={bookNotes}
+              renderItem={({ item, index }) => (
+                <Pressable
+                  onLongPress={() => {
+                    setSelect(true);
+                    selectedNotes.push(item.id);
+                  }}
+                  onPress={() => {
+                    select
+                      ? handleNoteSelection(item.id)
+                      : handleNotePress(item);
+                  }}
+                  key={index}
+                  style={({ pressed }) => [
+                    styles.noteContainer__layout,
+                    {
+                      opacity: pressed ? 0.8 : 1,
+                      transform: [{ scale: pressed ? 0.95 : 1 }],
+                    },
+                  ]}
+                >
+                  <View style={{ rowGap: 10 }}>
+                    <View style={styles.noteContainer__dateLayout}>
+                      <Ionicons
+                        name="calendar"
+                        color={colors.primaryDark}
+                        size={20}
+                      />
+                      <Text style={styles.noteContainer__dateText}>
+                        {dateString(item.registration_date)}
+                      </Text>
+                    </View>
+                    <Text
+                      style={styles.noteContainer__title}
+                      numberOfLines={2}
+                      ellipsizeMode="tail"
+                    >
+                      {item.title}
                     </Text>
                   </View>
-                  <Text
-                    style={styles.noteContainer__title}
-                    numberOfLines={2}
-                    ellipsizeMode="tail"
-                  >
-                    {item.title}
-                  </Text>
-                </View>
-                {select ? (
-                  <View
-                    style={[
-                      styles.radio,
-                      item.id
-                        ? selectedNotes.includes(item.id) && styles.radioActive
-                        : {},
-                    ]}
-                  >
-                    {item.id && selectedNotes.includes(item.id) && (
-                      <View style={styles.dot} />
-                    )}
-                  </View>
-                ) : (
-                  <Ionicons name="arrow-forward" color={colors.text} />
-                )}
-              </Pressable>
-            )}
-            keyExtractor={(item, index) => String(index)}
-          />
-        ) : (
-          <View
-            style={[
-              {
-                height: "100%",
-                width: "100%",
-                justifyContent: "center",
-                alignItems: "center",
-              },
-            ]}
-          >
-            <Image
-              source={require("../../../assets/empty_notes.svg")}
-              style={styles.image}
-              contentFit="contain"
+                  {select ? (
+                    <View
+                      style={[
+                        styles.radio,
+                        item.id
+                          ? selectedNotes.includes(item.id) &&
+                            styles.radioActive
+                          : {},
+                      ]}
+                    >
+                      {item.id && selectedNotes.includes(item.id) && (
+                        <View style={styles.dot} />
+                      )}
+                    </View>
+                  ) : (
+                    <Ionicons name="arrow-forward" color={colors.text} />
+                  )}
+                </Pressable>
+              )}
+              keyExtractor={(item, index) => String(index)}
             />
-            <View style={styles.container__layout}>
-              <Text style={styles.container__primaryText}>No notes</Text>
-              <Text style={styles.container__secondaryText}>
-                Looks like you have not created any notes for this book.
-              </Text>
+          ) : (
+            <View
+              style={[
+                {
+                  height: "100%",
+                  width: "100%",
+                  justifyContent: "center",
+                  alignItems: "center",
+                },
+              ]}
+            >
+              <Image
+                source={require("../../../assets/empty_notes.svg")}
+                style={styles.image}
+                contentFit="contain"
+              />
+              <View style={styles.container__layout}>
+                <Text style={styles.container__primaryText}>No notes</Text>
+                <Text style={styles.container__secondaryText}>
+                  Looks like you have not created any notes for this book.
+                </Text>
+              </View>
             </View>
-          </View>
-        )}
-      </View>
-      <View
-        style={{
-          width: "100%",
-          justifyContent: "space-between",
-          flexDirection: "row",
-        }}
-      >
-        <Button
-          style={select ? { width: "47.5%" } : undefined}
-          text={
-            select
-              ? `Delete ${selectedNotes.length} ${selectedNotes.length > 1 ? "Notes" : "Note"}`
-              : "Add New Note"
-          }
-          onPress={() => {
-            select
-              ? showConfirm({
-                  title: `Delete ${selectedNotes.length} ${selectedNotes.length > 1 ? "Notes" : "Note"}?`,
-                  message: `Are you sure you want to delete ${selectedNotes.length} ${selectedNotes.length > 1 ? "notes" : "note"}. This cannot be undone.`,
-                  onConfirm: handleMultiDelete,
-                })
-              : setAddNote(true);
+          )}
+        </View>
+        <View
+          style={{
+            width: "100%",
+            justifyContent: "space-between",
+            flexDirection: "row",
           }}
-          icon={
-            select ? (
-              <Ionicons name="trash" color={colors.white} size={20} />
-            ) : null
-          }
-        />
-        {select && (
+        >
           <Button
-            text={"Cancel"}
-            iconShown={false}
-            style={{
-              width: "47.5%",
-              backgroundColor: colors.card_2,
-              borderWidth: 0.5,
-              borderColor: colors.border,
-            }}
+            style={select ? { width: "47.5%" } : undefined}
+            text={
+              select
+                ? `Delete ${selectedNotes.length} ${selectedNotes.length > 1 ? "Notes" : "Note"}`
+                : "Add New Note"
+            }
             onPress={() => {
-              setSelect(false);
-              setSelectedNotes([]);
+              select
+                ? showConfirm({
+                    title: `Delete ${selectedNotes.length} ${selectedNotes.length > 1 ? "Notes" : "Note"}?`,
+                    message: `Are you sure you want to delete ${selectedNotes.length} ${selectedNotes.length > 1 ? "notes" : "note"}. This cannot be undone.`,
+                    onConfirm: handleMultiDelete,
+                  })
+                : setAddNote(true);
             }}
-            textColor={colors.primary}
-            icon={<Ionicons name="trash" color={colors.primary} size={20} />}
+            icon={
+              select ? (
+                <Ionicons name="trash" color={colors.white} size={20} />
+              ) : null
+            }
           />
-        )}
+          {select && (
+            <Button
+              text={"Cancel"}
+              iconShown={false}
+              style={{
+                width: "47.5%",
+                backgroundColor: colors.card_2,
+                borderWidth: 0.5,
+                borderColor: colors.border,
+              }}
+              onPress={() => {
+                setSelect(false);
+                setSelectedNotes([]);
+              }}
+              textColor={colors.primary}
+              icon={<Ionicons name="trash" color={colors.primary} size={20} />}
+            />
+          )}
+        </View>
+        <AddNoteModal visible={addNote} setVisible={setAddNote} />
+        <ViewNoteModal
+          visible={viewNote}
+          setVisible={setViewNote}
+          note={currentNote}
+        />
       </View>
-      <AddNoteModal visible={addNote} setVisible={setAddNote} />
-      <ViewNoteModal
-        visible={viewNote}
-        setVisible={setViewNote}
-        note={currentNote}
-      />
-    </View>
+    </PatternScreen>
   );
 }
 

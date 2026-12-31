@@ -27,6 +27,7 @@ import { useThemeProvider } from "../../database/controllers/ThemeController/the
 import { ColorPalette } from "../../database/controllers/ThemeController/colors";
 import { test } from "../../themes";
 import { formatDate, formatDateDB } from "../../../utils/stringToDate";
+import PatternScreen from "../../components/patternScreen";
 
 export default function AddBookManual({ navigation }: any) {
   const { colors } = useThemeProvider();
@@ -168,329 +169,340 @@ export default function AddBookManual({ navigation }: any) {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
-    >
-      <ScrollView
-        style={{ width: "100%", maxHeight: "85%" }}
-        contentContainerStyle={{ rowGap: 25, paddingBottom: 20 }}
+    <PatternScreen style={{ width: "100%", height: "100%" }}>
+      <KeyboardAvoidingView
+        style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
       >
-        {/* Information card */}
-        <View style={styles.Container__layout}>
-          <View style={styles.Container__itemLayout}>
-            {book.image_path ? (
-              <Pressable
-                style={({ pressed }) => [
-                  [styles.Container__image],
-                  {
-                    opacity: pressed ? 0.8 : loading ? 0.8 : 1,
-                    transform: [{ scale: pressed ? 0.95 : 1 }],
-                  },
-                ]}
-                onPress={() => saveBookCover(updateField, book.image_path)}
-              >
-                <Image
-                  source={{ uri: book.image_path }}
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    borderRadius: 10,
-                    backgroundColor: "#e1e4e8",
-                  }}
-                />
-              </Pressable>
-            ) : (
-              <Pressable
-                style={({ pressed }) => [
-                  [styles.Container__image],
-                  {
-                    opacity: pressed ? 0.8 : loading ? 0.8 : 1,
-                    transform: [{ scale: pressed ? 0.95 : 1 }],
-                  },
-                ]}
-                onPress={() => saveBookCover(updateField, book.image_path)}
-              >
-                <Ionicons
-                  name="camera-outline"
-                  color={colors.primary}
-                  size={32}
-                />
-                <Text style={styles.Container__imageText}>Add Cover</Text>
-              </Pressable>
-            )}
-            <View style={styles.Container__inputsContainerLayout}>
-              <View style={styles.inputContainer__layout}>
-                <Text style={styles.input__label}>
-                  Title
-                  <Text
-                    style={{ position: "relative", bottom: 10, color: "red" }}
-                  >
-                    *
-                  </Text>
-                </Text>
-                <TextInput
-                  placeholderTextColor={colors.text}
-                  style={styles.input}
-                  placeholder="Enter book title"
-                  onChangeText={(text) => updateField("title", text)}
-                  value={book.title}
-                />
-              </View>
-
-              <View style={styles.inputContainer__layout}>
-                <Text style={styles.input__label}>
-                  Author(s)
-                  <Text
-                    style={{ position: "relative", bottom: 10, color: "red" }}
-                  >
-                    *
-                  </Text>
-                </Text>
-                <TextInput
-                  placeholderTextColor={colors.text}
-                  style={styles.input}
-                  placeholder="e.g. Pierce Brown"
-                  onChangeText={(text) => updateField("author", text)}
-                  value={book.author}
-                />
-              </View>
-
-              <View style={styles.inputContainer__layout}>
-                <Text style={styles.input__label}>
-                  Genre
-                  <Text
-                    style={{ position: "relative", bottom: 10, color: "red" }}
-                  >
-                    *
-                  </Text>
-                </Text>
-                <Dropdown
-                  label="Select Genres"
-                  value={genreState.text}
-                  selectedList={genreState.selectedList}
-                  dataList={genres}
-                  onSelect={(selected, displayString) => {
-                    setGenreState({
-                      text: displayString,
-                      selectedList: selected,
-                    });
-
-                    updateField("genres", selected);
-                  }}
-                />
-              </View>
-            </View>
-          </View>
-        </View>
-        {/* ---> */}
-
-        {/* Additional details card */}
-        <View style={styles.Container__layout}>
-          <View
-            style={[
-              styles.Container__inputsContainerLayout,
-              {
-                width: "100%",
-                flexDirection: "row",
-                justifyContent: "space-between",
-              },
-            ]}
-          >
-            <View style={[styles.inputContainer__layout, { width: "47.5%" }]}>
-              <Text style={styles.input__label}>
-                Publication Year
-                <Text
-                  style={{ position: "relative", bottom: 10, color: "red" }}
+        <ScrollView
+          style={{ width: "100%", maxHeight: "85%" }}
+          contentContainerStyle={{ rowGap: 25, paddingBottom: 20 }}
+        >
+          {/* Information card */}
+          <View style={styles.Container__layout}>
+            <View style={styles.Container__itemLayout}>
+              {book.image_path ? (
+                <Pressable
+                  style={({ pressed }) => [
+                    [styles.Container__image],
+                    {
+                      opacity: pressed ? 0.8 : loading ? 0.8 : 1,
+                      transform: [{ scale: pressed ? 0.95 : 1 }],
+                    },
+                  ]}
+                  onPress={() => saveBookCover(updateField, book.image_path)}
                 >
-                  *
-                </Text>
-              </Text>
-              <Text
-                style={styles.input}
-                onPress={() => setShowDatePicker(true)}
-              >
-                {formatDate(publicationDate)}
-              </Text>
-              {Platform.OS === "ios" ? (
-                <Modal
-                  transparent
-                  animationType="fade"
-                  visible={showDatePicker}
-                  onRequestClose={() => setShowDatePicker(false)}
-                >
-                  <View style={styles.modalOverlay}>
-                    <Pressable
-                      style={StyleSheet.absoluteFill}
-                      onPress={() => setShowDatePicker(false)}
-                    />
-
-                    <View style={styles.datePickerModal}>
-                      <Text style={styles.modalTitle}>Select Start Date</Text>
-
-                      <DateTimePicker
-                        value={publicationDate}
-                        mode="date"
-                        display="inline"
-                        maximumDate={new Date()}
-                        themeVariant={colors.mode == "dark" ? "light" : "dark"}
-                        accentColor={colors.primary}
-                        onChange={(event, selectedDate) => {
-                          if (selectedDate) {
-                            setPublicationDate(selectedDate);
-                          }
-                        }}
-                      />
-
-                      <Button
-                        onPress={() => setShowDatePicker(false)}
-                        text="Done"
-                        iconShown={false}
-                      />
-                    </View>
-                  </View>
-                </Modal>
-              ) : (
-                showDatePicker && (
-                  <DateTimePicker
-                    value={publicationDate}
-                    mode="date"
-                    display="default"
-                    maximumDate={new Date()}
-                    onChange={(event, selectedDate) => {
-                      setShowDatePicker(false);
-
-                      if (event.type === "set" && selectedDate) {
-                        setPublicationDate(selectedDate);
-                      }
+                  <Image
+                    source={{ uri: book.image_path }}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: 10,
+                      backgroundColor: "#e1e4e8",
                     }}
                   />
-                )
+                </Pressable>
+              ) : (
+                <Pressable
+                  style={({ pressed }) => [
+                    [styles.Container__image],
+                    {
+                      opacity: pressed ? 0.8 : loading ? 0.8 : 1,
+                      transform: [{ scale: pressed ? 0.95 : 1 }],
+                    },
+                  ]}
+                  onPress={() => saveBookCover(updateField, book.image_path)}
+                >
+                  <Ionicons
+                    name="camera-outline"
+                    color={colors.primary}
+                    size={32}
+                  />
+                  <Text style={styles.Container__imageText}>Add Cover</Text>
+                </Pressable>
               )}
-            </View>
+              <View style={styles.Container__inputsContainerLayout}>
+                <View style={styles.inputContainer__layout}>
+                  <Text style={styles.input__label}>
+                    Title
+                    <Text
+                      style={{ position: "relative", bottom: 10, color: "red" }}
+                    >
+                      *
+                    </Text>
+                  </Text>
+                  <TextInput
+                    placeholderTextColor={colors.text}
+                    style={styles.input}
+                    placeholder="Enter book title"
+                    onChangeText={(text) => updateField("title", text)}
+                    value={book.title}
+                  />
+                </View>
 
-            <View style={[styles.inputContainer__layout, { width: "47.5%" }]}>
-              <Text style={styles.input__label}>
-                Total Page Count
-                <Text
-                  style={{ position: "relative", bottom: 10, color: "red" }}
-                >
-                  *
-                </Text>
-              </Text>
-              <TextInput
-                placeholderTextColor={colors.text}
-                style={styles.input}
-                placeholder="e.g 205"
-                onChangeText={(text) => updateField("pageCount", text)}
-                value={book.pageCount ? String(book.pageCount) : ""}
-                inputMode="numeric"
-              />
+                <View style={styles.inputContainer__layout}>
+                  <Text style={styles.input__label}>
+                    Author(s)
+                    <Text
+                      style={{ position: "relative", bottom: 10, color: "red" }}
+                    >
+                      *
+                    </Text>
+                  </Text>
+                  <TextInput
+                    placeholderTextColor={colors.text}
+                    style={styles.input}
+                    placeholder="e.g. Pierce Brown"
+                    onChangeText={(text) => updateField("author", text)}
+                    value={book.author}
+                  />
+                </View>
+
+                <View style={styles.inputContainer__layout}>
+                  <Text style={styles.input__label}>
+                    Genre
+                    <Text
+                      style={{ position: "relative", bottom: 10, color: "red" }}
+                    >
+                      *
+                    </Text>
+                  </Text>
+                  <Dropdown
+                    label="Select Genres"
+                    value={genreState.text}
+                    selectedList={genreState.selectedList}
+                    dataList={genres}
+                    onSelect={(selected, displayString) => {
+                      setGenreState({
+                        text: displayString,
+                        selectedList: selected,
+                      });
+
+                      updateField("genres", selected);
+                    }}
+                  />
+                </View>
+              </View>
             </View>
           </View>
-        </View>
-        {/* ---> */}
+          {/* ---> */}
 
-        {/* Ratings and bookshelf card */}
-        <View style={styles.Container__layout}>
-          <Text style={styles.container__headerText}>Ratings & Bookshelf</Text>
-          <View
-            style={[styles.Container__inputsContainerLayout, { width: "100%" }]}
-          >
+          {/* Additional details card */}
+          <View style={styles.Container__layout}>
             <View
-              style={{
-                width: "100%",
-                flexDirection: "row",
-                columnGap: "10%",
-                alignItems: "center",
-              }}
+              style={[
+                styles.Container__inputsContainerLayout,
+                {
+                  width: "100%",
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                },
+              ]}
             >
-              <View style={[styles.inputContainer__layout, { width: "45%" }]}>
-                <Text style={styles.input__label}>Public Rating</Text>
-                <Text style={[styles.input__labelSubText, { height: 30 }]}>
-                  Average rating from other readers
+              <View style={[styles.inputContainer__layout, { width: "47.5%" }]}>
+                <Text style={styles.input__label}>
+                  Publication Year
+                  <Text
+                    style={{ position: "relative", bottom: 10, color: "red" }}
+                  >
+                    *
+                  </Text>
                 </Text>
-                <TextInput
-                  placeholderTextColor={colors.text}
-                  style={styles.input}
-                  placeholder="e.g: 4.5"
-                  keyboardType="decimal-pad"
-                  inputMode="numeric"
-                  onChangeText={(text) => updateField("public_rating", text)}
-                  value={String(book?.public_rating)}
-                />
-              </View>
-
-              <View style={[styles.inputContainer__layout, { width: "45%" }]}>
-                <Text style={styles.input__label}>Your Rating</Text>
-                <Text style={[styles.input__labelSubText, { height: 30 }]}>
-                  Your personal rating
-                </Text>
-                <TextInput
-                  placeholderTextColor={colors.text}
-                  style={styles.input}
-                  placeholder="e.g: 4.5"
-                  onChangeText={(text) => updateField("personal_rating", text)}
-                  value={String(book?.personal_rating)}
-                  inputMode="numeric"
-                />
-              </View>
-            </View>
-
-            <View style={styles.inputContainer__layout}>
-              <Text style={styles.input__label}>Bookshelf</Text>
-              <Dropdown
-                multi={false}
-                label="Select a bookshelf"
-                value={bookshelfState.text}
-                selectedList={bookshelfState.selectedShelf}
-                dataList={bookshelves}
-                onSelect={(selected, displayString) => {
-                  setBookshelfState({
-                    text: displayString,
-                    selectedShelf: selected,
-                  });
-
-                  updateField("bookshelfId", selected[0]?._id);
-                }}
-              />
-            </View>
-
-            <View style={styles.inputContainer__layout}>
-              <Text style={styles.input__label}>
-                Synopsis
                 <Text
-                  style={{ position: "relative", bottom: 10, color: "red" }}
+                  style={styles.input}
+                  onPress={() => setShowDatePicker(true)}
                 >
-                  *
+                  {formatDate(publicationDate)}
                 </Text>
-              </Text>
-              <Text style={styles.input__labelSubText}>
-                Add a short description or summary of the book
-              </Text>
-              <TextInput
-                placeholderTextColor={colors.text}
-                style={[styles.input, { height: 500 }]}
-                placeholder="e.g 205"
-                multiline={true}
-                textAlignVertical="top"
-                onChangeText={(text) => updateField("synopsis", text)}
-                value={book.synopsis ? String(book.synopsis) : ""}
-              />
+                {Platform.OS === "ios" ? (
+                  <Modal
+                    transparent
+                    animationType="fade"
+                    visible={showDatePicker}
+                    onRequestClose={() => setShowDatePicker(false)}
+                  >
+                    <View style={styles.modalOverlay}>
+                      <Pressable
+                        style={StyleSheet.absoluteFill}
+                        onPress={() => setShowDatePicker(false)}
+                      />
+
+                      <View style={styles.datePickerModal}>
+                        <Text style={styles.modalTitle}>Select Start Date</Text>
+
+                        <DateTimePicker
+                          value={publicationDate}
+                          mode="date"
+                          display="inline"
+                          maximumDate={new Date()}
+                          themeVariant={
+                            colors.mode == "dark" ? "light" : "dark"
+                          }
+                          accentColor={colors.primary}
+                          onChange={(event, selectedDate) => {
+                            if (selectedDate) {
+                              setPublicationDate(selectedDate);
+                            }
+                          }}
+                        />
+
+                        <Button
+                          onPress={() => setShowDatePicker(false)}
+                          text="Done"
+                          iconShown={false}
+                        />
+                      </View>
+                    </View>
+                  </Modal>
+                ) : (
+                  showDatePicker && (
+                    <DateTimePicker
+                      value={publicationDate}
+                      mode="date"
+                      display="default"
+                      maximumDate={new Date()}
+                      onChange={(event, selectedDate) => {
+                        setShowDatePicker(false);
+
+                        if (event.type === "set" && selectedDate) {
+                          setPublicationDate(selectedDate);
+                        }
+                      }}
+                    />
+                  )
+                )}
+              </View>
+
+              <View style={[styles.inputContainer__layout, { width: "47.5%" }]}>
+                <Text style={styles.input__label}>
+                  Total Page Count
+                  <Text
+                    style={{ position: "relative", bottom: 10, color: "red" }}
+                  >
+                    *
+                  </Text>
+                </Text>
+                <TextInput
+                  placeholderTextColor={colors.text}
+                  style={styles.input}
+                  placeholder="e.g 205"
+                  onChangeText={(text) => updateField("pageCount", text)}
+                  value={book.pageCount ? String(book.pageCount) : ""}
+                  inputMode="numeric"
+                />
+              </View>
             </View>
           </View>
-        </View>
-        {/* ---> */}
-      </ScrollView>
-      <Button
-        text="Save Book"
-        iconShown={false}
-        loading={loading}
-        onPress={handleSubmit}
-        disable={disableCheklist()}
-      />
-    </KeyboardAvoidingView>
+          {/* ---> */}
+
+          {/* Ratings and bookshelf card */}
+          <View style={styles.Container__layout}>
+            <Text style={styles.container__headerText}>
+              Ratings & Bookshelf
+            </Text>
+            <View
+              style={[
+                styles.Container__inputsContainerLayout,
+                { width: "100%" },
+              ]}
+            >
+              <View
+                style={{
+                  width: "100%",
+                  flexDirection: "row",
+                  columnGap: "10%",
+                  alignItems: "center",
+                }}
+              >
+                <View style={[styles.inputContainer__layout, { width: "45%" }]}>
+                  <Text style={styles.input__label}>Public Rating</Text>
+                  <Text style={[styles.input__labelSubText, { height: 30 }]}>
+                    Average rating from other readers
+                  </Text>
+                  <TextInput
+                    placeholderTextColor={colors.text}
+                    style={styles.input}
+                    placeholder="e.g: 4.5"
+                    keyboardType="decimal-pad"
+                    inputMode="numeric"
+                    onChangeText={(text) => updateField("public_rating", text)}
+                    value={String(book?.public_rating)}
+                  />
+                </View>
+
+                <View style={[styles.inputContainer__layout, { width: "45%" }]}>
+                  <Text style={styles.input__label}>Your Rating</Text>
+                  <Text style={[styles.input__labelSubText, { height: 30 }]}>
+                    Your personal rating
+                  </Text>
+                  <TextInput
+                    placeholderTextColor={colors.text}
+                    style={styles.input}
+                    placeholder="e.g: 4.5"
+                    onChangeText={(text) =>
+                      updateField("personal_rating", text)
+                    }
+                    value={String(book?.personal_rating)}
+                    inputMode="numeric"
+                  />
+                </View>
+              </View>
+
+              <View style={styles.inputContainer__layout}>
+                <Text style={styles.input__label}>Bookshelf</Text>
+                <Dropdown
+                  multi={false}
+                  label="Select a bookshelf"
+                  value={bookshelfState.text}
+                  selectedList={bookshelfState.selectedShelf}
+                  dataList={bookshelves}
+                  onSelect={(selected, displayString) => {
+                    setBookshelfState({
+                      text: displayString,
+                      selectedShelf: selected,
+                    });
+
+                    updateField("bookshelfId", selected[0]?._id);
+                  }}
+                />
+              </View>
+
+              <View style={styles.inputContainer__layout}>
+                <Text style={styles.input__label}>
+                  Synopsis
+                  <Text
+                    style={{ position: "relative", bottom: 10, color: "red" }}
+                  >
+                    *
+                  </Text>
+                </Text>
+                <Text style={styles.input__labelSubText}>
+                  Add a short description or summary of the book
+                </Text>
+                <TextInput
+                  placeholderTextColor={colors.text}
+                  style={[styles.input, { height: 500 }]}
+                  placeholder="e.g 205"
+                  multiline={true}
+                  textAlignVertical="top"
+                  onChangeText={(text) => updateField("synopsis", text)}
+                  value={book.synopsis ? String(book.synopsis) : ""}
+                />
+              </View>
+            </View>
+          </View>
+          {/* ---> */}
+        </ScrollView>
+        <Button
+          text="Save Book"
+          iconShown={false}
+          loading={loading}
+          onPress={handleSubmit}
+          disable={disableCheklist()}
+        />
+      </KeyboardAvoidingView>
+    </PatternScreen>
   );
 }
 

@@ -8,65 +8,69 @@ import { useBookshelfUiContext } from "../database/controllers/BookshelfControll
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 import { test } from "../themes";
+import PatternScreen from "../components/patternScreen";
 
 export default function BookShelvesScreen({ navigation }: any) {
   const { colors } = useThemeProvider();
   const styles = createStyles(colors);
   const { bookshelves } = useBookshelfUiContext();
   return bookshelves.length ? (
-    <View
-      style={[
-        test.styles.centerContainer,
-        {
-          justifyContent: "flex-start",
-          paddingTop: 5,
-          backgroundColor: colors.background,
-        },
-      ]}
-    >
-      {/* <SearchBar placeholderText="Search your bookshelves..." /> */}
-      <FlatList
-        style={styles.flatlist}
-        contentContainerStyle={styles.flatlist__contentLayout}
-        data={bookshelves}
-        renderItem={({ item }) => (
-          <BookShelveCard navigation={navigation} bookshelf={item} />
-        )}
-        keyExtractor={(item) => String(item._id)}
-      />
-      <Button
-        text="Create New Bookshelf"
-        onPress={() => navigation.navigate("AddBookshelf")}
-      />
-    </View>
-  ) : (
-    <View
-      style={[
-        test.styles.centerContainer,
-        { backgroundColor: colors.background },
-      ]}
-    >
-      <Image
-        source={require("../../assets/empty_bookshelves.svg")}
-        style={styles.image}
-        contentFit="contain"
-      />
-      <View style={styles.container__layout}>
-        <Text style={styles.container__primaryText}>
-          You don't have any bookshelves
-        </Text>
-        <Text style={styles.container__secondaryText}>
-          Create your first bookshelf and start organizing your many different
-          dream worlds.
-        </Text>
+    <PatternScreen style={{ width: "100%", height: "100%" }}>
+      <View
+        style={[
+          test.styles.centerContainer,
+          {
+            justifyContent: "flex-start",
+            paddingTop: 5,
+          },
+        ]}
+      >
+        {/* <SearchBar placeholderText="Search your bookshelves..." /> */}
+        <FlatList
+          style={styles.flatlist}
+          contentContainerStyle={styles.flatlist__contentLayout}
+          data={bookshelves}
+          renderItem={({ item }) => (
+            <BookShelveCard navigation={navigation} bookshelf={item} />
+          )}
+          keyExtractor={(item) => String(item._id)}
+        />
+        <Button
+          text="Create New Bookshelf"
+          onPress={() => navigation.navigate("AddBookshelf")}
+        />
       </View>
-      <Button
-        text="Create New Bookshelf"
-        onPress={() => {
-          navigation.navigate("AddBookshelf");
-        }}
-      />
-    </View>
+    </PatternScreen>
+  ) : (
+    <PatternScreen style={{ width: "100%", height: "100%" }}>
+      <View
+        style={[
+          test.styles.centerContainer,
+          { backgroundColor: colors.background },
+        ]}
+      >
+        <Image
+          source={require("../../assets/empty_bookshelves.svg")}
+          style={styles.image}
+          contentFit="contain"
+        />
+        <View style={styles.container__layout}>
+          <Text style={styles.container__primaryText}>
+            You don't have any bookshelves
+          </Text>
+          <Text style={styles.container__secondaryText}>
+            Create your first bookshelf and start organizing your many different
+            dream worlds.
+          </Text>
+        </View>
+        <Button
+          text="Create New Bookshelf"
+          onPress={() => {
+            navigation.navigate("AddBookshelf");
+          }}
+        />
+      </View>
+    </PatternScreen>
   );
 }
 

@@ -19,6 +19,7 @@ import { saveBookshelfCover } from "../../../utils/saveBookshelfCover";
 import { ColorPalette } from "../../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../../database/controllers/ThemeController/themeProvider";
 import { Platform } from "expo";
+import PatternScreen from "../../components/patternScreen";
 
 export default function AddBookshelf({ navigation }: any) {
   const { colors } = useThemeProvider();
@@ -78,110 +79,118 @@ export default function AddBookshelf({ navigation }: any) {
     }
   }, [edit, navigationOption]);
   return (
-    <KeyboardAvoidingView
-      style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
-    >
-      <View style={styles.contentContainer__layout}>
-        {!bookshelf?.image_path ? (
-          <Pressable
-            onPress={() =>
-              saveBookshelfCover(updateField, bookshelf.image_path)
-            }
-            style={({ pressed }) => [
-              [styles.image],
-              {
-                opacity: pressed ? 0.8 : loading ? 0.8 : 1,
-                transform: [{ scale: pressed ? 0.95 : 1 }],
-              },
-            ]}
-          >
-            <Ionicons name="camera-outline" color={colors.primary} size={32} />
-            <Text style={styles.imageText}>Add Cover</Text>
-          </Pressable>
-        ) : (
-          <Pressable
-            onPress={() =>
-              saveBookshelfCover(updateField, bookshelf.image_path)
-            }
-            style={({ pressed }) => [
-              [styles.image],
-              {
-                opacity: pressed ? 0.8 : loading ? 0.8 : 1,
-                transform: [{ scale: pressed ? 0.95 : 1 }],
-              },
-            ]}
-          >
-            <Image
-              source={{ uri: bookshelf.image_path }}
-              style={[styles.image, { width: "100%", height: "100%" }]}
-            />
-          </Pressable>
-        )}
-        <View style={styles.container__layout}>
-          <View style={styles.inputContainer__layout}>
-            <Text style={styles.input__label}>
-              Bookshelf Name
-              <Text style={{ position: "relative", bottom: 10, color: "red" }}>
-                *
+    <PatternScreen style={{ width: "100%", height: "100%" }}>
+      <KeyboardAvoidingView
+        style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+      >
+        <View style={styles.contentContainer__layout}>
+          {!bookshelf?.image_path ? (
+            <Pressable
+              onPress={() =>
+                saveBookshelfCover(updateField, bookshelf.image_path)
+              }
+              style={({ pressed }) => [
+                [styles.image],
+                {
+                  opacity: pressed ? 0.8 : loading ? 0.8 : 1,
+                  transform: [{ scale: pressed ? 0.95 : 1 }],
+                },
+              ]}
+            >
+              <Ionicons
+                name="camera-outline"
+                color={colors.primary}
+                size={32}
+              />
+              <Text style={styles.imageText}>Add Cover</Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={() =>
+                saveBookshelfCover(updateField, bookshelf.image_path)
+              }
+              style={({ pressed }) => [
+                [styles.image],
+                {
+                  opacity: pressed ? 0.8 : loading ? 0.8 : 1,
+                  transform: [{ scale: pressed ? 0.95 : 1 }],
+                },
+              ]}
+            >
+              <Image
+                source={{ uri: bookshelf.image_path }}
+                style={[styles.image, { width: "100%", height: "100%" }]}
+              />
+            </Pressable>
+          )}
+          <View style={styles.container__layout}>
+            <View style={styles.inputContainer__layout}>
+              <Text style={styles.input__label}>
+                Bookshelf Name
+                <Text
+                  style={{ position: "relative", bottom: 10, color: "red" }}
+                >
+                  *
+                </Text>
               </Text>
-            </Text>
-            <TextInput
-              placeholderTextColor={colors.text}
-              style={styles.input}
-              placeholder="e.g. Fantasy, To be read"
-              value={bookshelf.value || ""}
-              onChangeText={(text) => updateField("value", text)}
-            />
-          </View>
+              <TextInput
+                placeholderTextColor={colors.text}
+                style={styles.input}
+                placeholder="e.g. Fantasy, To be read"
+                value={bookshelf.value || ""}
+                onChangeText={(text) => updateField("value", text)}
+              />
+            </View>
 
-          <View style={styles.inputContainer__layout}>
-            <Text style={styles.input__label}>Description</Text>
-            <TextInput
-              placeholderTextColor={colors.text}
-              style={[styles.input, { height: 200 }]}
-              placeholder="e.g. Fantasy, To be read"
-              multiline={true}
-              textAlignVertical="top"
-              value={bookshelf.description || ""}
-              onChangeText={(text) => updateField("description", text)}
-            />
+            <View style={styles.inputContainer__layout}>
+              <Text style={styles.input__label}>Description</Text>
+              <TextInput
+                placeholderTextColor={colors.text}
+                style={[styles.input, { height: 200 }]}
+                placeholder="e.g. Fantasy, To be read"
+                multiline={true}
+                textAlignVertical="top"
+                value={bookshelf.description || ""}
+                onChangeText={(text) => updateField("description", text)}
+              />
+            </View>
           </View>
         </View>
-      </View>
-      <View style={{ width: "100%", flexDirection: "row", columnGap: "10%" }}>
-        <Button
-          text={edit ? "Edit Bookshelf" : "Create"}
-          iconShown={false}
-          loading={loading}
-          onPress={handleSubmit}
-          style={edit && { width: "45%" }}
-          disable={!bookshelf.value}
-        />
-        {edit && (
+        <View style={{ width: "100%", flexDirection: "row", columnGap: "10%" }}>
           <Button
-            text={"Delete Bookshelf"}
+            text={edit ? "Edit Bookshelf" : "Create"}
             iconShown={false}
-            textColor={colors.primary}
-            style={{
-              width: "45%",
-              borderWidth: 0.5,
-              borderColor: colors.border,
-              backgroundColor: colors.card_2,
-            }}
-            onPress={() =>
-              showConfirm({
-                title: "Delete Bookshelf?",
-                message:
-                  "Are you sure you want to delete this bookshelf? This action cannot be undone.",
-                onConfirm: handleDelete,
-              })
-            }
+            loading={loading}
+            onPress={handleSubmit}
+            style={edit && { width: "45%" }}
+            disable={!bookshelf.value}
           />
-        )}
-      </View>
-    </KeyboardAvoidingView>
+          {edit && (
+            <Button
+              text={"Delete Bookshelf"}
+              iconShown={false}
+              textColor={colors.primary}
+              style={{
+                width: "45%",
+                borderWidth: 0.5,
+                borderColor: colors.border,
+                backgroundColor: colors.card_2,
+              }}
+              onPress={() =>
+                showConfirm({
+                  title: "Delete Bookshelf?",
+                  message:
+                    "Are you sure you want to delete this bookshelf? This action cannot be undone.",
+                  onConfirm: handleDelete,
+                })
+              }
+            />
+          )}
+        </View>
+      </KeyboardAvoidingView>
+    </PatternScreen>
   );
 }
 
