@@ -169,7 +169,9 @@ export default function useBookContext() {
    * Convert a SQLite result row into a Book instance.
    */
   const mapRowToBook = (row: any): Book => {
-    const genres = parseJsonArray<Genre>(row.genres);
+    const genres = parseJsonArray<Genre>(row.genres).map(
+  (genre) => new Genre(genre._id, genre.value),
+);
     const readingEntries = parseJsonArray<ReadingEntry>(row.readingEntries);
 
     return new Book(
