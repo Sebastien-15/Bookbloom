@@ -18,9 +18,6 @@ export default function MainTabsLayout() {
       screenOptions={{
         tabBarActiveTintColor: colors.tabActive,
         tabBarInactiveTintColor: colors.tabInactive,
-        sceneStyle: {
-          backgroundColor: colors.background,
-        },
 
         tabBarStyle: {
           backgroundColor: colors.tabBackground,

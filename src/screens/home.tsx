@@ -18,6 +18,7 @@ import { useGlobalModal } from "../components/confirmationModal";
 import SimpleModal from "../components/simpleModal";
 import { useRoute } from "@react-navigation/native";
 import { stringToDate } from "../../utils/stringToDate";
+import PatternScreen from "../components/patternScreen";
 
 export default function HomeScreen({ navigation }: any) {
   const route = useRoute();
@@ -103,284 +104,285 @@ export default function HomeScreen({ navigation }: any) {
   };
 
   return bookCount ? (
-    <View
-      style={[
-        test.styles.centerContainer,
-        {
-          justifyContent: "flex-start",
-          paddingTop: 5,
-          backgroundColor: colors.background,
-        },
-      ]}
-    >
-      <SearchBar
-        placeholderText="Search for a book, author, or genre..."
-        onChangeText={handleSearch}
-        value={filters.search}
-      />
-      {!select ? (
-        <View style={styles.container__buttonContainer}>
-          <SortButton />
-          <FilterButton availableGenres={genres} />
-        </View>
-      ) : (
-        <View style={styles.container__buttonContainer}>
-          <Pressable
-            onPress={() => {
-              if (selectedBooks.length === booksList.length) {
-                setSelectedBooks([]);
-              } else {
-                setSelectedBooks(
-                  booksList
-                    .map((book) => book.id)
-                    .filter((id): id is number => id != null),
-                );
-              }
-            }}
-            style={({ pressed }) => [
-              [
-                styles.option,
-                selectedBooks.length === booksList.length &&
-                  styles.selectedOption,
-              ],
-              {
-                opacity: pressed ? 0.8 : 1,
-                transform: [{ scale: pressed ? 0.95 : 1 }],
-              },
-            ]}
-          >
-            <View
-              style={[
-                styles.radio,
-                selectedBooks.length === booksList.length && styles.radioActive,
-              ]}
-            >
-              {selectedBooks.length === booksList.length && (
-                <View style={styles.dot} />
-              )}
-            </View>
-            <Text style={styles.optionText}>Select All</Text>
-          </Pressable>
-          <Button
-            textColor={colors.text}
-            iconShown={false}
-            text="Cancel"
-            style={{
-              width: "40%",
-              backgroundColor: colors.card_2,
-              borderWidth: 0.5,
-              borderColor: colors.border,
-            }}
-            onPress={() => {
-              setSelectedBooks([]);
-              setSelect(false);
-            }}
-          />
-          <Button
-            text="Delete"
-            style={{ maxWidth: "25%" }}
-            icon={<Ionicons name="trash" color={colors.white} size={20} />}
-            onPress={handleMultiDelete}
-            disable={selectedBooks.length < 1}
-          />
-        </View>
-      )}
-      <SimpleModal
-        title="Select a Bookshelf"
-        visible={modalVisible}
-        setVisible={setModalVisible}
-      >
-        <View style={{ width: "100%", height: "70%" }}>
-          <FlatList
-            style={{ maxHeight: "100%" }}
-            contentContainerStyle={{ rowGap: 20 }}
-            data={bookshelves}
-            renderItem={({ item }) => (
-              <Pressable
-                onPress={() => {
-                  if (!bookshelf || bookshelf._id != item._id) {
-                    setBookshelf(item);
-                  } else {
-                    setBookshelf(undefined);
-                  }
-                }}
-                style={({ pressed }) => [
-                  {
-                    width: "100%",
-                    flexDirection: "row",
-                    columnGap: 10,
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: 15,
-                    borderRadius: 10,
-                  },
-                  {
-                    opacity: pressed ? 0.8 : 1,
-                    transform: [{ scale: pressed ? 0.95 : 1 }],
-                  },
-                  bookshelf && item._id
-                    ? bookshelf._id == item._id && {
-                        backgroundColor: colors.card_2,
-                      }
-                    : null,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.home__cardItemDescriptionMainText,
-                    { fontSize: 15 },
-                  ]}
-                >
-                  {item.value}
-                </Text>
-                <View
-                  style={[
-                    styles.radio,
-                    bookshelf && item._id
-                      ? bookshelf._id == item._id && styles.radioActive
-                      : null,
-                  ]}
-                >
-                  {bookshelf && item._id
-                    ? bookshelf._id == item._id && <View style={styles.dot} />
-                    : null}
-                </View>
-              </Pressable>
-            )}
-          />
-        </View>
-        <Button
-          text={
-            bookshelf ? `Add To ${bookshelf.value}` : "No bookshelf selected"
-          }
-          onPress={bookshelf && handleMultiAddToBookshelf}
-          iconShown={!!bookshelf}
-          disable={!bookshelf}
-        />
-      </SimpleModal>
-      {booksList.length ? (
-        <FlatList
-          ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
-          style={styles.flatlist}
-          numColumns={3}
-          columnWrapperStyle={{
+    <PatternScreen style={{ width: "100%", height: "100%" }}>
+      <View
+        style={[
+          test.styles.centerContainer,
+          {
             justifyContent: "flex-start",
-            gap: "12.5%",
-            paddingHorizontal: 10,
-          }}
-          data={booksList}
-          renderItem={({ item }) => (
+            paddingTop: 5,
+          },
+        ]}
+      >
+        <SearchBar
+          placeholderText="Search for a book, author, or genre..."
+          onChangeText={handleSearch}
+          value={filters.search}
+        />
+        {!select ? (
+          <View style={styles.container__buttonContainer}>
+            <SortButton />
+            <FilterButton availableGenres={genres} />
+          </View>
+        ) : (
+          <View style={styles.container__buttonContainer}>
             <Pressable
-              onLongPress={async () => {
-                await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setSelect(true);
-                handleBookSelection(item.id);
-              }}
               onPress={() => {
-                if (select) {
-                  handleBookSelection(item.id);
+                if (selectedBooks.length === booksList.length) {
+                  setSelectedBooks([]);
                 } else {
-                  handlePress(item);
+                  setSelectedBooks(
+                    booksList
+                      .map((book) => book.id)
+                      .filter((id): id is number => id != null),
+                  );
                 }
               }}
               style={({ pressed }) => [
-                styles.home_cardItemLayout,
+                [
+                  styles.option,
+                  selectedBooks.length === booksList.length &&
+                    styles.selectedOption,
+                ],
                 {
                   opacity: pressed ? 0.8 : 1,
                   transform: [{ scale: pressed ? 0.95 : 1 }],
                 },
               ]}
             >
-              {select && (
-                <View
-                  style={[
-                    styles.radio,
-                    item.id
-                      ? selectedBooks.includes(item.id) && styles.radioActive
+              <View
+                style={[
+                  styles.radio,
+                  selectedBooks.length === booksList.length &&
+                    styles.radioActive,
+                ]}
+              >
+                {selectedBooks.length === booksList.length && (
+                  <View style={styles.dot} />
+                )}
+              </View>
+              <Text style={styles.optionText}>Select All</Text>
+            </Pressable>
+            <Button
+              textColor={colors.text}
+              iconShown={false}
+              text="Cancel"
+              style={{
+                width: "40%",
+                backgroundColor: colors.card_2,
+                borderWidth: 0.5,
+                borderColor: colors.border,
+              }}
+              onPress={() => {
+                setSelectedBooks([]);
+                setSelect(false);
+              }}
+            />
+            <Button
+              text="Delete"
+              style={{ maxWidth: "25%" }}
+              icon={<Ionicons name="trash" color={colors.white} size={20} />}
+              onPress={handleMultiDelete}
+              disable={selectedBooks.length < 1}
+            />
+          </View>
+        )}
+        <SimpleModal
+          title="Select a Bookshelf"
+          visible={modalVisible}
+          setVisible={setModalVisible}
+        >
+          <View style={{ width: "100%", height: "70%" }}>
+            <FlatList
+              style={{ maxHeight: "100%" }}
+              contentContainerStyle={{ rowGap: 20 }}
+              data={bookshelves}
+              renderItem={({ item }) => (
+                <Pressable
+                  onPress={() => {
+                    if (!bookshelf || bookshelf._id != item._id) {
+                      setBookshelf(item);
+                    } else {
+                      setBookshelf(undefined);
+                    }
+                  }}
+                  style={({ pressed }) => [
+                    {
+                      width: "100%",
+                      flexDirection: "row",
+                      columnGap: 10,
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      padding: 15,
+                      borderRadius: 10,
+                    },
+                    {
+                      opacity: pressed ? 0.8 : 1,
+                      transform: [{ scale: pressed ? 0.95 : 1 }],
+                    },
+                    bookshelf && item._id
+                      ? bookshelf._id == item._id && {
+                          backgroundColor: colors.card_2,
+                        }
                       : null,
-                    { marginBottom: "10%" },
                   ]}
                 >
-                  {item.id
-                    ? selectedBooks.includes(item.id) && (
-                        <View style={styles.dot} />
-                      )
-                    : null}
-                </View>
+                  <Text
+                    style={[
+                      styles.home__cardItemDescriptionMainText,
+                      { fontSize: 15 },
+                    ]}
+                  >
+                    {item.value}
+                  </Text>
+                  <View
+                    style={[
+                      styles.radio,
+                      bookshelf && item._id
+                        ? bookshelf._id == item._id && styles.radioActive
+                        : null,
+                    ]}
+                  >
+                    {bookshelf && item._id
+                      ? bookshelf._id == item._id && <View style={styles.dot} />
+                      : null}
+                  </View>
+                </Pressable>
               )}
-              {!item.image_path ? (
-                <View style={styles.home__cardItemImage} />
-              ) : (
-                <Image
-                  source={{ uri: item.image_path }}
-                  style={styles.home__cardItemImage}
-                  contentFit="cover"
-                />
-              )}
-              <View style={styles.home__cardItemDescriptionLayout}>
-                <Text
-                  style={styles.home__cardItemDescriptionMainText}
-                  ellipsizeMode="tail"
-                  numberOfLines={1}
-                >
-                  {item.title}
-                </Text>
-                <Text
-                  style={styles.home__cardItemDescriptionSubText}
-                  ellipsizeMode="tail"
-                  numberOfLines={1}
-                >
-                  {item.author}
-                </Text>
-                <Text
-                  style={styles.home__cardItemDescriptionTimeText}
-                  ellipsizeMode="tail"
-                  numberOfLines={2}
-                >
-                  Added{" "}
-                  {stringToDate(item.registration_date) == 0
-                    ? "today"
-                    : stringToDate(item.registration_date) == 1
-                      ? "yesterday"
-                      : `${stringToDate(item.registration_date)} days ago`}
-                </Text>
-              </View>
-            </Pressable>
-          )}
-          keyExtractor={(item) => String(item.id)}
-        />
-      ) : (
-        <View
-          style={[
-            styles.flatlist,
-            { height: "75%", justifyContent: "center", alignItems: "center" },
-          ]}
-        >
-          <Image
-            source={require("../../assets/empty_search.svg")}
-            style={styles.image}
-            contentFit="contain"
-          />
-          <View style={styles.container__layout}>
-            <Text style={styles.container__primaryText}>
-              No result for your search query
-            </Text>
-            <Text style={styles.container__secondaryText}>
-              Looks like there are no book that match your current filters.
-            </Text>
+            />
           </View>
-        </View>
-      )}
-      <Button
-        text={select ? "Add To Bookshelf" : "Add New Book"}
-        onPress={() => {
-          select
-            ? setModalVisible(true)
-            : navigation.navigate("AddBookOptions");
-        }}
-        disable={select ? selectedBooks.length < 1 : false}
-      />
-      {/* <RecentlyAddedCard navigation={navigation} />
+          <Button
+            text={
+              bookshelf ? `Add To ${bookshelf.value}` : "No bookshelf selected"
+            }
+            onPress={bookshelf && handleMultiAddToBookshelf}
+            iconShown={!!bookshelf}
+            disable={!bookshelf}
+          />
+        </SimpleModal>
+        {booksList.length ? (
+          <FlatList
+            ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
+            style={styles.flatlist}
+            numColumns={3}
+            columnWrapperStyle={{
+              justifyContent: "flex-start",
+              gap: "12.5%",
+              paddingHorizontal: 10,
+            }}
+            data={booksList}
+            renderItem={({ item }) => (
+              <Pressable
+                onLongPress={async () => {
+                  await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setSelect(true);
+                  handleBookSelection(item.id);
+                }}
+                onPress={() => {
+                  if (select) {
+                    handleBookSelection(item.id);
+                  } else {
+                    handlePress(item);
+                  }
+                }}
+                style={({ pressed }) => [
+                  styles.home_cardItemLayout,
+                  {
+                    opacity: pressed ? 0.8 : 1,
+                    transform: [{ scale: pressed ? 0.95 : 1 }],
+                  },
+                ]}
+              >
+                {select && (
+                  <View
+                    style={[
+                      styles.radio,
+                      item.id
+                        ? selectedBooks.includes(item.id) && styles.radioActive
+                        : null,
+                      { marginBottom: "10%" },
+                    ]}
+                  >
+                    {item.id
+                      ? selectedBooks.includes(item.id) && (
+                          <View style={styles.dot} />
+                        )
+                      : null}
+                  </View>
+                )}
+                {!item.image_path ? (
+                  <View style={styles.home__cardItemImage} />
+                ) : (
+                  <Image
+                    source={{ uri: item.image_path }}
+                    style={styles.home__cardItemImage}
+                    contentFit="cover"
+                  />
+                )}
+                <View style={styles.home__cardItemDescriptionLayout}>
+                  <Text
+                    style={styles.home__cardItemDescriptionMainText}
+                    ellipsizeMode="tail"
+                    numberOfLines={1}
+                  >
+                    {item.title}
+                  </Text>
+                  <Text
+                    style={styles.home__cardItemDescriptionSubText}
+                    ellipsizeMode="tail"
+                    numberOfLines={1}
+                  >
+                    {item.author}
+                  </Text>
+                  <Text
+                    style={styles.home__cardItemDescriptionTimeText}
+                    ellipsizeMode="tail"
+                    numberOfLines={2}
+                  >
+                    Added{" "}
+                    {stringToDate(item.registration_date) == 0
+                      ? "today"
+                      : stringToDate(item.registration_date) == 1
+                        ? "yesterday"
+                        : `${stringToDate(item.registration_date)} days ago`}
+                  </Text>
+                </View>
+              </Pressable>
+            )}
+            keyExtractor={(item) => String(item.id)}
+          />
+        ) : (
+          <View
+            style={[
+              styles.flatlist,
+              { height: "75%", justifyContent: "center", alignItems: "center" },
+            ]}
+          >
+            <Image
+              source={require("../../assets/empty_search.svg")}
+              style={styles.image}
+              contentFit="contain"
+            />
+            <View style={styles.container__layout}>
+              <Text style={styles.container__primaryText}>
+                No result for your search query
+              </Text>
+              <Text style={styles.container__secondaryText}>
+                Looks like there are no book that match your current filters.
+              </Text>
+            </View>
+          </View>
+        )}
+        <Button
+          text={select ? "Add To Bookshelf" : "Add New Book"}
+          onPress={() => {
+            select
+              ? setModalVisible(true)
+              : navigation.navigate("AddBookOptions");
+          }}
+          disable={select ? selectedBooks.length < 1 : false}
+        />
+        {/* <RecentlyAddedCard navigation={navigation} />
       <Button
         text="Add New Book"
         onPress={() => {
@@ -388,28 +390,33 @@ export default function HomeScreen({ navigation }: any) {
         }}
       />
       <RecommendationCard navigation={navigation} /> */}
-    </View>
-  ) : (
-    <View style={[test.styles.centerContainer]}>
-      <Image
-        source={require("../../assets/empty_home.svg")}
-        style={styles.image}
-        contentFit="contain"
-      />
-      <View style={styles.container__layout}>
-        <Text style={styles.container__primaryText}>Your library is empty</Text>
-        <Text style={styles.container__secondaryText}>
-          Add your first book and start building your personal library. Discover
-          new worlds, one book at a time.
-        </Text>
       </View>
-      <Button
-        text="Add Book"
-        onPress={() => {
-          navigation.navigate("AddBookOptions");
-        }}
-      />
-    </View>
+    </PatternScreen>
+  ) : (
+    <PatternScreen style={{ width: "100%", height: "100%" }}>
+      <View style={[test.styles.centerContainer]}>
+        <Image
+          source={require("../../assets/empty_home.svg")}
+          style={styles.image}
+          contentFit="contain"
+        />
+        <View style={styles.container__layout}>
+          <Text style={styles.container__primaryText}>
+            Your library is empty
+          </Text>
+          <Text style={styles.container__secondaryText}>
+            Add your first book and start building your personal library.
+            Discover new worlds, one book at a time.
+          </Text>
+        </View>
+        <Button
+          text="Add Book"
+          onPress={() => {
+            navigation.navigate("AddBookOptions");
+          }}
+        />
+      </View>
+    </PatternScreen>
   );
 }
 

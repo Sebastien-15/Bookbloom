@@ -15,6 +15,7 @@ import {
   Colors,
 } from "../database/controllers/ThemeController/colors";
 import Button from "../components/button";
+import PatternScreen from "../components/patternScreen";
 
 export default function SettingsScreen({ navigation }: any) {
   const { setting, changeColorPalette, colors } = useThemeProvider();
@@ -23,52 +24,55 @@ export default function SettingsScreen({ navigation }: any) {
     str.replace(/\b\w/g, (char) => char.toUpperCase());
 
   return (
-    <View
-      style={[
-        test.styles.centerContainer,
-        { backgroundColor: colors.background, justifyContent: "flex-start" },
-      ]}
-    >
-      <Card>
-        <View style={{ width: "100%", rowGap: 10 }}>
-          <Text style={styles.container__headerText}>Themes</Text>
-          <View style={styles.itemContainer__layout}>
-            {Object.keys(Colors).map((item, index) => {
-              const active = !setting ? false : setting.color_palette === item;
+    <PatternScreen style={{ width: "100%", height: "100%" }}>
+      <View
+        style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
+      >
+        <Card>
+          <View style={{ width: "100%", rowGap: 10 }}>
+            <Text style={styles.container__headerText}>Themes</Text>
+            <View style={styles.itemContainer__layout}>
+              {Object.keys(Colors).map((item, index) => {
+                const active = !setting
+                  ? false
+                  : setting.color_palette === item;
 
-              return (
-                <Pressable
-                  key={index}
-                  onPress={() =>
-                    !active ? changeColorPalette({ color_palette: item }) : null
-                  }
-                  style={({ pressed }) => [
-                    [styles.option, active && styles.selectedOption],
-                    {
-                      opacity: pressed ? 0.8 : 1,
-                      transform: [{ scale: pressed ? 0.95 : 1 }],
-                    },
-                  ]}
-                >
-                  <Text style={styles.optionText}>
-                    {titleCase(item.split("_").join(" "))}
-                  </Text>
+                return (
+                  <Pressable
+                    key={index}
+                    onPress={() =>
+                      !active
+                        ? changeColorPalette({ color_palette: item })
+                        : null
+                    }
+                    style={({ pressed }) => [
+                      [styles.option, active && styles.selectedOption],
+                      {
+                        opacity: pressed ? 0.8 : 1,
+                        transform: [{ scale: pressed ? 0.95 : 1 }],
+                      },
+                    ]}
+                  >
+                    <Text style={styles.optionText}>
+                      {titleCase(item.split("_").join(" "))}
+                    </Text>
 
-                  <View style={[styles.radio, active && styles.radioActive]}>
-                    {active && <View style={styles.dot} />}
-                  </View>
-                </Pressable>
-              );
-            })}
+                    <View style={[styles.radio, active && styles.radioActive]}>
+                      {active && <View style={styles.dot} />}
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
-        </View>
-      </Card>
-      <Button
-        text="???"
-        iconShown={false}
-        onPress={() => navigation.navigate("Surprise")}
-      />
-    </View>
+        </Card>
+        <Button
+          text="???"
+          iconShown={false}
+          onPress={() => navigation.navigate("Surprise")}
+        />
+      </View>
+    </PatternScreen>
   );
 }
 

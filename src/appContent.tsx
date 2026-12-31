@@ -93,7 +93,7 @@ export default function AppContent({ Stack }: any) {
                                     dark: false,
                                     colors: {
                                       primary: colors.primary,
-                                      background: colors.background,
+                                      background: "transparent",
                                       card: colors.card_1,
                                       text: colors.text,
                                       border: colors.border,

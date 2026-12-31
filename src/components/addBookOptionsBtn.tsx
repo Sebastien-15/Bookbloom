@@ -57,6 +57,7 @@ const createStyles = (colors: ColorPalette) =>
       justifyContent: "space-between",
       width: "100%",
       padding: 10,
+      backgroundColor: colors.background,
     },
 
     container__textContainerLayout: {
