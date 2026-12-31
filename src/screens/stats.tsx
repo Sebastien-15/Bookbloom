@@ -21,6 +21,7 @@ import { useBookCountContext } from "../database/controllers/BookCountController
 import { ColorPalette } from "../database/controllers/ThemeController/colors";
 import { useThemeProvider } from "../database/controllers/ThemeController/themeProvider";
 import { useReadingGoals } from "../database/controllers/ReadingGoalController/readingGoalProvider";
+import PatternScreen from "../components/patternScreen";
 
 export default function StatScreen({ navigation }: any) {
   const { colors } = useThemeProvider();
@@ -111,253 +112,259 @@ export default function StatScreen({ navigation }: any) {
         </Animated.View>
       )}
       {bookCount ? (
-        <ScrollView
-          contentContainerStyle={[styles.scrollView]}
-          style={{
-            maxHeight: "100%",
-            width: "100%",
-          }}
-        >
-          <View style={styles.readingAndTotalContainer__layout}>
-            <Pressable
-              onPress={handleReadingGoalPress}
-              style={({ pressed }) => [
-                styles.readingGoalContainer__layout,
-                {
-                  opacity: pressed ? 0.8 : 1,
-                  transform: [{ scale: pressed ? 0.95 : 1 }],
-                },
-              ]}
-            >
-              <View style={styles.readingAndTotalContainer__headerLayout}>
-                <View style={styles.readingAndTotalContainer__logo}>
-                  <Ionicons name="ribbon" color={colors.primary} />
-                </View>
-
-                <Text style={styles.readingAndTotalContainer__headerText}>
-                  Reading Goal
-                </Text>
-
-                <Ionicons name="arrow-forward" color={colors.text} />
-              </View>
-
-              {currentGoal ? (
-                <View
-                  style={{
-                    width: "100%",
-                    rowGap: 10,
-                    alignItems: "center",
-                  }}
-                >
-                  <Text style={{ color: colors.text, fontWeight: 500 }}>
-                    {goalProgress?.books_read} / {currentGoal?.book_count}
-                  </Text>
-
-                  <PercentageBar
-                    percentage={
-                      currentGoal
-                        ? goalProgress
-                          ? (goalProgress?.books_read /
-                              currentGoal?.book_count) *
-                            100
-                          : 0
-                        : 0
-                    }
-                    containerStyle={{ width: "70%" }}
-                  />
-
-                  <Text style={styles.readingAndTotalContainer__subText}>
-                    {goalProgress
-                      ? currentGoal &&
-                        Math.ceil(
-                          (goalProgress?.books_read / currentGoal?.book_count) *
-                            100,
-                        )
-                      : 0}
-                    % Complete
-                  </Text>
-                </View>
-              ) : (
-                <Text
-                  style={[
-                    styles.readingAndTotalContainer__subText,
-                    {
-                      textAlignVertical: "center",
-                      textAlign: "center",
-                    },
-                  ]}
-                >
-                  No reading goal has been set for this year.
-                </Text>
-              )}
-            </Pressable>
-
-            <View style={styles.totalBookContainer__layout}>
-              <View style={styles.readingAndTotalContainer__headerLayout}>
-                <View style={styles.readingAndTotalContainer__logo}>
-                  <Ionicons name="book" color={colors.primary} />
-                </View>
-
-                <Text style={styles.readingAndTotalContainer__headerText}>
-                  Total Books
-                </Text>
-              </View>
-
-              <Text
-                style={{
-                  fontSize: 20,
-                  fontWeight: 500,
-                  color: colors.text,
-                }}
-              >
-                {bookCount}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.sectionContainer__layout}>
-            <Text style={styles.sectionContainer__headerText}>
-              Library Breakdown
-            </Text>
-
-            <BarGraphComponent
-              title="Books Per Genre"
-              data={booksPerGenre}
-              maxValue={100}
-              stepValue={20}
-              noOfSections={5}
-            />
-
-            <View style={styles.factContainer__layout}>
-              <View style={styles.readingAndTotalContainer__logo}>
-                <Ionicons name="bulb" color={colors.primary} />
-              </View>
-
-              <Text style={styles.factContainer__text}>
-                Did you know that on average your personal and public ratings
-                differ by {averageRatingDifference} points?
-              </Text>
-            </View>
-
-            <View style={styles.sectionContainer__contentLayout}>
-              <DonutGraphComponent
-                title="Book Public Rating Distribution"
-                data={publicRatingDistribution}
-              />
-
-              <DonutGraphComponent
-                title="Book Personal Rating Distribution"
-                data={personalRatingDistribution}
-              />
-            </View>
-
-            <View style={styles.factContainer__layout}>
-              <View style={styles.readingAndTotalContainer__logo}>
-                <Ionicons name="bulb" color={colors.primary} />
-              </View>
-
-              <Text style={styles.factContainer__text}>
-                On average it takes you {averageTimeToFinishBook} days to finish
-                a book.
-              </Text>
-            </View>
-
-            <View style={styles.sectionContainer__contentLayout}>
-              <DonutGraphComponent
-                title="Book Release Year Distribution"
-                data={releaseYearDistribution}
-              />
-
-              <DonutGraphComponent
-                title="Page Count Distribution"
-                data={pageCountDistribution}
-              />
-            </View>
-          </View>
-
-          <View style={styles.sectionContainer__layout}>
-            <Text style={styles.sectionContainer__headerText}>
-              Genre Breakdown
-            </Text>
-
-            <View
-              style={[
-                styles.factContainer__layout,
-                {
-                  justifyContent: "center",
-                  alignItems: "center",
-                  flexDirection: "column",
-                  rowGap: 5,
-                },
-              ]}
-            >
-              <Ionicons name="trophy" color={colors.primary} size={50} />
-
-              <Text
-                style={[
-                  styles.factContainer__text,
+        <PatternScreen style={{ width: "100%", height: "100%" }}>
+          <ScrollView
+            contentContainerStyle={[styles.scrollView]}
+            style={{
+              maxHeight: "100%",
+              width: "100%",
+            }}
+          >
+            <View style={styles.readingAndTotalContainer__layout}>
+              <Pressable
+                onPress={handleReadingGoalPress}
+                style={({ pressed }) => [
+                  styles.readingGoalContainer__layout,
                   {
-                    fontSize: 18,
-                    fontWeight: 500,
+                    opacity: pressed ? 0.8 : 1,
+                    transform: [{ scale: pressed ? 0.95 : 1 }],
                   },
                 ]}
               >
-                {highestRatedPersonalGenre?.text}
-              </Text>
+                <View style={styles.readingAndTotalContainer__headerLayout}>
+                  <View style={styles.readingAndTotalContainer__logo}>
+                    <Ionicons name="ribbon" color={colors.primary} />
+                  </View>
 
-              <Text style={[styles.factContainer__text]}>
-                Your favorite genre with a {highestRatedPersonalGenre?.value}{" "}
-                average rating.
-              </Text>
+                  <Text style={styles.readingAndTotalContainer__headerText}>
+                    Reading Goal
+                  </Text>
+
+                  <Ionicons name="arrow-forward" color={colors.text} />
+                </View>
+
+                {currentGoal ? (
+                  <View
+                    style={{
+                      width: "100%",
+                      rowGap: 10,
+                      alignItems: "center",
+                    }}
+                  >
+                    <Text style={{ color: colors.text, fontWeight: 500 }}>
+                      {goalProgress?.books_read} / {currentGoal?.book_count}
+                    </Text>
+
+                    <PercentageBar
+                      percentage={
+                        currentGoal
+                          ? goalProgress
+                            ? (goalProgress?.books_read /
+                                currentGoal?.book_count) *
+                              100
+                            : 0
+                          : 0
+                      }
+                      containerStyle={{ width: "70%" }}
+                    />
+
+                    <Text style={styles.readingAndTotalContainer__subText}>
+                      {goalProgress
+                        ? currentGoal &&
+                          Math.ceil(
+                            (goalProgress?.books_read /
+                              currentGoal?.book_count) *
+                              100,
+                          )
+                        : 0}
+                      % Complete
+                    </Text>
+                  </View>
+                ) : (
+                  <Text
+                    style={[
+                      styles.readingAndTotalContainer__subText,
+                      {
+                        textAlignVertical: "center",
+                        textAlign: "center",
+                      },
+                    ]}
+                  >
+                    No reading goal has been set for this year.
+                  </Text>
+                )}
+              </Pressable>
+
+              <View style={styles.totalBookContainer__layout}>
+                <View style={styles.readingAndTotalContainer__headerLayout}>
+                  <View style={styles.readingAndTotalContainer__logo}>
+                    <Ionicons name="book" color={colors.primary} />
+                  </View>
+
+                  <Text style={styles.readingAndTotalContainer__headerText}>
+                    Total Books
+                  </Text>
+                </View>
+
+                <Text
+                  style={{
+                    fontSize: 20,
+                    fontWeight: 500,
+                    color: colors.text,
+                  }}
+                >
+                  {bookCount}
+                </Text>
+              </View>
             </View>
 
-            <BarGraphComponent
-              title="Average Rating Per Genre"
-              data={averageRatingPerGenre}
-              suffix=""
-              maxValue={5.0}
-              stepValue={1}
-              noOfSections={5}
-            />
+            <View style={styles.sectionContainer__layout}>
+              <Text style={styles.sectionContainer__headerText}>
+                Library Breakdown
+              </Text>
 
-            <BarGraphComponent
-              title="Average Time to Finish a Book Per Genre"
-              data={averageTimeToFinishBookPerGenre}
-              suffix=""
-            />
+              <BarGraphComponent
+                title="Books Per Genre"
+                data={booksPerGenre}
+                maxValue={100}
+                stepValue={20}
+                noOfSections={5}
+              />
 
-            <BarGraphComponent
-              title="Total Reading Time Per Genre"
-              data={totalReadingTimePerGenre}
-              suffix=""
-            />
-          </View>
-        </ScrollView>
+              <View style={styles.factContainer__layout}>
+                <View style={styles.readingAndTotalContainer__logo}>
+                  <Ionicons name="bulb" color={colors.primary} />
+                </View>
+
+                <Text style={styles.factContainer__text}>
+                  Did you know that on average your personal and public ratings
+                  differ by {averageRatingDifference} points?
+                </Text>
+              </View>
+
+              <View style={styles.sectionContainer__contentLayout}>
+                <DonutGraphComponent
+                  title="Book Public Rating Distribution"
+                  data={publicRatingDistribution}
+                />
+
+                <DonutGraphComponent
+                  title="Book Personal Rating Distribution"
+                  data={personalRatingDistribution}
+                />
+              </View>
+
+              <View style={styles.factContainer__layout}>
+                <View style={styles.readingAndTotalContainer__logo}>
+                  <Ionicons name="bulb" color={colors.primary} />
+                </View>
+
+                <Text style={styles.factContainer__text}>
+                  On average it takes you {averageTimeToFinishBook} days to
+                  finish a book.
+                </Text>
+              </View>
+
+              <View style={styles.sectionContainer__contentLayout}>
+                <DonutGraphComponent
+                  title="Book Release Year Distribution"
+                  data={releaseYearDistribution}
+                />
+
+                <DonutGraphComponent
+                  title="Page Count Distribution"
+                  data={pageCountDistribution}
+                />
+              </View>
+            </View>
+
+            <View style={styles.sectionContainer__layout}>
+              <Text style={styles.sectionContainer__headerText}>
+                Genre Breakdown
+              </Text>
+
+              <View
+                style={[
+                  styles.factContainer__layout,
+                  {
+                    justifyContent: "center",
+                    alignItems: "center",
+                    flexDirection: "column",
+                    rowGap: 5,
+                  },
+                ]}
+              >
+                <Ionicons name="trophy" color={colors.primary} size={50} />
+
+                <Text
+                  style={[
+                    styles.factContainer__text,
+                    {
+                      fontSize: 18,
+                      fontWeight: 500,
+                    },
+                  ]}
+                >
+                  {highestRatedPersonalGenre?.text}
+                </Text>
+
+                <Text style={[styles.factContainer__text]}>
+                  Your favorite genre with a {highestRatedPersonalGenre?.value}{" "}
+                  average rating.
+                </Text>
+              </View>
+
+              <BarGraphComponent
+                title="Average Rating Per Genre"
+                data={averageRatingPerGenre}
+                suffix=""
+                maxValue={5.0}
+                stepValue={1}
+                noOfSections={5}
+              />
+
+              <BarGraphComponent
+                title="Average Time to Finish a Book Per Genre"
+                data={averageTimeToFinishBookPerGenre}
+                suffix=""
+              />
+
+              <BarGraphComponent
+                title="Total Reading Time Per Genre"
+                data={totalReadingTimePerGenre}
+                suffix=""
+              />
+            </View>
+          </ScrollView>
+        </PatternScreen>
       ) : (
-        <View
-          style={[
-            styles.flatlist,
-            {
-              height: "100%",
-              justifyContent: "center",
-              alignItems: "center",
-            },
-          ]}
-        >
-          <Image
-            source={require("../../assets/empty_stat.svg")}
-            style={styles.image}
-            contentFit="contain"
-          />
+        <PatternScreen style={{ width: "100%", height: "100%" }}>
+          <View
+            style={[
+              styles.flatlist,
+              {
+                height: "100%",
+                justifyContent: "center",
+                alignItems: "center",
+              },
+            ]}
+          >
+            <Image
+              source={require("../../assets/empty_stat.svg")}
+              style={styles.image}
+              contentFit="contain"
+            />
 
-          <View style={styles.container__layout}>
-            <Text style={styles.container__primaryText}>Empty Library</Text>
+            <View style={styles.container__layout}>
+              <Text style={styles.container__primaryText}>Empty Library</Text>
 
-            <Text style={styles.container__secondaryText}>
-              Come back when you add a book to see a breakdown of your library!
-            </Text>
+              <Text style={styles.container__secondaryText}>
+                Come back when you add a book to see a breakdown of your
+                library!
+              </Text>
+            </View>
           </View>
-        </View>
+        </PatternScreen>
       )}
     </View>
   );
@@ -367,7 +374,6 @@ const createStyles = (colors: ColorPalette) =>
   StyleSheet.create({
     scrollView: {
       alignItems: "center",
-      backgroundColor: colors.background,
       paddingHorizontal: 16,
       rowGap: 20,
       justifyContent: "flex-start",

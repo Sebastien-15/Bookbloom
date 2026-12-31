@@ -24,6 +24,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import BookImageModal from "../../components/bookImageModal";
 import { Image } from "expo-image";
 import RatingStars from "../../components/ratingStars";
+import PatternScreen from "../../components/patternScreen";
 
 export default function BookInfoPage({ navigation }: any) {
   const { colors } = useThemeProvider();
@@ -125,323 +126,334 @@ export default function BookInfoPage({ navigation }: any) {
     }, []),
   );
   return (
-    <View
-      style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
-    >
-      <ScrollView
-        style={{ width: "100%", maxHeight: "85%" }}
-        contentContainerStyle={{
-          paddingBottom: "10%",
-        }}
+    <PatternScreen style={{ width: "100%", height: "100%" }}>
+      <View
+        style={[test.styles.centerContainer, { justifyContent: "flex-start" }]}
       >
-        <View style={styles.contentContainer__layout}>
-          <View style={styles.bookInfoContainer__layout}>
-            {!currentBook?.image_path ? (
-              <View style={styles.bookInfoContainer__image} />
-            ) : (
-              <Pressable
-                onLongPress={async () => {
-                  await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setBigImage(true);
-                }}
-              >
-                <Image
-                  source={{ uri: currentBook.image_path }}
-                  style={styles.bookInfoContainer__image}
-                />
-              </Pressable>
-            )}
-            <View style={styles.bookInfoContainer__InfoLayout}>
-              <MarqueeText style={styles.bookInfoContainer__MainText}>
-                {currentBook?.title}
-              </MarqueeText>
-              <View style={styles.bookInfoContainer__authorInfoContainerLayout}>
-                <Ionicons name="person" color={colors.primary} size={18} />
-                <MarqueeText style={styles.authorInfoContainer__text}>
-                  {currentBook?.author}
-                </MarqueeText>
-              </View>
-
-              <Text style={styles.authorInfoContainer__text}>
-                {currentBook?.pageCount} pages | {currentBook?.publicationYear}
-              </Text>
-              <View style={styles.bookInfoContainer__tagContainersLayout}>
-                {genreCheck() &&
-                  currentBook?.genres.map((genre: Genre) => {
-                    if (genre) {
-                      return (
-                        <Pressable
-                          onPress={() => genrePress(genre._id)}
-                          key={genre._id}
-                          style={({ pressed }) => [
-                            [styles.bookInfoContainer__tagContainerLayout],
-                            {
-                              opacity: pressed ? 0.8 : 1,
-                              transform: [{ scale: pressed ? 0.95 : 1 }],
-                            },
-                          ]}
-                        >
-                          <Text style={styles.tagContainer__text}>
-                            {genre.value}
-                          </Text>
-                        </Pressable>
-                      );
-                    } else {
-                      return null;
-                    }
-                  })}
-              </View>
-            </View>
-          </View>
-
-          <View style={{ width: "100%", rowGap: 10 }}>
-            <View style={styles.ratingsContainer__layout}>
-              <View style={styles.ratingContainer__layout}>
-                <View style={styles.ratingContainer__headerLayout}>
-                  <Ionicons name="star" size={18} color={colors.primary} />
-                  <Text style={styles.ratingContainer__headerText}>
-                    Public Rating
-                  </Text>
-                </View>
-                <View
-                  style={{
-                    width: "100%",
-                    flexDirection: "row",
-                    justifyContent: "space-between",
+        <ScrollView
+          style={{ width: "100%", maxHeight: "85%" }}
+          contentContainerStyle={{
+            paddingBottom: "10%",
+          }}
+        >
+          <View style={styles.contentContainer__layout}>
+            <View style={styles.bookInfoContainer__layout}>
+              {!currentBook?.image_path ? (
+                <View style={styles.bookInfoContainer__image} />
+              ) : (
+                <Pressable
+                  onLongPress={async () => {
+                    await Haptics.impactAsync(
+                      Haptics.ImpactFeedbackStyle.Light,
+                    );
+                    setBigImage(true);
                   }}
                 >
-                  <RatingStars rating={Number(currentBook?.public_rating)} />
-                  <Text style={styles.ratingContainer__ratingText}>
-                    {Number(currentBook?.public_rating).toFixed(1)}
-                  </Text>
-                </View>
-              </View>
-
-              <View style={styles.ratingContainer__layout}>
-                <View style={styles.ratingContainer__headerLayout}>
-                  <Ionicons name="person" size={18} color={colors.primary} />
-                  <Text style={styles.ratingContainer__headerText}>
-                    Your Rating
-                  </Text>
-                </View>
-                <View
-                  style={{
-                    width: "100%",
-                    flexDirection: "row",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <RatingStars rating={Number(currentBook?.personal_rating)} />
-                  <Text style={styles.ratingContainer__ratingText}>
-                    {Number(currentBook?.personal_rating).toFixed(1)}
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            <Pressable
-              onPress={handleBookshelfPress}
-              style={({ pressed }) => [
-                [styles.bookshelfContainer__layout],
-                currentBook.bookshelfId
-                  ? {
-                      opacity: pressed ? 0.8 : 1,
-                      transform: [{ scale: pressed ? 0.95 : 1 }],
-                    }
-                  : null,
-              ]}
-            >
-              <Ionicons name="library" size={25} color={colors.primary} />
-              <View style={styles.bookshelfContainer__textContainerLayout}>
-                <Text style={styles.bookshelfContainer__headerText}>
-                  Bookshelf
-                </Text>
-                <Text style={styles.bookshelfContainer__subText}>
-                  {currentBook.bookshelfId
-                    ? dictBookshelves[currentBook.bookshelfId]
-                      ? dictBookshelves[currentBook.bookshelfId].value
-                      : "No Name"
-                    : "Not in any bookshelves"}
-                </Text>
-              </View>
-              {currentBook.bookshelfId && (
-                <Ionicons name="arrow-forward" color={colors.text} />
+                  <Image
+                    source={{ uri: currentBook.image_path }}
+                    style={styles.bookInfoContainer__image}
+                  />
+                </Pressable>
               )}
-            </Pressable>
-            <View
-              style={{
-                width: "100%",
-                justifyContent: "space-between",
-                flexDirection: "row",
-              }}
-            >
-              <Pressable
-                style={({ pressed }) => [
-                  [styles.bookshelfContainer__layout, { width: "47.5%" }],
-                  {
-                    opacity: pressed ? 0.8 : 1,
-                    transform: [{ scale: pressed ? 0.95 : 1 }],
-                  },
-                ]}
-                onPress={() => setVisible(true)}
-              >
-                <Ionicons name="calendar" size={25} color={colors.primary} />
+              <View style={styles.bookInfoContainer__InfoLayout}>
+                <MarqueeText style={styles.bookInfoContainer__MainText}>
+                  {currentBook?.title}
+                </MarqueeText>
                 <View
-                  style={[
-                    styles.bookshelfContainer__textContainerLayout,
-                    { width: "60%" },
-                  ]}
+                  style={styles.bookInfoContainer__authorInfoContainerLayout}
                 >
-                  <Text style={styles.bookshelfContainer__headerText}>
-                    Reading History
-                  </Text>
-                  <Text style={styles.bookshelfContainer__subText}>
-                    {currentBook.readingEntries.length
-                      ? currentBook.readingEntries[
-                          currentBook.readingEntries.length - 1
-                        ].status
-                      : "Not read"}
-                  </Text>
+                  <Ionicons name="person" color={colors.primary} size={18} />
+                  <MarqueeText style={styles.authorInfoContainer__text}>
+                    {currentBook?.author}
+                  </MarqueeText>
                 </View>
-                <Ionicons name="arrow-forward" color={colors.text} />
-              </Pressable>
-              <Pressable
-                style={({ pressed }) => [
-                  [styles.bookshelfContainer__layout, { width: "47.5%" }],
-                  {
-                    opacity: pressed ? 0.8 : 1,
-                    transform: [{ scale: pressed ? 0.95 : 1 }],
-                  },
-                ]}
-                onPress={handleNotesPress}
-              >
-                <Ionicons name="journal" size={25} color={colors.primary} />
-                <View
-                  style={[
-                    styles.bookshelfContainer__textContainerLayout,
-                    { width: "60%" },
-                  ]}
-                >
-                  <Text style={styles.bookshelfContainer__headerText}>
-                    Notes
-                  </Text>
+
+                <Text style={styles.authorInfoContainer__text}>
+                  {currentBook?.pageCount} pages |{" "}
+                  {currentBook?.publicationYear}
+                </Text>
+                <View style={styles.bookInfoContainer__tagContainersLayout}>
+                  {genreCheck() &&
+                    currentBook?.genres.map((genre: Genre) => {
+                      if (genre) {
+                        return (
+                          <Pressable
+                            onPress={() => genrePress(genre._id)}
+                            key={genre._id}
+                            style={({ pressed }) => [
+                              [styles.bookInfoContainer__tagContainerLayout],
+                              {
+                                opacity: pressed ? 0.8 : 1,
+                                transform: [{ scale: pressed ? 0.95 : 1 }],
+                              },
+                            ]}
+                          >
+                            <Text style={styles.tagContainer__text}>
+                              {genre.value}
+                            </Text>
+                          </Pressable>
+                        );
+                      } else {
+                        return null;
+                      }
+                    })}
                 </View>
-                <Ionicons name="arrow-forward" color={colors.text} />
-              </Pressable>
+              </View>
             </View>
-          </View>
 
-          <View style={styles.synopsisContainer__layout}>
-            <View style={styles.synopsisContainer__headerLayout}>
-              <Ionicons name="book" size={25} color={colors.primary} />
-              <Text style={styles.synopsisContainer__headerText}>Synopsis</Text>
-            </View>
-            <View style={styles.synopsisContainer__contentLayout}>
-              <Text style={styles.synopsisContainer__text}>
-                {currentBook?.synopsis}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.synopsisContainer__layout}>
-            <View style={styles.synopsisContainer__headerLayout}>
-              <Ionicons name="sparkles" size={25} color={colors.primary} />
-              <Text style={styles.synopsisContainer__headerText}>
-                Similar In Your Library
-              </Text>
-            </View>
-            <View style={styles.flatlist}>
-              {recommendedBooks.length ? (
-                recommendedBooks.map((item, index) => (
-                  <Pressable
-                    onPress={() => {
-                      handlePress(item);
+            <View style={{ width: "100%", rowGap: 10 }}>
+              <View style={styles.ratingsContainer__layout}>
+                <View style={styles.ratingContainer__layout}>
+                  <View style={styles.ratingContainer__headerLayout}>
+                    <Ionicons name="star" size={18} color={colors.primary} />
+                    <Text style={styles.ratingContainer__headerText}>
+                      Public Rating
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      width: "100%",
+                      flexDirection: "row",
+                      justifyContent: "space-between",
                     }}
-                    key={index}
-                    style={({ pressed }) => [
-                      styles.home_cardItemLayout,
-                      {
+                  >
+                    <RatingStars rating={Number(currentBook?.public_rating)} />
+                    <Text style={styles.ratingContainer__ratingText}>
+                      {Number(currentBook?.public_rating).toFixed(1)}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.ratingContainer__layout}>
+                  <View style={styles.ratingContainer__headerLayout}>
+                    <Ionicons name="person" size={18} color={colors.primary} />
+                    <Text style={styles.ratingContainer__headerText}>
+                      Your Rating
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      width: "100%",
+                      flexDirection: "row",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <RatingStars
+                      rating={Number(currentBook?.personal_rating)}
+                    />
+                    <Text style={styles.ratingContainer__ratingText}>
+                      {Number(currentBook?.personal_rating).toFixed(1)}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              <Pressable
+                onPress={handleBookshelfPress}
+                style={({ pressed }) => [
+                  [styles.bookshelfContainer__layout],
+                  currentBook.bookshelfId
+                    ? {
                         opacity: pressed ? 0.8 : 1,
                         transform: [{ scale: pressed ? 0.95 : 1 }],
-                      },
+                      }
+                    : null,
+                ]}
+              >
+                <Ionicons name="library" size={25} color={colors.primary} />
+                <View style={styles.bookshelfContainer__textContainerLayout}>
+                  <Text style={styles.bookshelfContainer__headerText}>
+                    Bookshelf
+                  </Text>
+                  <Text style={styles.bookshelfContainer__subText}>
+                    {currentBook.bookshelfId
+                      ? dictBookshelves[currentBook.bookshelfId]
+                        ? dictBookshelves[currentBook.bookshelfId].value
+                        : "No Name"
+                      : "Not in any bookshelves"}
+                  </Text>
+                </View>
+                {currentBook.bookshelfId && (
+                  <Ionicons name="arrow-forward" color={colors.text} />
+                )}
+              </Pressable>
+              <View
+                style={{
+                  width: "100%",
+                  justifyContent: "space-between",
+                  flexDirection: "row",
+                }}
+              >
+                <Pressable
+                  style={({ pressed }) => [
+                    [styles.bookshelfContainer__layout, { width: "47.5%" }],
+                    {
+                      opacity: pressed ? 0.8 : 1,
+                      transform: [{ scale: pressed ? 0.95 : 1 }],
+                    },
+                  ]}
+                  onPress={() => setVisible(true)}
+                >
+                  <Ionicons name="calendar" size={25} color={colors.primary} />
+                  <View
+                    style={[
+                      styles.bookshelfContainer__textContainerLayout,
+                      { width: "60%" },
                     ]}
                   >
-                    {!item.image_path ? (
-                      <View style={styles.home__cardItemImage} />
-                    ) : (
-                      <Image
-                        source={{ uri: item.image_path }}
-                        style={styles.home__cardItemImage}
-                      />
-                    )}
-                    <View style={styles.home__cardItemDescriptionLayout}>
-                      <Text
-                        style={styles.home__cardItemDescriptionMainText}
-                        ellipsizeMode="tail"
-                        numberOfLines={1}
-                      >
-                        {item.title}
-                      </Text>
-                      <Text
-                        style={styles.home__cardItemDescriptionSubText}
-                        ellipsizeMode="tail"
-                        numberOfLines={1}
-                      >
-                        {item.author}
-                      </Text>
-                    </View>
-                  </Pressable>
-                ))
-              ) : (
-                <Text
-                  style={[
-                    styles.synopsisContainer__text,
-                    { textAlign: "center" },
+                    <Text style={styles.bookshelfContainer__headerText}>
+                      Reading History
+                    </Text>
+                    <Text style={styles.bookshelfContainer__subText}>
+                      {currentBook.readingEntries.length
+                        ? currentBook.readingEntries[
+                            currentBook.readingEntries.length - 1
+                          ].status
+                        : "Not read"}
+                    </Text>
+                  </View>
+                  <Ionicons name="arrow-forward" color={colors.text} />
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [
+                    [styles.bookshelfContainer__layout, { width: "47.5%" }],
+                    {
+                      opacity: pressed ? 0.8 : 1,
+                      transform: [{ scale: pressed ? 0.95 : 1 }],
+                    },
                   ]}
+                  onPress={handleNotesPress}
                 >
-                  Could not find any other similar books in your collection.
+                  <Ionicons name="journal" size={25} color={colors.primary} />
+                  <View
+                    style={[
+                      styles.bookshelfContainer__textContainerLayout,
+                      { width: "60%" },
+                    ]}
+                  >
+                    <Text style={styles.bookshelfContainer__headerText}>
+                      Notes
+                    </Text>
+                  </View>
+                  <Ionicons name="arrow-forward" color={colors.text} />
+                </Pressable>
+              </View>
+            </View>
+
+            <View style={styles.synopsisContainer__layout}>
+              <View style={styles.synopsisContainer__headerLayout}>
+                <Ionicons name="book" size={25} color={colors.primary} />
+                <Text style={styles.synopsisContainer__headerText}>
+                  Synopsis
                 </Text>
-              )}
+              </View>
+              <View style={styles.synopsisContainer__contentLayout}>
+                <Text style={styles.synopsisContainer__text}>
+                  {currentBook?.synopsis}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.synopsisContainer__layout}>
+              <View style={styles.synopsisContainer__headerLayout}>
+                <Ionicons name="sparkles" size={25} color={colors.primary} />
+                <Text style={styles.synopsisContainer__headerText}>
+                  Similar In Your Library
+                </Text>
+              </View>
+              <View style={styles.flatlist}>
+                {recommendedBooks.length ? (
+                  recommendedBooks.map((item, index) => (
+                    <Pressable
+                      onPress={() => {
+                        handlePress(item);
+                      }}
+                      key={index}
+                      style={({ pressed }) => [
+                        styles.home_cardItemLayout,
+                        {
+                          opacity: pressed ? 0.8 : 1,
+                          transform: [{ scale: pressed ? 0.95 : 1 }],
+                        },
+                      ]}
+                    >
+                      {!item.image_path ? (
+                        <View style={styles.home__cardItemImage} />
+                      ) : (
+                        <Image
+                          source={{ uri: item.image_path }}
+                          style={styles.home__cardItemImage}
+                        />
+                      )}
+                      <View style={styles.home__cardItemDescriptionLayout}>
+                        <Text
+                          style={styles.home__cardItemDescriptionMainText}
+                          ellipsizeMode="tail"
+                          numberOfLines={1}
+                        >
+                          {item.title}
+                        </Text>
+                        <Text
+                          style={styles.home__cardItemDescriptionSubText}
+                          ellipsizeMode="tail"
+                          numberOfLines={1}
+                        >
+                          {item.author}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  ))
+                ) : (
+                  <Text
+                    style={[
+                      styles.synopsisContainer__text,
+                      { textAlign: "center" },
+                    ]}
+                  >
+                    Could not find any other similar books in your collection.
+                  </Text>
+                )}
+              </View>
             </View>
           </View>
+        </ScrollView>
+        <View style={styles.button__container}>
+          <Button
+            text="Edit"
+            style={{ width: "47.5%" }}
+            icon={<Ionicons name="pencil" color={colors.white} size={20} />}
+            onPress={handleEdit}
+          />
+          <Button
+            text="Delete"
+            style={{
+              width: "47.5%",
+              backgroundColor: colors.card_2,
+              borderWidth: 0.5,
+              borderColor: colors.border,
+            }}
+            onPress={() =>
+              showConfirm({
+                title: "Delete Book?",
+                message:
+                  "Are you sure you want to delete this book? This action cannot be undone.",
+                onConfirm: handleDelete,
+              })
+            }
+            textColor={colors.primary}
+            icon={<Ionicons name="trash" color={colors.primary} size={20} />}
+          />
         </View>
-      </ScrollView>
-      <View style={styles.button__container}>
-        <Button
-          text="Edit"
-          style={{ width: "47.5%" }}
-          icon={<Ionicons name="pencil" color={colors.white} size={20} />}
-          onPress={handleEdit}
-        />
-        <Button
-          text="Delete"
-          style={{
-            width: "47.5%",
-            backgroundColor: colors.card_2,
-            borderWidth: 0.5,
-            borderColor: colors.border,
-          }}
-          onPress={() =>
-            showConfirm({
-              title: "Delete Book?",
-              message:
-                "Are you sure you want to delete this book? This action cannot be undone.",
-              onConfirm: handleDelete,
-            })
-          }
-          textColor={colors.primary}
-          icon={<Ionicons name="trash" color={colors.primary} size={20} />}
-        />
+        <ReadingHistoryModal visible={visible} setVisible={setVisible} />
+        {currentBook.image_path && (
+          <BookImageModal
+            visible={bigImage}
+            onClose={() => setBigImage(false)}
+            image={currentBook.image_path}
+          />
+        )}
       </View>
-      <ReadingHistoryModal visible={visible} setVisible={setVisible} />
-      {currentBook.image_path && (
-        <BookImageModal
-          visible={bigImage}
-          onClose={() => setBigImage(false)}
-          image={currentBook.image_path}
-        />
-      )}
-    </View>
+    </PatternScreen>
   );
 }
 
