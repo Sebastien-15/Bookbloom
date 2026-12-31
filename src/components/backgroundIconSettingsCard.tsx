@@ -12,16 +12,37 @@ import {
   type IoniconName,
 } from "../database/controllers/IconPackController/iconPacks";
 import Ionicons from "@react-native-vector-icons/ionicons";
+import { useGlobalModal } from "./confirmationModal";
 
 export default function BackgroundIconSettingsCard() {
   const { colors } = useThemeProvider();
-  const { changeIconPack, iconPack } = useIconPackProvider();
+  const { showConfirm } = useGlobalModal();
+  const {
+    changeIconPack,
+    iconPack,
+    changeAnimateBackground,
+    animateBackground,
+    isLoading,
+  } = useIconPackProvider();
   const styles = createStyles(colors);
   const titleCase = (str: string) =>
     str.replace(/\b\w/g, (char) => char.toUpperCase());
+
+  const HandleToggle = () => {
+    animateBackground
+      ? changeAnimateBackground({ animate_background: false })
+      : showConfirm({
+          loading: isLoading,
+          title: "Animate Icons?",
+          message:
+            "Adds a subtle up-and-down animation to background icons. May increase battery usage and affect performance on older devices.",
+          onConfirm: () =>
+            changeAnimateBackground({ animate_background: true }),
+        });
+  };
   return (
     <Card>
-      <View style={{ width: "100%", rowGap: 10 }}>
+      <View style={{ width: "100%", rowGap: 30 }}>
         <Text style={styles.container__headerText}>Background Icon Pack</Text>
         <View
           style={[
@@ -31,11 +52,14 @@ export default function BackgroundIconSettingsCard() {
         >
           {(
             Object.entries(ICON_PACKS) as [IconPack, readonly IoniconName[]][]
-          ).map(([item, icons]) => {
+          ).map(([item, icons], index) => {
             const active = iconPack === item;
 
             return (
-              <View style={[styles.option__layout, { width: "33.33%" }]}>
+              <View
+                style={[styles.option__layout, { width: "33.33%" }]}
+                key={index}
+              >
                 <Pressable
                   onPress={() =>
                     !active ? changeIconPack({ icon_pack: item }) : null
@@ -79,6 +103,79 @@ export default function BackgroundIconSettingsCard() {
             );
           })}
         </View>
+
+        <Pressable
+          onPress={() => HandleToggle()}
+          style={({ pressed }) => [
+            styles.toggleContainer__layout,
+            {
+              opacity: pressed ? 0.8 : 1,
+              transform: [{ scale: pressed ? 0.95 : 1 }],
+            },
+          ]}
+        >
+          <Text style={{ color: colors.text, fontWeight: 500, fontSize: 16 }}>
+            Animate Icons?
+          </Text>
+          <View style={styles.toggle__layout}>
+            <View
+              style={[
+                styles.toggle__itemLayout,
+                {
+                  borderTopLeftRadius: 10,
+                  borderBottomLeftRadius: 10,
+                },
+                animateBackground
+                  ? {
+                      backgroundColor: colors.primary,
+                      borderTopLeftRadius: 10,
+                      borderBottomLeftRadius: 10,
+                    }
+                  : null,
+              ]}
+            >
+              <Text
+                style={[
+                  {
+                    color: colors.text,
+                    fontWeight: 500,
+                  },
+                  animateBackground ? { color: colors.white } : null,
+                ]}
+              >
+                Yes
+              </Text>
+            </View>
+            <View
+              style={[
+                styles.toggle__itemLayout,
+                {
+                  borderTopRightRadius: 10,
+                  borderBottomRightRadius: 10,
+                },
+                !animateBackground
+                  ? {
+                      backgroundColor: colors.primary,
+                      borderTopRightRadius: 10,
+                      borderBottomRightRadius: 10,
+                    }
+                  : null,
+              ]}
+            >
+              <Text
+                style={[
+                  {
+                    color: colors.text,
+                    fontWeight: 500,
+                  },
+                  !animateBackground ? { color: colors.white } : null,
+                ]}
+              >
+                No
+              </Text>
+            </View>
+          </View>
+        </Pressable>
       </View>
     </Card>
   );
@@ -90,6 +187,28 @@ const createStyles = (colors: ColorPalette) =>
       color: colors.text,
       fontWeight: 700,
       fontSize: 20,
+    },
+
+    toggleContainer__layout: {
+      width: "100%",
+      justifyContent: "space-between",
+      flexDirection: "row",
+      alignItems: "center",
+    },
+
+    toggle__layout: {
+      width: "40%",
+      borderRadius: 10,
+      borderColor: colors.border,
+      borderWidth: 0.5,
+      flexDirection: "row",
+    },
+
+    toggle__itemLayout: {
+      width: "50%",
+      justifyContent: "center",
+      alignItems: "center",
+      paddingVertical: 10,
     },
 
     itemContainer__layout: {

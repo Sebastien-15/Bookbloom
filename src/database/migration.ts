@@ -23,6 +23,25 @@ const migrations: Migration[] = [
       }
     },
   },
+  {
+    version: 5,
+    migrate: async (db) => {
+      const columns = await db.getAllAsync<{ name: string }>(
+        "PRAGMA table_info(setting)",
+      );
+
+      const exists = columns.some(
+        (column) => column.name === "animate_background",
+      );
+
+      if (!exists) {
+        await db.execAsync(`
+          ALTER TABLE setting
+          ADD COLUMN animate_background INTEGER NOT NULL DEFAULT 0;
+        `);
+      }
+    },
+  },
 ];
 
 export async function migrateDatabase(db: SQLiteDatabase) {
@@ -31,6 +50,7 @@ export async function migrateDatabase(db: SQLiteDatabase) {
   );
 
   const currentVersion = result?.user_version ?? 0;
+  console.log("current pragma version", currentVersion);
 
   // Version 1 is the original schema you shared.
   if (currentVersion === 0) {

@@ -1,7 +1,15 @@
 import React from "react";
-import { View, StyleSheet, useWindowDimensions } from "react-native";
+import {
+  Animated,
+  Easing,
+  View,
+  StyleSheet,
+  useWindowDimensions,
+} from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useIconPackProvider } from "../database/controllers/IconPackController/iconPackProvider";
+import { ICON_PACKS } from "../database/controllers/IconPackController/iconPacks";
+import { useEffect, useRef } from "react";
 
 interface BackgroundPatternProps {
   color: string;
@@ -11,86 +19,57 @@ interface BackgroundPatternProps {
   spacing?: number;
 }
 
-const ICON_PACKS = {
-  none: [],
-  books: [
-    "book-outline",
-    "bookmark-outline",
-    "heart-outline",
-    "library-outline",
-    "leaf-outline",
-    "bookmarks-outline",
-    "journal-outline",
-  ],
-  reading: [
-    "book",
-    "book-outline",
-    "book-sharp",
-    "bookmarks",
-    "bookmark",
-    "library",
-    "library-outline",
-    "reader-outline",
-  ],
-  nature: [
-    "leaf-outline",
-    "flower-outline",
-    "earth-outline",
-    "sunny-outline",
-    "moon-outline",
-    "rose-outline",
-    "rainy-outline",
-    "water-outline",
-  ],
-  cozy: [
-    "cafe-outline",
-    "home-outline",
-    "heart-outline",
-    "sunny-outline",
-    "moon-outline",
-    "cloud-outline",
-    "headset-outline",
-    "musical-notes-outline",
-  ],
-  mixed: [
-    "book-outline",
-    "bookmark-outline",
-    "heart-outline",
-    "leaf-outline",
-    "flower-outline",
-    "cafe-outline",
-    "star-outline",
-    "moon-outline",
-    "sunny-outline",
-    "library-outline",
-  ],
-  cats: [
-    "paw-outline",
-    "heart-outline",
-    "fish-outline",
-    "moon-outline",
-    "sparkles-outline",
-    "happy-outline",
-    "gift-outline",
-    "balloon-outline",
-  ],
+function FloatingIcon({
+  children,
+  delay = 0,
+  animate = true,
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  animate: boolean;
+}) {
+  const translateY = useRef(new Animated.Value(0)).current;
 
-  stars: [
-    "star-outline",
-    "star",
-    "sparkles-outline",
-    "moon-outline",
-    "sunny-outline",
-    "planet-outline",
-    "telescope-outline",
-    "infinite-outline",
-  ],
-} as const;
+  useEffect(() => {
+    if (!animate) {
+      translateY.stopAnimation();
+      translateY.setValue(0);
+      return;
+    }
 
-// Change this to select the active icon pack.
-type IconPack = keyof typeof ICON_PACKS;
-const ACTIVE_ICON_PACK: IconPack = "stars";
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.delay(delay),
+        Animated.timing(translateY, {
+          toValue: -10,
+          duration: 3000,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(translateY, {
+          toValue: 0,
+          duration: 3000,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
 
+    animation.start();
+
+    return () => {
+      animation.stop();
+      translateY.stopAnimation();
+      translateY.setValue(0);
+    };
+  }, [animate, delay, translateY]);
+
+  return (
+    <Animated.View style={{ transform: [{ translateY }] }}>
+      {children}
+    </Animated.View>
+  );
+}
 // Generates a consistent pseudo-random number between 0 and 1.
 function getRandom(row: number, column: number, seed: number) {
   const value =
@@ -106,9 +85,8 @@ export default function BackgroundPattern({
   spacing = 85,
 }: BackgroundPatternProps) {
   const { width, height } = useWindowDimensions();
-  const { iconPack } = useIconPackProvider();
+  const { iconPack, animateBackground } = useIconPackProvider();
 
-  console.log(iconPack);
   const ICONS = ICON_PACKS[iconPack ? iconPack : "none"];
 
   const columns = Math.ceil(width / spacing) + 2;
@@ -150,12 +128,17 @@ export default function BackgroundPattern({
                   transform: [{ rotate: `${rotation}deg` }],
                 }}
               >
-                <Ionicons
-                  name={ICONS[index]}
-                  size={size}
-                  color={color}
-                  style={{ opacity }}
-                />
+                <FloatingIcon
+                  delay={getRandom(row, column, 3) * 2000}
+                  animate={animateBackground}
+                >
+                  <Ionicons
+                    name={ICONS[index]}
+                    size={size}
+                    color={color}
+                    style={{ opacity }}
+                  />
+                </FloatingIcon>
               </View>
             );
           }),
