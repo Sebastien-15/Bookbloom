@@ -2,12 +2,12 @@ name: PR Summarizer
 
 on:
   pull_request:
-    types: [opened, synchronize]
+    types: [opened, synchronize, reopened]
 
 permissions:
-  pull-requests: write
   contents: read
-  models: read
+  pull-requests: read
+  issues: write
 
 jobs:
   summarize:
@@ -32,6 +32,7 @@ jobs:
       - name: Generate PR Summary
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO_OWNER: ${{ github.repository_owner }}
           REPO_NAME: ${{ github.event.repository.name }}
