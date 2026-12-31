@@ -28,11 +28,14 @@ export default function SettingsScreen({ navigation }: any) {
     <PatternScreen style={{ width: "100%", height: "100%" }}>
       <ScrollView
         contentContainerStyle={[
-          test.styles.centerContainer,
           {
             flexGrow: 0,
+            width: "100%",
             justifyContent: "flex-start",
             paddingBottom: 30,
+            alignItems: "center",
+            paddingHorizontal: 16,
+            rowGap: 10,
           },
         ]}
       >

@@ -18,7 +18,7 @@ export default function PatternScreen({ children, style }: PatternScreenProps) {
         backgroundColor="transparent"
         opacity={0.07}
         iconSize={24}
-        spacing={70}
+        spacing={50}
       />
 
       <View style={styles.content}>{children}</View>

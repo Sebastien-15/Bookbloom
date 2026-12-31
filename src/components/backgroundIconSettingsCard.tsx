@@ -5,9 +5,17 @@ import {
   ColorPalette,
   Colors,
 } from "../database/controllers/ThemeController/colors";
+import { useIconPackProvider } from "../database/controllers/IconPackController/iconPackProvider";
+import {
+  ICON_PACKS,
+  type IconPack,
+  type IoniconName,
+} from "../database/controllers/IconPackController/iconPacks";
+import Ionicons from "@react-native-vector-icons/ionicons";
 
 export default function BackgroundIconSettingsCard() {
-  const { setting, changeColorPalette, colors } = useThemeProvider();
+  const { colors } = useThemeProvider();
+  const { changeIconPack, iconPack } = useIconPackProvider();
   const styles = createStyles(colors);
   const titleCase = (str: string) =>
     str.replace(/\b\w/g, (char) => char.toUpperCase());
@@ -18,20 +26,19 @@ export default function BackgroundIconSettingsCard() {
         <View
           style={[
             styles.itemContainer__layout,
-            { flexDirection: "row", flexWrap: "wrap" },
+            { flexDirection: "row", flexWrap: "wrap", rowGap: 20 },
           ]}
         >
-          {Object.keys(Colors).map((item, index) => {
-            const active = !setting ? false : setting.color_palette === item;
+          {(
+            Object.entries(ICON_PACKS) as [IconPack, readonly IoniconName[]][]
+          ).map(([item, icons]) => {
+            const active = iconPack === item;
 
             return (
-              <View
-                key={index}
-                style={[styles.option__layout, { width: "33.33%" }]}
-              >
+              <View style={[styles.option__layout, { width: "33.33%" }]}>
                 <Pressable
                   onPress={() =>
-                    !active ? changeColorPalette({ color_palette: item }) : null
+                    !active ? changeIconPack({ icon_pack: item }) : null
                   }
                   style={({ pressed }) => [
                     styles.option,
@@ -45,9 +52,28 @@ export default function BackgroundIconSettingsCard() {
                   <View style={[styles.radio, active && styles.radioActive]}>
                     {active && <View style={styles.dot} />}
                   </View>
-                  <Text style={styles.optionText}>
-                    {titleCase(item.split("_").join(" "))}
-                  </Text>
+
+                  <View style={styles.iconPreview}>
+                    {icons.length === 0 ? (
+                      <Ionicons
+                        name="ban-outline"
+                        size={36}
+                        color={colors.text}
+                        style={{ marginTop: 10 }}
+                      />
+                    ) : (
+                      icons
+                        .slice(0, 9)
+                        .map((icon, index) => (
+                          <Ionicons
+                            key={`${icon}-${index}`}
+                            name={icon}
+                            size={16}
+                            color={colors.text}
+                          />
+                        ))
+                    )}
+                  </View>
                 </Pressable>
               </View>
             );
@@ -96,14 +122,14 @@ const createStyles = (colors: ColorPalette) =>
       alignItems: "center",
     },
     option: {
-      minHeight: 46,
+      minHeight: 110,
       borderRadius: 10,
       width: "100%",
-      padding: 12,
+      padding: 10,
       rowGap: 10,
       flexDirection: "column",
       alignItems: "center",
-      justifyContent: "space-between",
+      justifyContent: "flex-start",
     },
     selectedOption: {
       backgroundColor: colors.card_2,
@@ -129,5 +155,14 @@ const createStyles = (colors: ColorPalette) =>
       height: 10,
       borderRadius: 5,
       backgroundColor: colors.primary,
+    },
+    iconPreview: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      justifyContent: "center",
+      width: "100%",
+      gap: 8,
+      opacity: 0.5,
     },
   });
