@@ -18,7 +18,7 @@ const migrations: Migration[] = [
       if (!exists) {
         await db.execAsync(`
           ALTER TABLE setting
-          ADD COLUMN icon_pack TEXT NOT NULL DEFAULT 'books';
+          ADD COLUMN icon_pack TEXT NOT NULL DEFAULT 'none';
         `);
       }
     },
