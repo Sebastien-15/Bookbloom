@@ -48,16 +48,6 @@ export default function SettingsScreen({ navigation }: any) {
 
 const createStyles = (colors: ColorPalette) =>
   StyleSheet.create({
-    container__headerText: {
-      color: colors.text,
-      fontWeight: 700,
-      fontSize: 20,
-    },
-
-    itemContainer__layout: {
-      width: "100%",
-    },
-
     item__Layout: {
       flexDirection: "row",
       justifyContent: "space-evenly",
