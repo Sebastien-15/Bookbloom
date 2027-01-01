@@ -14,7 +14,6 @@ export default function WelcomeScreen({ navigation }: any) {
 
   const handleGetStarted = () => {
     completeFirstUse().then(() => {
-      console.log("ooo");
       navigation.replace("MainTabs");
     });
   };

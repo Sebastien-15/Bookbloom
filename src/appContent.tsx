@@ -34,6 +34,7 @@ import { useThemeProvider } from "./database/controllers/ThemeController/themePr
 import BookLoader from "./components/bookLoader";
 
 import { Platform } from "react-native";
+import { ISBNProvider } from "./database/controllers/IsbnScannerController/IsbnScannerProvider";
 
 export default function AppContent({ Stack }: any) {
   const { colors, isLoading, isFirstUse, setting } = useThemeProvider();
@@ -88,146 +89,148 @@ export default function AppContent({ Stack }: any) {
                           <GenreProvider>
                             <BookProvider>
                               <PortalProvider>
-                                <NavigationContainer
-                                  theme={{
-                                    dark: false,
-                                    colors: {
-                                      primary: colors.primary,
-                                      background: "transparent",
-                                      card: colors.card_1,
-                                      text: colors.text,
-                                      border: colors.border,
-                                      notification: colors.primary,
-                                    },
-                                    fonts: {
-                                      regular: {
-                                        fontFamily: "System",
-                                        fontWeight: "400",
+                                <ISBNProvider>
+                                  <NavigationContainer
+                                    theme={{
+                                      dark: false,
+                                      colors: {
+                                        primary: colors.primary,
+                                        background: "transparent",
+                                        card: colors.card_1,
+                                        text: colors.text,
+                                        border: colors.border,
+                                        notification: colors.primary,
                                       },
-                                      medium: {
-                                        fontFamily: "System",
-                                        fontWeight: "500",
-                                      },
-                                      bold: {
-                                        fontFamily: "System",
-                                        fontWeight: "700",
-                                      },
-                                      heavy: {
-                                        fontFamily: "System",
-                                        fontWeight: "900",
-                                      },
-                                    },
-                                  }}
-                                >
-                                  <Stack.Navigator
-                                    initialRouteName={initialRoute}
-                                    screenOptions={{
-                                      headerShown: false,
-                                      headerShadowVisible: false,
-                                      headerTitleAlign: "center",
-                                      headerStyle: {
-                                        backgroundColor: colors.background,
-                                      },
-                                      headerTintColor: colors.text,
-                                      headerTitleStyle: {
-                                        fontWeight: "700",
-                                        fontSize: 18,
-                                      },
-                                      contentStyle: {
-                                        backgroundColor: colors.background,
+                                      fonts: {
+                                        regular: {
+                                          fontFamily: "System",
+                                          fontWeight: "400",
+                                        },
+                                        medium: {
+                                          fontFamily: "System",
+                                          fontWeight: "500",
+                                        },
+                                        bold: {
+                                          fontFamily: "System",
+                                          fontWeight: "700",
+                                        },
+                                        heavy: {
+                                          fontFamily: "System",
+                                          fontWeight: "900",
+                                        },
                                       },
                                     }}
                                   >
-                                    <Stack.Screen
-                                      name="Welcome"
-                                      component={WelcomeScreen}
-                                      options={{
+                                    <Stack.Navigator
+                                      initialRouteName={initialRoute}
+                                      screenOptions={{
                                         headerShown: false,
+                                        headerShadowVisible: false,
+                                        headerTitleAlign: "center",
+                                        headerStyle: {
+                                          backgroundColor: colors.background,
+                                        },
+                                        headerTintColor: colors.text,
+                                        headerTitleStyle: {
+                                          fontWeight: "700",
+                                          fontSize: 18,
+                                        },
+                                        contentStyle: {
+                                          backgroundColor: colors.background,
+                                        },
                                       }}
-                                    />
+                                    >
+                                      <Stack.Screen
+                                        name="Welcome"
+                                        component={WelcomeScreen}
+                                        options={{
+                                          headerShown: false,
+                                        }}
+                                      />
 
-                                    <Stack.Screen
-                                      name="MainTabs"
-                                      component={MainTabsLayout}
-                                    />
+                                      <Stack.Screen
+                                        name="MainTabs"
+                                        component={MainTabsLayout}
+                                      />
 
-                                    <Stack.Screen
-                                      name="AddBookOptions"
-                                      component={AddBookOptions}
-                                    />
+                                      <Stack.Screen
+                                        name="AddBookOptions"
+                                        component={AddBookOptions}
+                                      />
 
-                                    <Stack.Screen
-                                      name="AddBookManual"
-                                      component={AddBookManual}
-                                      options={{
-                                        headerShown: true,
-                                        title: "Add Book",
-                                      }}
-                                    />
+                                      <Stack.Screen
+                                        name="AddBookManual"
+                                        component={AddBookManual}
+                                        options={{
+                                          headerShown: true,
+                                          title: "Add Book",
+                                        }}
+                                      />
 
-                                    <Stack.Screen
-                                      name="AddBookScanner"
-                                      component={AddBookScanner}
-                                      options={{
-                                        headerShown: true,
-                                        title: "Scan Barcode",
-                                      }}
-                                    />
+                                      <Stack.Screen
+                                        name="AddBookScanner"
+                                        component={AddBookScanner}
+                                        options={{
+                                          headerShown: true,
+                                          title: "Scan Barcode",
+                                        }}
+                                      />
 
-                                    <Stack.Screen
-                                      name="AddBookshelf"
-                                      component={AddBookshelf}
-                                      options={{
-                                        headerShown: true,
-                                        title: "Create New Bookshelf",
-                                      }}
-                                    />
+                                      <Stack.Screen
+                                        name="AddBookshelf"
+                                        component={AddBookshelf}
+                                        options={{
+                                          headerShown: true,
+                                          title: "Create New Bookshelf",
+                                        }}
+                                      />
 
-                                    <Stack.Screen
-                                      name="BookInfoPage"
-                                      component={BookInfoPage}
-                                      options={{
-                                        headerShown: true,
-                                        title: "",
-                                      }}
-                                    />
+                                      <Stack.Screen
+                                        name="BookInfoPage"
+                                        component={BookInfoPage}
+                                        options={{
+                                          headerShown: true,
+                                          title: "",
+                                        }}
+                                      />
 
-                                    <Stack.Screen
-                                      name="Bookshelf"
-                                      component={Bookshelf}
-                                      options={{
-                                        headerShown: true,
-                                        title: "",
-                                      }}
-                                    />
+                                      <Stack.Screen
+                                        name="Bookshelf"
+                                        component={Bookshelf}
+                                        options={{
+                                          headerShown: true,
+                                          title: "",
+                                        }}
+                                      />
 
-                                    <Stack.Screen
-                                      name="BookNotes"
-                                      component={BookNotes}
-                                      options={{
-                                        headerShown: true,
-                                        title: "",
-                                      }}
-                                    />
+                                      <Stack.Screen
+                                        name="BookNotes"
+                                        component={BookNotes}
+                                        options={{
+                                          headerShown: true,
+                                          title: "",
+                                        }}
+                                      />
 
-                                    <Stack.Screen
-                                      name="ReadingGoal"
-                                      component={ReadingGoal}
-                                      options={{
-                                        headerShown: true,
-                                        title: "",
-                                      }}
-                                    />
+                                      <Stack.Screen
+                                        name="ReadingGoal"
+                                        component={ReadingGoal}
+                                        options={{
+                                          headerShown: true,
+                                          title: "",
+                                        }}
+                                      />
 
-                                    <Stack.Screen
-                                      name="Surprise"
-                                      component={LetterPage}
-                                      options={{
-                                        title: "",
-                                      }}
-                                    />
-                                  </Stack.Navigator>
-                                </NavigationContainer>
+                                      <Stack.Screen
+                                        name="Surprise"
+                                        component={LetterPage}
+                                        options={{
+                                          title: "",
+                                        }}
+                                      />
+                                    </Stack.Navigator>
+                                  </NavigationContainer>
+                                </ISBNProvider>
                               </PortalProvider>
                             </BookProvider>
                           </GenreProvider>

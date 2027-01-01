@@ -14,6 +14,7 @@ export default function BookShelvesScreen({ navigation }: any) {
   const { colors } = useThemeProvider();
   const styles = createStyles(colors);
   const { bookshelves } = useBookshelfUiContext();
+
   return bookshelves.length ? (
     <PatternScreen style={{ width: "100%", height: "100%" }}>
       <View
