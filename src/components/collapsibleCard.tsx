@@ -39,7 +39,11 @@ export default function CollapsibleCard({
           <Text style={styles.container__headerText}>
             {headerText ? headerText : "Add Header Text"}
           </Text>
-          <Ionicons name="arrow-forward" color={colors.text} size={16} />
+          <Ionicons
+            name={isCollapsed ? "arrow-down" : "arrow-up"}
+            color={colors.text}
+            size={16}
+          />
         </Pressable>
         {isCollapsed ? null : children}
       </View>
